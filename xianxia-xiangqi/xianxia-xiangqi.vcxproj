@@ -145,15 +145,25 @@
     <ClCompile Include="BanDich.cpp" />
     <ClCompile Include="BanCo.cpp" />
     <ClCompile Include="BoDieuKhienVan.cpp" />
-    <ClCompile Include="CacQuanCo.cpp" />
     <ClCompile Include="DuongDanTaiNguyen.cpp" />
     <ClCompile Include="Game3D.cpp" />
     <ClCompile Include="GameTypes.cpp" />
     <ClCompile Include="KiemThuLuat.cpp" />
+    <ClCompile Include="ManHinhKetQua.cpp" />
+    <ClCompile Include="ManHinhMenu.cpp" />
+    <ClCompile Include="ManHinhVanDau.cpp" />
+    <ClCompile Include="Ma.cpp" />
     <ClCompile Include="MayTinh.cpp" />
+    <ClCompile Include="Phao.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="QuanCo.cpp" />
+    <ClCompile Include="Si.cpp" />
     <ClCompile Include="TaiNguyenGame.cpp" />
+    <ClCompile Include="Tot.cpp" />
+    <ClCompile Include="Tuong.cpp" />
+    <ClCompile Include="UiDungChung.cpp" />
+    <ClCompile Include="Voi.cpp" />
+    <ClCompile Include="Xe.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AmThanhGame.h" />
@@ -166,9 +176,20 @@
     <ClInclude Include="Game3D.h" />
     <ClInclude Include="GameTypes.h" />
     <ClInclude Include="KiemThuLuat.h" />
+    <ClInclude Include="ManHinhKetQua.h" />
+    <ClInclude Include="ManHinhMenu.h" />
+    <ClInclude Include="ManHinhVanDau.h" />
+    <ClInclude Include="Ma.h" />
     <ClInclude Include="MayTinh.h" />
+    <ClInclude Include="Phao.h" />
     <ClInclude Include="QuanCo.h" />
+    <ClInclude Include="Si.h" />
     <ClInclude Include="TaiNguyenGame.h" />
+    <ClInclude Include="Tot.h" />
+    <ClInclude Include="Tuong.h" />
+    <ClInclude Include="UiDungChung.h" />
+    <ClInclude Include="Voi.h" />
+    <ClInclude Include="Xe.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

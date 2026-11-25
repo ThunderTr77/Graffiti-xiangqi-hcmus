@@ -1,0 +1,20 @@
+#pragma once
+
+#include "BanCoRenderer.h"
+
+struct TuongTacVanDau
+{
+    bool luuVan = false;
+    bool doiLichSu = false;
+};
+
+class ManHinhVanDau
+{
+public:
+    explicit ManHinhVanDau(const TaiNguyenGame& taiNguyen);
+    TuongTacVanDau ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich, bool hienLichSu) const;
+    bool oDuoiChuot(Vector2 chuot, ViTri& ketQua) const;
+
+private:
+    BanCoRenderer renderer_;
+};

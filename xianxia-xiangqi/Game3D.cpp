@@ -1,14 +1,15 @@
 #include "Game3D.h"
 
 #include "AmThanhGame.h"
-#include "BanCoRenderer.h"
+#include "ManHinhKetQua.h"
+#include "ManHinhMenu.h"
+#include "ManHinhVanDau.h"
 #include "MayTinh.h"
 #include "QuanCo.h"
 #include "TaiNguyenGame.h"
+#include "UiDungChung.h"
 
-#include <algorithm>
 #include <chrono>
-#include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -17,41 +18,14 @@
 
 namespace
 {
-Color mauPhe(Phe phe)
-{
-    return phe == Phe::Do ? Color{ 226, 52, 47, 255 } : Color{ 30, 205, 184, 255 };
-}
-
-void veChu(Font font, const char* text, float x, float y, float size, Color color)
-{
-    DrawTextEx(font, text, { x, y }, size, size * 0.035f, color);
-}
-
-float rongChu(Font font, const char* text, float size)
-{
-    return MeasureTextEx(font, text, size, size * 0.035f).x;
-}
-
-bool veNut(Font font, Rectangle rect, const char* text, bool dangChon, Color mauNhan)
-{
-    const bool hover = CheckCollisionPointRec(GetMousePosition(), rect);
-    const Color nen = dangChon || hover ? Color{ 48, 48, 53, 245 } : Color{ 27, 27, 31, 235 };
-    DrawRectangleRounded(rect, 0.14f, 8, nen);
-    DrawRectangleRoundedLinesEx(rect, 0.14f, 8, dangChon ? 3.0f : 1.5f, dangChon ? mauNhan : Color{ 105, 105, 110, 255 });
-    const float size = 25.0f;
-    veChu(font, text, rect.x + (rect.width - rongChu(font, text, size)) * 0.5f,
-        rect.y + (rect.height - size) * 0.48f, size, RAYWHITE);
-    return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
-}
-
 std::filesystem::path thuMucDuLieu()
 {
     char* local = nullptr;
     std::size_t doDai = 0;
     _dupenv_s(&local, &doDai, "LOCALAPPDATA");
-    if (local != nullptr && doDai > 1)
+    if (local && doDai > 1)
     {
-        const std::filesystem::path ketQua = std::filesystem::path(local) / "XianxiaXiangqi";
+        const auto ketQua = std::filesystem::path(local) / "XianxiaXiangqi";
         std::free(local);
         return ketQua;
     }
@@ -59,21 +33,14 @@ std::filesystem::path thuMucDuLieu()
     return std::filesystem::current_path() / "XianxiaXiangqiData";
 }
 
-std::filesystem::path duongDanLuu()
-{
-    return thuMucDuLieu() / "savegame.txt";
-}
-
-std::filesystem::path duongDanCaiDat()
-{
-    return thuMucDuLieu() / "settings.cfg";
-}
+std::filesystem::path duongDanLuu() { return thuMucDuLieu() / "savegame.txt"; }
+std::filesystem::path duongDanCaiDat() { return thuMucDuLieu() / "settings.cfg"; }
 
 void luuNgonNgu(NgonNgu ngonNgu)
 {
-    std::error_code ec;
-    std::filesystem::create_directories(thuMucDuLieu(), ec);
-    if (!ec)
+    std::error_code loi;
+    std::filesystem::create_directories(thuMucDuLieu(), loi);
+    if (!loi)
     {
         std::ofstream out(duongDanCaiDat(), std::ios::trunc);
         out << (ngonNgu == NgonNgu::TiengViet ? 0 : 1) << '\n';
@@ -93,65 +60,28 @@ Font taiFont(bool& soHuuFont)
     char* windows = nullptr;
     std::size_t doDai = 0;
     _dupenv_s(&windows, &doDai, "WINDIR");
-    if (windows == nullptr || doDai <= 1)
+    if (!windows || doDai <= 1)
     {
         std::free(windows);
         return GetFontDefault();
     }
-    const std::filesystem::path fontPath = std::filesystem::path(windows) / "Fonts" / "segoeui.ttf";
+    const auto fontPath = std::filesystem::path(windows) / "Fonts" / "segoeui.ttf";
     std::free(windows);
-    if (!std::filesystem::exists(fontPath))
-    {
-        return GetFontDefault();
-    }
+    if (!std::filesystem::exists(fontPath)) return GetFontDefault();
+
     const char* mauChu =
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,():/-!"
         "ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠƯàáâãèéêìíòóôõùúăđĩũơư"
-        "ẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỀỂỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴỶỸ"
+        "ẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼỀỂỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴỶỸ"
         "ạảấầẩẫậắằẳẵặẹẻẽềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ";
     int soMa = 0;
     int* maChu = LoadCodepoints(mauChu, &soMa);
     Font font = LoadFontEx(fontPath.string().c_str(), 36, maChu, soMa);
     UnloadCodepoints(maChu);
-    if (!IsFontValid(font))
-    {
-        return GetFontDefault();
-    }
+    if (!IsFontValid(font)) return GetFontDefault();
     SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
     soHuuFont = true;
     return font;
-}
-
-const char* tenQuanUi(LoaiQuan loai, NgonNgu ngonNgu)
-{
-    if (ngonNgu == NgonNgu::English)
-    {
-        return tenLoaiQuan(loai);
-    }
-    switch (loai)
-    {
-    case LoaiQuan::Xe: return "Xe";
-    case LoaiQuan::Voi: return "Voi";
-    case LoaiQuan::Ma: return "Mã";
-    case LoaiQuan::Phao: return "Pháo";
-    case LoaiQuan::Tuong: return "Tướng";
-    case LoaiQuan::Si: return "Sĩ";
-    case LoaiQuan::Tot: return "Tốt";
-    }
-    return "Quân";
-}
-
-const char* tenQuanBiAnUi(const std::string& ten, NgonNgu ngonNgu)
-{
-    for (int i = 0; i <= static_cast<int>(LoaiQuan::Tot); ++i)
-    {
-        const LoaiQuan loai = static_cast<LoaiQuan>(i);
-        if (ten == tenLoaiQuan(loai))
-        {
-            return tenQuanUi(loai, ngonNgu);
-        }
-    }
-    return "";
 }
 }
 
@@ -175,7 +105,9 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
     Font font = taiFont(soHuuFont);
     TaiNguyenGame taiNguyen;
     const bool coTaiNguyen = taiNguyen.tai();
-    BanCoRenderer renderer(taiNguyen);
+    ManHinhMenuUi menuUi(taiNguyen);
+    ManHinhVanDau vanDauUi(taiNguyen);
+    ManHinhKetQua ketQuaUi;
     AmThanhGame amThanh;
     amThanh.khoiTao();
 
@@ -184,13 +116,11 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
         thongBaoUi_ = text;
         hetHanThongBao_ = GetTime() + 3.5;
     };
-
     auto doiNgonNgu = [this]()
     {
         banDich_.doiNgonNgu();
         luuNgonNgu(banDich_.ngonNgu());
     };
-
     auto taiVan = [this, &thongBaoTam]()
     {
         std::string loi;
@@ -200,45 +130,21 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
             manHinh_ = van_.daKetThuc() ? ManHinh::KetQua : ManHinh::TrongVan;
             hienLichSu_ = false;
         }
-        else
-        {
-            thongBaoTam(banDich_.lay(KhoaChu::KhongTheTai));
-        }
+        else thongBaoTam(banDich_.lay(KhoaChu::KhongTheTai));
     };
-
     auto kichHoatMenu = [this, &taiVan]()
     {
-        if (mucChon_ == 0)
-        {
-            manHinh_ = ManHinh::ChonVan;
-            mucChon_ = 0;
-        }
-        else if (mucChon_ == 1)
-        {
-            taiVan();
-        }
-        else if (mucChon_ == 2)
-        {
-            manHinhTruocCaiDat_ = ManHinh::MenuChinh;
-            manHinh_ = ManHinh::CaiDat;
-            mucChon_ = 0;
-        }
-        else
-        {
-            thoat_ = true;
-        }
+        if (mucChon_ == 0) { manHinh_ = ManHinh::ChonVan; mucChon_ = 0; }
+        else if (mucChon_ == 1) taiVan();
+        else if (mucChon_ == 2) { manHinhTruocCaiDat_ = ManHinh::MenuChinh; manHinh_ = ManHinh::CaiDat; mucChon_ = 0; }
+        else thoat_ = true;
     };
-
     auto kichHoatChonVan = [this]()
     {
         if (mucChon_ == 0)
-        {
             cheDoChon_ = cheDoChon_ == CheDoChoi::HaiNguoi ? CheDoChoi::DauMay : CheDoChoi::HaiNguoi;
-        }
         else if (mucChon_ == 1)
-        {
             cauHinhChon_ = cauHinhChon_ == CauHinhCo::TieuChuan ? CauHinhCo::ChapXeDo : CauHinhCo::TieuChuan;
-        }
         else if (mucChon_ == 2)
         {
             van_.batDauMoi(cheDoChon_, cauHinhChon_);
@@ -246,11 +152,7 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
             hienLichSu_ = false;
             manHinh_ = ManHinh::TrongVan;
         }
-        else
-        {
-            manHinh_ = ManHinh::MenuChinh;
-            mucChon_ = 0;
-        }
+        else { manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
     };
 
     int soKhungHinh = 0;
@@ -271,8 +173,7 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
         }
         else if (manHinh_ == ManHinh::CaiDat)
         {
-            if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))
-                mucChon_ = 1 - mucChon_;
+            if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = 1 - mucChon_;
             if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
             {
                 if (mucChon_ == 0) doiNgonNgu();
@@ -283,17 +184,11 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
         else if (manHinh_ == ManHinh::TrongVan)
         {
             van_.capNhatDongHo(GetFrameTime());
-            if (IsKeyPressed(KEY_F2))
-            {
-                manHinhTruocCaiDat_ = ManHinh::TrongVan;
-                manHinh_ = ManHinh::CaiDat;
-                mucChon_ = 0;
-            }
+            if (IsKeyPressed(KEY_F2)) { manHinhTruocCaiDat_ = ManHinh::TrongVan; manHinh_ = ManHinh::CaiDat; mucChon_ = 0; }
             if (IsKeyPressed(KEY_F5))
             {
                 std::string loi;
-                thongBaoTam(van_.luu(duongDanLuu().string(), loi) ?
-                    banDich_.lay(KhoaChu::DaLuu) : banDich_.lay(KhoaChu::LoiLuu));
+                thongBaoTam(van_.luu(duongDanLuu().string(), loi) ? banDich_.lay(KhoaChu::DaLuu) : banDich_.lay(KhoaChu::LoiLuu));
             }
             if (IsKeyPressed(KEY_H)) hienLichSu_ = !hienLichSu_;
 
@@ -306,7 +201,7 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
                 if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) van_.xacNhan();
                 if (IsKeyPressed(KEY_ESCAPE)) van_.boChon();
                 ViTri oChuot{};
-                if (renderer.oDuoiChuot(GetMousePosition(), oChuot) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                if (vanDauUi.oDuoiChuot(GetMousePosition(), oChuot) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 {
                     van_.datConTro(oChuot);
                     van_.xacNhan();
@@ -317,11 +212,8 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
             {
                 BanCo banSao = van_.banCo();
                 const Phe pheMay = van_.luot();
-                nuocMay_ = std::async(std::launch::async,
-                    [ban = std::move(banSao), pheMay]() mutable
-                    {
-                        return MayTinh::chonNuocDi(std::move(ban), pheMay);
-                    });
+                nuocMay_ = std::async(std::launch::async, [ban = std::move(banSao), pheMay]() mutable
+                    { return MayTinh::chonNuocDi(std::move(ban), pheMay); });
                 mayDangTinh_ = true;
             }
             if (mayDangTinh_ && nuocMay_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
@@ -330,203 +222,76 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
                 mayDangTinh_ = false;
                 if (nuoc) van_.thucHienNuocDi(nuoc->tu, nuoc->den);
             }
-
             if (van_.lichSu().size() > soNuocDaPhat_)
             {
                 amThanh.phatDatQuan();
                 soNuocDaPhat_ = van_.lichSu().size();
             }
-            if (van_.daKetThuc())
-            {
-                manHinh_ = ManHinh::KetQua;
-                mucChon_ = 0;
-            }
+            if (van_.daKetThuc()) { manHinh_ = ManHinh::KetQua; mucChon_ = 0; }
         }
         else if (manHinh_ == ManHinh::KetQua)
         {
-            if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))
-                mucChon_ = 1 - mucChon_;
+            if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = 1 - mucChon_;
             if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
             {
-                if (mucChon_ == 0)
-                {
-                    manHinh_ = ManHinh::ChonVan;
-                    mucChon_ = 0;
-                }
-                else
-                {
-                    manHinh_ = ManHinh::MenuChinh;
-                    mucChon_ = 0;
-                }
+                manHinh_ = mucChon_ == 0 ? ManHinh::ChonVan : ManHinh::MenuChinh;
+                mucChon_ = 0;
             }
         }
 
         BeginDrawing();
         ClearBackground(Color{ 18, 18, 21, 255 });
 
-        const bool hienBan = manHinh_ == ManHinh::TrongVan || manHinh_ == ManHinh::KetQua;
-        if (hienBan)
+        if (manHinh_ == ManHinh::TrongVan || manHinh_ == ManHinh::KetQua)
         {
-            if (coTaiNguyen) renderer.ve(van_, font, banDich_);
-            else
+            if (coTaiNguyen)
             {
-                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Color{ 24, 18, 18, 255 });
-                veChu(font, "MISSING LOCAL ASSET PACK", 390, 350, 34, RED);
-            }
-
-            DrawRectangleRounded({ static_cast<float>(GetScreenWidth() - 330), 18, 310, 86 }, 0.12f, 8, Color{ 8, 8, 10, 220 });
-            veChu(font, banDich_.lay(KhoaChu::TieuDe), static_cast<float>(GetScreenWidth() - 314), 28, 22, RAYWHITE);
-            const char* trangThai = van_.denLuotMay() ? banDich_.lay(KhoaChu::DangTinh) :
-                (van_.luot() == Phe::Do ? banDich_.lay(KhoaChu::LuotDo) : banDich_.lay(KhoaChu::LuotXanh));
-            if (van_.thongBao() == "Invalid move") trangThai = banDich_.lay(KhoaChu::NuocSai);
-            else if (van_.thongBao().find("selected") != std::string::npos) trangThai = banDich_.lay(KhoaChu::DaChon);
-            else if (van_.thongBao().find("Check -") != std::string::npos) trangThai = banDich_.lay(KhoaChu::Chieu);
-            veChu(font, trangThai, static_cast<float>(GetScreenWidth() - 314), 62, 21, mauPhe(van_.luot()));
-
-            veChu(font, banDich_.lay(KhoaChu::HuongDan), 20, static_cast<float>(GetScreenHeight() - 55), 18, Color{ 252, 244, 225, 255 });
-            veChu(font, banDich_.lay(KhoaChu::MoCaiDat), 20, static_cast<float>(GetScreenHeight() - 31), 17, Color{ 207, 207, 211, 255 });
-
-            if (hienLichSu_)
-            {
-                const Rectangle panel{ static_cast<float>(GetScreenWidth() - 365), 90.0f, 345.0f, 520.0f };
-                DrawRectangleRounded(panel, 0.05f, 8, Color{ 10, 10, 13, 235 });
-                veChu(font, banDich_.lay(KhoaChu::LichSu), panel.x + 18, panel.y + 16, 25, RAYWHITE);
-                const auto& lichSu = van_.lichSu();
-                if (lichSu.empty())
-                {
-                    veChu(font, banDich_.lay(KhoaChu::ChuaCoNuoc), panel.x + 18, panel.y + 58, 19, GRAY);
-                }
-                const std::size_t batDau = lichSu.size() > 12 ? lichSu.size() - 12 : 0;
-                float y = panel.y + 58;
-                for (std::size_t i = batDau; i < lichSu.size(); ++i)
-                {
-                    const NuocDi& nuoc = lichSu[i];
-                    const char* biAn = tenQuanBiAnUi(nuoc.quanBiAn, banDich_.ngonNgu());
-                    char dong[160]{};
-                    std::snprintf(dong, sizeof(dong), "%d. %s (%d,%d)-(%d,%d)%s%s",
-                        static_cast<int>(i + 1), tenQuanUi(nuoc.loaiQuan, banDich_.ngonNgu()),
-                        nuoc.tu.hang, nuoc.tu.cot, nuoc.den.hang, nuoc.den.cot,
-                        nuoc.quanBiAn.empty() ? "" : " x ", biAn);
-                    veChu(font, dong, panel.x + 18, y, 18, nuoc.phe == Phe::Do ? mauPhe(Phe::Do) : mauPhe(Phe::Xanh));
-                    y += 34.0f;
-                }
-            }
-
-            if (manHinh_ == ManHinh::TrongVan)
-            {
-                if (veNut(font, { 20, 244, 176, 42 }, banDich_.lay(KhoaChu::LuuVan), false, mauPhe(Phe::Do)))
+                const auto tuongTac = vanDauUi.ve(van_, font, banDich_, hienLichSu_);
+                if (manHinh_ == ManHinh::TrongVan && tuongTac.luuVan)
                 {
                     std::string loi;
-                    thongBaoTam(van_.luu(duongDanLuu().string(), loi) ?
-                        banDich_.lay(KhoaChu::DaLuu) : banDich_.lay(KhoaChu::LoiLuu));
+                    thongBaoTam(van_.luu(duongDanLuu().string(), loi) ? banDich_.lay(KhoaChu::DaLuu) : banDich_.lay(KhoaChu::LoiLuu));
                 }
-                if (veNut(font, { 20, 294, 176, 42 },
-                    banDich_.lay(hienLichSu_ ? KhoaChu::AnLichSu : KhoaChu::LichSu), false, mauPhe(Phe::Xanh)))
-                {
-                    hienLichSu_ = !hienLichSu_;
-                }
+                if (manHinh_ == ManHinh::TrongVan && tuongTac.doiLichSu) hienLichSu_ = !hienLichSu_;
             }
+            else Ui::veChu(font, "MISSING LOCAL ASSET PACK", 390, 350, 34, RED);
         }
 
-        if (manHinh_ == ManHinh::MenuChinh || manHinh_ == ManHinh::ChonVan || manHinh_ == ManHinh::CaiDat)
+        if (coTaiNguyen && manHinh_ == ManHinh::MenuChinh)
         {
-            DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(), Color{ 17, 17, 20, 255 }, Color{ 7, 8, 10, 255 });
-            DrawCircleGradient({ static_cast<float>(GetScreenWidth()) / 4.0f, static_cast<float>(GetScreenHeight()) / 2.0f },
-                330.0f, Color{ 126, 28, 31, 95 }, BLANK);
-            DrawCircleGradient({ static_cast<float>(GetScreenWidth()) * 3.0f / 4.0f, static_cast<float>(GetScreenHeight()) / 2.0f },
-                330.0f, Color{ 16, 115, 111, 85 }, BLANK);
-            veChu(font, banDich_.lay(KhoaChu::TieuDe),
-                (GetScreenWidth() - rongChu(font, banDich_.lay(KhoaChu::TieuDe), 46)) * 0.5f, 105, 46, RAYWHITE);
-
-            const float x = GetScreenWidth() * 0.5f - 235.0f;
-            if (manHinh_ == ManHinh::MenuChinh)
+            if (const auto bam = menuUi.veMenuChinh(font, banDich_, mucChon_)) { mucChon_ = *bam; kichHoatMenu(); }
+        }
+        else if (coTaiNguyen && manHinh_ == ManHinh::ChonVan)
+        {
+            if (const auto bam = menuUi.veChonVan(font, banDich_, mucChon_, cheDoChon_, cauHinhChon_)) { mucChon_ = *bam; kichHoatChonVan(); }
+        }
+        else if (coTaiNguyen && manHinh_ == ManHinh::CaiDat)
+        {
+            if (const auto bam = menuUi.veCaiDat(font, banDich_, mucChon_))
             {
-                const KhoaChu nhan[] = { KhoaChu::VanMoi, KhoaChu::TaiVan, KhoaChu::CaiDat, KhoaChu::Thoat };
-                for (int i = 0; i < 4; ++i)
-                {
-                    if (veNut(font, { x, 255.0f + i * 76.0f, 470.0f, 58.0f }, banDich_.lay(nhan[i]), mucChon_ == i,
-                        i % 2 == 0 ? mauPhe(Phe::Do) : mauPhe(Phe::Xanh)))
-                    {
-                        mucChon_ = i;
-                        kichHoatMenu();
-                    }
-                }
-            }
-            else if (manHinh_ == ManHinh::ChonVan)
-            {
-                const char* mode = cheDoChon_ == CheDoChoi::HaiNguoi ? banDich_.lay(KhoaChu::HaiNguoi) : banDich_.lay(KhoaChu::DauMay);
-                const char* setup = cauHinhChon_ == CauHinhCo::TieuChuan ? banDich_.lay(KhoaChu::CoTieuChuan) : banDich_.lay(KhoaChu::CoChap);
-                const char* nhan[] = { mode, setup, banDich_.lay(KhoaChu::BatDau), banDich_.lay(KhoaChu::QuayLai) };
-                for (int i = 0; i < 4; ++i)
-                {
-                    if (veNut(font, { x, 238.0f + i * 76.0f, 470.0f, 58.0f }, nhan[i], mucChon_ == i,
-                        i < 2 ? mauPhe(Phe::Xanh) : mauPhe(Phe::Do)))
-                    {
-                        mucChon_ = i;
-                        kichHoatChonVan();
-                    }
-                }
-                if (cauHinhChon_ == CauHinhCo::ChapXeDo)
-                {
-                    veChu(font, banDich_.lay(KhoaChu::PheChap),
-                        (GetScreenWidth() - rongChu(font, banDich_.lay(KhoaChu::PheChap), 19)) * 0.5f,
-                        560, 19, Color{ 245, 185, 94, 255 });
-                }
-            }
-            else
-            {
-                std::string ngonNgu = std::string(banDich_.lay(KhoaChu::NgonNgu)) + ": " +
-                    banDich_.lay(banDich_.ngonNgu() == NgonNgu::TiengViet ? KhoaChu::TiengViet : KhoaChu::English);
-                if (veNut(font, { x, 285, 470, 62 }, ngonNgu.c_str(), mucChon_ == 0, mauPhe(Phe::Xanh)))
-                {
-                    mucChon_ = 0;
-                    doiNgonNgu();
-                }
-                if (veNut(font, { x, 365, 470, 62 }, banDich_.lay(KhoaChu::QuayLai), mucChon_ == 1, mauPhe(Phe::Do)))
-                {
-                    manHinh_ = manHinhTruocCaiDat_;
-                    mucChon_ = 0;
-                }
+                if (*bam == 0) { mucChon_ = 0; doiNgonNgu(); }
+                else { manHinh_ = manHinhTruocCaiDat_; mucChon_ = 0; }
             }
         }
 
         if (manHinh_ == ManHinh::KetQua)
         {
-            DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Color{ 0, 0, 0, 165 });
-            const Rectangle hop{ GetScreenWidth() * 0.5f - 280.0f, 185.0f, 560.0f, 390.0f };
-            DrawRectangleRounded(hop, 0.08f, 10, Color{ 18, 18, 22, 248 });
-            const char* ketQua = van_.ketQua() == KetQuaVan::DoThang ? banDich_.lay(KhoaChu::DoThang) : banDich_.lay(KhoaChu::XanhThang);
-            veChu(font, ketQua, (GetScreenWidth() - rongChu(font, ketQua, 40)) * 0.5f, 235, 40,
-                van_.ketQua() == KetQuaVan::DoThang ? mauPhe(Phe::Do) : mauPhe(Phe::Xanh));
-            const char* lyDo = van_.thongBao() == "Checkmate" ? banDich_.lay(KhoaChu::ChieuHet) :
-                (van_.thongBao() == "No legal moves" ? banDich_.lay(KhoaChu::HetNuoc) :
-                    (van_.thongBao() == "Time expired" ? banDich_.lay(KhoaChu::HetGio) : ""));
-            veChu(font, lyDo, (GetScreenWidth() - rongChu(font, lyDo, 23)) * 0.5f, 294, 23, LIGHTGRAY);
-            const float bx = GetScreenWidth() * 0.5f - 205.0f;
-            if (veNut(font, { bx, 365, 410, 60 }, banDich_.lay(KhoaChu::ChoiLai), mucChon_ == 0, mauPhe(Phe::Do)))
+            if (const auto bam = ketQuaUi.ve(van_, font, banDich_, mucChon_))
             {
-                manHinh_ = ManHinh::ChonVan;
-                mucChon_ = 0;
-            }
-            if (veNut(font, { bx, 443, 410, 60 }, banDich_.lay(KhoaChu::VeMenu), mucChon_ == 1, mauPhe(Phe::Xanh)))
-            {
-                manHinh_ = ManHinh::MenuChinh;
+                manHinh_ = *bam == 0 ? ManHinh::ChonVan : ManHinh::MenuChinh;
                 mucChon_ = 0;
             }
         }
 
         if (!thongBaoUi_.empty() && GetTime() < hetHanThongBao_)
         {
-            const float size = 21.0f;
-            const float width = rongChu(font, thongBaoUi_.c_str(), size) + 42.0f;
-            const Rectangle toast{ (GetScreenWidth() - width) * 0.5f, GetScreenHeight() - 105.0f, width, 48.0f };
+            const float co = 21;
+            const float rong = Ui::rongChu(font, thongBaoUi_.c_str(), co) + 42;
+            const Rectangle toast{ (GetScreenWidth() - rong) * 0.5f, GetScreenHeight() - 105.0f, rong, 48 };
             DrawRectangleRounded(toast, 0.2f, 8, Color{ 20, 20, 24, 245 });
-            veChu(font, thongBaoUi_.c_str(), toast.x + 21, toast.y + 12, size, RAYWHITE);
+            Ui::veChu(font, thongBaoUi_.c_str(), toast.x + 21, toast.y + 12, co, RAYWHITE);
         }
-        else if (GetTime() >= hetHanThongBao_)
-        {
-            thongBaoUi_.clear();
-        }
+        else if (GetTime() >= hetHanThongBao_) thongBaoUi_.clear();
 
         EndDrawing();
 

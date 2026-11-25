@@ -20,17 +20,27 @@
     <ClCompile Include="BanDich.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="BanCo.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="BoDieuKhienVan.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="CacQuanCo.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="DuongDanTaiNguyen.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Game3D.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="GameTypes.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="KiemThuLuat.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ManHinhKetQua.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ManHinhMenu.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ManHinhVanDau.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Ma.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="MayTinh.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Phao.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="QuanCo.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Si.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="TaiNguyenGame.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Tot.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Tuong.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="UiDungChung.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Voi.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Xe.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AmThanhGame.h"><Filter>Header Files</Filter></ClInclude>
@@ -43,8 +53,19 @@
     <ClInclude Include="Game3D.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="GameTypes.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="KiemThuLuat.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ManHinhKetQua.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ManHinhMenu.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ManHinhVanDau.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Ma.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="MayTinh.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Phao.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="QuanCo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Si.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="TaiNguyenGame.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Tot.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Tuong.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="UiDungChung.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Voi.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Xe.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
 </Project>
