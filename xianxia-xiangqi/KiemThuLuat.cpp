@@ -3,8 +3,12 @@
 #include "BanCo.h"
 #include "BoDieuKhienVan.h"
 #include "CacQuanCo.h"
+#include "MayTinh.h"
 #include "QuanCo.h"
 
+#include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -90,6 +94,76 @@ int chayKiemThuLuat()
     kiemTra(van.xacNhan(), "Controller performs one legal move through shared rules");
     kiemTra(van.luot() == Phe::Xanh && van.lichSu().size() == 1, "Legal move changes turn and records history");
     kiemTra(van.conTro() == ViTri{ 5, 0 }, "Cursor remains on destination");
+
+    BoDieuKhienVan coChap(CheDoChoi::HaiNguoi, CauHinhCo::ChapXeDo);
+    kiemTra(coChap.banCo().cacQuan().size() == 31 && coChap.banCo().quanTai(9, 0) == nullptr,
+        "Handicap setup clearly removes the red left rook");
+
+    BoDieuKhienVan dongHo;
+    dongHo.capNhatDongHo(1.5f);
+    kiemTra(std::abs(dongHo.thoiGianDo() - 298.5f) < 0.01f &&
+        std::abs(dongHo.thoiGianXanh() - 300.0f) < 0.01f,
+        "Only the active side clock decreases");
+    dongHo.capNhatDongHo(400.0f);
+    const float xanhSauHetGio = dongHo.thoiGianXanh();
+    dongHo.capNhatDongHo(10.0f);
+    kiemTra(dongHo.ketQua() == KetQuaVan::XanhThang &&
+        dongHo.thoiGianXanh() == xanhSauHetGio,
+        "Timeout ends the game and stops both clocks");
+
+    BanCo banChoMay;
+    const auto nuocMay = MayTinh::chonNuocDi(banChoMay, Phe::Do);
+    kiemTra(nuocMay.has_value() && banChoMay.coTheDi(nuocMay->tu.hang, nuocMay->tu.cot,
+        nuocMay->den.hang, nuocMay->den.cot), "Computer chooses a move from the shared legal move list");
+
+    BoDieuKhienVan chieuHet;
+    chieuHet.banCo().xoaTatCa();
+    chieuHet.banCo().themQuan(std::make_unique<Tuong>(Phe::Do, 9, 4));
+    chieuHet.banCo().themQuan(std::make_unique<Tuong>(Phe::Xanh, 0, 4));
+    chieuHet.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 1, 3));
+    chieuHet.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 1, 5));
+    chieuHet.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 2, 4));
+    kiemTra(chieuHet.thucHienNuocDi({ 2, 4 }, { 1, 4 }) &&
+        chieuHet.ketQua() == KetQuaVan::DoThang && chieuHet.thongBao() == "Checkmate",
+        "Checkmate is distinct from an ordinary check");
+
+    BoDieuKhienVan hetNuoc;
+    hetNuoc.banCo().xoaTatCa();
+    hetNuoc.banCo().themQuan(std::make_unique<Tuong>(Phe::Do, 9, 4));
+    hetNuoc.banCo().themQuan(std::make_unique<Tuong>(Phe::Xanh, 0, 4));
+    hetNuoc.banCo().themQuan(std::make_unique<Tot>(Phe::Do, 5, 4));
+    hetNuoc.banCo().themQuan(std::make_unique<Tot>(Phe::Do, 6, 0));
+    hetNuoc.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 1, 3));
+    hetNuoc.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 1, 5));
+    hetNuoc.banCo().themQuan(std::make_unique<Ma>(Phe::Do, 3, 3));
+    kiemTra(hetNuoc.thucHienNuocDi({ 6, 0 }, { 5, 0 }) &&
+        hetNuoc.ketQua() == KetQuaVan::DoThang && hetNuoc.thongBao() == "No legal moves",
+        "Side with no legal move loses without being labeled checkmate");
+
+    const std::filesystem::path tepLuu = std::filesystem::temp_directory_path() / "xianxia-xiangqi-test.save";
+    BoDieuKhienVan truocKhiLuu(CheDoChoi::DauMay, CauHinhCo::TieuChuan);
+    kiemTra(truocKhiLuu.thucHienNuocDi({ 6, 0 }, { 5, 0 }), "Save fixture contains a legal move");
+    truocKhiLuu.capNhatDongHo(2.25f);
+    std::string loiLuu;
+    kiemTra(truocKhiLuu.luu(tepLuu.string(), loiLuu), "Game state saves to a real file");
+    BoDieuKhienVan sauKhiTai;
+    kiemTra(sauKhiTai.tai(tepLuu.string(), loiLuu) &&
+        sauKhiTai.cheDo() == CheDoChoi::DauMay && sauKhiTai.luot() == Phe::Xanh &&
+        sauKhiTai.lichSu().size() == 1 && sauKhiTai.banCo().quanTai(5, 0) != nullptr &&
+        std::abs(sauKhiTai.thoiGianXanh() - 297.75f) < 0.01f,
+        "Load restores board, turn, mode, clocks, and history");
+
+    {
+        std::ofstream hong(tepLuu, std::ios::trunc);
+        hong << "not a save";
+    }
+    const std::size_t soQuanAnToan = sauKhiTai.banCo().cacQuan().size();
+    const Phe luotAnToan = sauKhiTai.luot();
+    kiemTra(!sauKhiTai.tai(tepLuu.string(), loiLuu) &&
+        sauKhiTai.banCo().cacQuan().size() == soQuanAnToan && sauKhiTai.luot() == luotAnToan,
+        "Corrupted save reports failure without changing the current game");
+    std::error_code ec;
+    std::filesystem::remove(tepLuu, ec);
 
     std::cout << (soLoi == 0 ? "All rule tests passed.\n" : "Rule tests failed.\n");
     return soLoi == 0 ? 0 : 1;

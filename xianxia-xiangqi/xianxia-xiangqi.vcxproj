@@ -145,6 +145,7 @@
     <ClCompile Include="Game3D.cpp" />
     <ClCompile Include="GameTypes.cpp" />
     <ClCompile Include="KiemThuLuat.cpp" />
+    <ClCompile Include="MayTinh.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="QuanCo.cpp" />
   </ItemGroup>
@@ -155,6 +156,7 @@
     <ClInclude Include="Game3D.h" />
     <ClInclude Include="GameTypes.h" />
     <ClInclude Include="KiemThuLuat.h" />
+    <ClInclude Include="MayTinh.h" />
     <ClInclude Include="QuanCo.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

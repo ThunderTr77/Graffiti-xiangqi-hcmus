@@ -1,11 +1,14 @@
 #include "Game3D.h"
 
+#include "MayTinh.h"
 #include "QuanCo.h"
 
 #include <raylib.h>
 
 #include <cmath>
+#include <chrono>
 #include <cstdio>
+#include <future>
 
 namespace
 {
@@ -147,6 +150,28 @@ int Game3D::chay(bool tuChupAnhKiemThu)
     int soKhungHinh = 0;
     while (!WindowShouldClose())
     {
+        van_.capNhatDongHo(GetFrameTime());
+        if (van_.denLuotMay() && !mayDangTinh_)
+        {
+            BanCo banSao = van_.banCo();
+            const Phe pheMay = van_.luot();
+            nuocMay_ = std::async(std::launch::async,
+                [ban = std::move(banSao), pheMay]() mutable
+                {
+                    return MayTinh::chonNuocDi(std::move(ban), pheMay);
+                });
+            mayDangTinh_ = true;
+        }
+        if (mayDangTinh_ && nuocMay_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+        {
+            const auto nuoc = nuocMay_.get();
+            mayDangTinh_ = false;
+            if (nuoc)
+            {
+                van_.thucHienNuocDi(nuoc->tu, nuoc->den);
+            }
+        }
+
         if (IsKeyPressed(KEY_W)) van_.diChuyenConTro(-1, 0);
         if (IsKeyPressed(KEY_S)) van_.diChuyenConTro(1, 0);
         if (IsKeyPressed(KEY_A)) van_.diChuyenConTro(0, -1);
@@ -193,6 +218,11 @@ int Game3D::chay(bool tuChupAnhKiemThu)
         std::snprintf(toaDo, sizeof(toaDo), "Intersection: (%d, %d)   Moves: %d",
             van_.conTro().hang, van_.conTro().cot, static_cast<int>(van_.lichSu().size()));
         DrawText(toaDo, GetScreenWidth() - MeasureText(toaDo, 20) - 24, 24, 20, Color{ 220, 214, 199, 255 });
+        char dongHo[64]{};
+        std::snprintf(dongHo, sizeof(dongHo), "RED %02d:%02d    TEAL %02d:%02d",
+            static_cast<int>(van_.thoiGianDo()) / 60, static_cast<int>(van_.thoiGianDo()) % 60,
+            static_cast<int>(van_.thoiGianXanh()) / 60, static_cast<int>(van_.thoiGianXanh()) % 60);
+        DrawText(dongHo, GetScreenWidth() - MeasureText(dongHo, 22) - 24, 54, 22, RAYWHITE);
         EndDrawing();
 
         ++soKhungHinh;

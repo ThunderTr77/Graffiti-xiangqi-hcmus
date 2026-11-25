@@ -21,6 +21,7 @@
     <ClCompile Include="Game3D.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="GameTypes.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="KiemThuLuat.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="MayTinh.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -33,6 +34,7 @@
     <ClInclude Include="Game3D.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="GameTypes.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="KiemThuLuat.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="MayTinh.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="QuanCo.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
 </Project>

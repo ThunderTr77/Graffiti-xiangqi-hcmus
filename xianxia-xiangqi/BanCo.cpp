@@ -6,9 +6,45 @@
 #include <algorithm>
 #include <cstdlib>
 
+namespace
+{
+std::unique_ptr<QuanCo> saoChepQuan(const QuanCo& quan)
+{
+    switch (quan.loai())
+    {
+    case LoaiQuan::Xe: return std::make_unique<Xe>(quan.phe(), quan.hang(), quan.cot());
+    case LoaiQuan::Voi: return std::make_unique<Voi>(quan.phe(), quan.hang(), quan.cot());
+    case LoaiQuan::Ma: return std::make_unique<Ma>(quan.phe(), quan.hang(), quan.cot());
+    case LoaiQuan::Phao: return std::make_unique<Phao>(quan.phe(), quan.hang(), quan.cot());
+    case LoaiQuan::Tuong: return std::make_unique<Tuong>(quan.phe(), quan.hang(), quan.cot());
+    case LoaiQuan::Si: return std::make_unique<Si>(quan.phe(), quan.hang(), quan.cot());
+    case LoaiQuan::Tot: return std::make_unique<Tot>(quan.phe(), quan.hang(), quan.cot());
+    }
+    return nullptr;
+}
+}
+
 BanCo::BanCo()
 {
     khoiTaoTieuChuan();
+}
+
+BanCo::BanCo(const BanCo& other)
+{
+    for (const auto& quan : other.quanCo_)
+    {
+        quanCo_.push_back(saoChepQuan(*quan));
+    }
+}
+
+BanCo& BanCo::operator=(const BanCo& other)
+{
+    if (this != &other)
+    {
+        BanCo banSao(other);
+        quanCo_.swap(banSao.quanCo_);
+    }
+    return *this;
 }
 
 BanCo::~BanCo() = default;
@@ -58,6 +94,20 @@ void BanCo::themQuan(std::unique_ptr<QuanCo> quan)
     {
         quanCo_.push_back(std::move(quan));
     }
+}
+
+bool BanCo::xoaQuanTai(int hang, int cot)
+{
+    const auto it = std::find_if(quanCo_.begin(), quanCo_.end(), [hang, cot](const auto& quan)
+    {
+        return quan->hang() == hang && quan->cot() == cot;
+    });
+    if (it == quanCo_.end())
+    {
+        return false;
+    }
+    quanCo_.erase(it);
+    return true;
 }
 
 bool BanCo::trongBien(int hang, int cot) const
@@ -117,7 +167,7 @@ bool BanCo::nuocDiHopLe(const QuanCo& quan, int hangDich, int cotDich) const
     return quan.kiemTraNuocDi(*this, hangDich, cotDich);
 }
 
-bool BanCo::diChuyen(int hangDau, int cotDau, int hangDich, int cotDich, std::string& quanBiAn)
+bool BanCo::coTheDi(int hangDau, int cotDau, int hangDich, int cotDich)
 {
     QuanCo* quan = quanTai(hangDau, cotDau);
     if (quan == nullptr || !nuocDiHopLe(*quan, hangDich, cotDich))
@@ -151,10 +201,22 @@ bool BanCo::diChuyen(int hangDau, int cotDau, int hangDich, int cotDich, std::st
         return false;
     }
 
-    itBiAn = std::find_if(quanCo_.begin(), quanCo_.end(), [hangDich, cotDich](const auto& q)
+    return true;
+}
+
+bool BanCo::diChuyen(int hangDau, int cotDau, int hangDich, int cotDich, std::string& quanBiAn)
+{
+    if (!coTheDi(hangDau, cotDau, hangDich, cotDich))
+    {
+        return false;
+    }
+
+    QuanCo* quan = quanTai(hangDau, cotDau);
+    auto itBiAn = std::find_if(quanCo_.begin(), quanCo_.end(), [hangDich, cotDich](const auto& q)
     {
         return q->hang() == hangDich && q->cot() == cotDich;
     });
+
     quanBiAn.clear();
     if (itBiAn != quanCo_.end())
     {
@@ -194,4 +256,32 @@ bool BanCo::dangBiChieu(Phe phe) const
 const std::vector<std::unique_ptr<QuanCo>>& BanCo::cacQuan() const
 {
     return quanCo_;
+}
+
+std::vector<NuocDiCoBan> BanCo::danhSachNuocDi(Phe phe)
+{
+    std::vector<ViTri> viTriQuan;
+    for (const auto& quan : quanCo_)
+    {
+        if (quan->phe() == phe)
+        {
+            viTriQuan.push_back(quan->viTri());
+        }
+    }
+
+    std::vector<NuocDiCoBan> ketQua;
+    for (const ViTri tu : viTriQuan)
+    {
+        for (int hang = 0; hang < SoHang; ++hang)
+        {
+            for (int cot = 0; cot < SoCot; ++cot)
+            {
+                if (coTheDi(tu.hang, tu.cot, hang, cot))
+                {
+                    ketQua.push_back({ tu, { hang, cot } });
+                }
+            }
+        }
+    }
+    return ketQua;
 }

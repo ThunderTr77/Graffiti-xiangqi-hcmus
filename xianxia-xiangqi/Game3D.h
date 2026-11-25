@@ -2,6 +2,9 @@
 
 #include "BoDieuKhienVan.h"
 
+#include <future>
+#include <optional>
+
 class Game3D
 {
 public:
@@ -9,4 +12,6 @@ public:
 
 private:
     BoDieuKhienVan van_;
+    std::future<std::optional<NuocDiCoBan>> nuocMay_;
+    bool mayDangTinh_ = false;
 };

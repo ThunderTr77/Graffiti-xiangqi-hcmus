@@ -25,6 +25,12 @@ struct ViTri
     int cot = 0;
 };
 
+struct NuocDiCoBan
+{
+    ViTri tu;
+    ViTri den;
+};
+
 inline bool operator==(const ViTri& lhs, const ViTri& rhs)
 {
     return lhs.hang == rhs.hang && lhs.cot == rhs.cot;
