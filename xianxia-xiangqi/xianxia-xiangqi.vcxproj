@@ -118,6 +118,7 @@
       <SubSystem>Console</SubSystem>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <IgnoreSpecificDefaultLibraries>MSVCRT.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
       <AdditionalDependencies>raylib.lib;winmm.lib;gdi32.lib;opengl32.lib;user32.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -139,6 +140,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="BanDich.cpp" />
     <ClCompile Include="BanCo.cpp" />
     <ClCompile Include="BoDieuKhienVan.cpp" />
     <ClCompile Include="CacQuanCo.cpp" />
@@ -150,6 +152,7 @@
     <ClCompile Include="QuanCo.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="BanDich.h" />
     <ClInclude Include="BanCo.h" />
     <ClInclude Include="BoDieuKhienVan.h" />
     <ClInclude Include="CacQuanCo.h" />

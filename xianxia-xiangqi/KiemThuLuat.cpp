@@ -50,6 +50,23 @@ int chayKiemThuLuat()
     kiemTra(!ban.nuocDiHopLe(*ban.quanTai(9, 1), 8, 3), "Horse leg is blocked");
     kiemTra(!ban.nuocDiHopLe(*ban.quanTai(9, 2), 4, 7), "Elephant cannot cross the river");
 
+    BanCo theVoi;
+    theVoi.xoaTatCa();
+    theVoi.themQuan(std::make_unique<Voi>(Phe::Do, 7, 2));
+    theVoi.themQuan(std::make_unique<Tot>(Phe::Do, 6, 3));
+    kiemTra(!theVoi.nuocDiHopLe(*theVoi.quanTai(7, 2), 5, 4), "Elephant eye can be blocked");
+
+    BanCo theCung;
+    theCung.xoaTatCa();
+    theCung.themQuan(std::make_unique<Si>(Phe::Do, 9, 3));
+    theCung.themQuan(std::make_unique<Tuong>(Phe::Do, 9, 4));
+    kiemTra(theCung.nuocDiHopLe(*theCung.quanTai(9, 3), 8, 4) &&
+        !theCung.nuocDiHopLe(*theCung.quanTai(9, 3), 8, 2),
+        "Advisor moves diagonally and stays inside the palace");
+    kiemTra(theCung.nuocDiHopLe(*theCung.quanTai(9, 4), 8, 4) &&
+        !theCung.nuocDiHopLe(*theCung.quanTai(9, 4), 9, 6),
+        "General moves orthogonally and stays inside the palace");
+
     BanCo theMaDoc;
     theMaDoc.xoaTatCa();
     theMaDoc.themQuan(std::make_unique<Ma>(Phe::Do, 7, 1));
@@ -73,6 +90,17 @@ int chayKiemThuLuat()
     thePhao.themQuan(std::make_unique<Xe>(Phe::Xanh, 3, 1));
     kiemTra(thePhao.nuocDiHopLe(*thePhao.quanTai(7, 1), 3, 1), "Cannon captures over exactly one screen");
 
+    BanCo phaoKhongNgoi;
+    phaoKhongNgoi.xoaTatCa();
+    phaoKhongNgoi.themQuan(std::make_unique<Phao>(Phe::Do, 7, 1));
+    phaoKhongNgoi.themQuan(std::make_unique<Xe>(Phe::Xanh, 3, 1));
+    kiemTra(!phaoKhongNgoi.nuocDiHopLe(*phaoKhongNgoi.quanTai(7, 1), 3, 1),
+        "Cannon cannot capture without a screen");
+    phaoKhongNgoi.themQuan(std::make_unique<Tot>(Phe::Do, 6, 1));
+    phaoKhongNgoi.themQuan(std::make_unique<Tot>(Phe::Do, 5, 1));
+    kiemTra(!phaoKhongNgoi.nuocDiHopLe(*phaoKhongNgoi.quanTai(7, 1), 3, 1),
+        "Cannon cannot capture over two screens");
+
     BanCo theDoiMat;
     theDoiMat.xoaTatCa();
     theDoiMat.themQuan(std::make_unique<Tuong>(Phe::Do, 9, 4));
@@ -86,6 +114,12 @@ int chayKiemThuLuat()
     theTot.themQuan(std::make_unique<Tot>(Phe::Do, 6, 0));
     kiemTra(theTot.nuocDiHopLe(*theTot.quanTai(6, 0), 5, 0), "Soldier advances before crossing");
     kiemTra(!theTot.nuocDiHopLe(*theTot.quanTai(6, 0), 6, 1), "Soldier cannot move sideways before crossing");
+    BanCo totQuaSong;
+    totQuaSong.xoaTatCa();
+    totQuaSong.themQuan(std::make_unique<Tot>(Phe::Do, 4, 4));
+    kiemTra(totQuaSong.nuocDiHopLe(*totQuaSong.quanTai(4, 4), 4, 5) &&
+        !totQuaSong.nuocDiHopLe(*totQuaSong.quanTai(4, 4), 5, 4),
+        "Soldier may move sideways after crossing but never backward");
 
     BoDieuKhienVan van;
     van.datConTro({ 6, 0 });
@@ -94,6 +128,13 @@ int chayKiemThuLuat()
     kiemTra(van.xacNhan(), "Controller performs one legal move through shared rules");
     kiemTra(van.luot() == Phe::Xanh && van.lichSu().size() == 1, "Legal move changes turn and records history");
     kiemTra(van.conTro() == ViTri{ 5, 0 }, "Cursor remains on destination");
+
+    BoDieuKhienVan nuocSai;
+    const float gioTruocNuocSai = nuocSai.thoiGianDo();
+    kiemTra(!nuocSai.thucHienNuocDi({ 9, 0 }, { 5, 0 }) &&
+        nuocSai.luot() == Phe::Do && nuocSai.lichSu().empty() &&
+        nuocSai.thoiGianDo() == gioTruocNuocSai,
+        "Invalid move preserves board turn history and clock");
 
     BoDieuKhienVan coChap(CheDoChoi::HaiNguoi, CauHinhCo::ChapXeDo);
     kiemTra(coChap.banCo().cacQuan().size() == 31 && coChap.banCo().quanTai(9, 0) == nullptr,
@@ -142,14 +183,23 @@ int chayKiemThuLuat()
 
     const std::filesystem::path tepLuu = std::filesystem::temp_directory_path() / "xianxia-xiangqi-test.save";
     BoDieuKhienVan truocKhiLuu(CheDoChoi::DauMay, CauHinhCo::TieuChuan);
-    kiemTra(truocKhiLuu.thucHienNuocDi({ 6, 0 }, { 5, 0 }), "Save fixture contains a legal move");
+    truocKhiLuu.banCo().xoaTatCa();
+    truocKhiLuu.banCo().themQuan(std::make_unique<Tuong>(Phe::Do, 9, 4));
+    truocKhiLuu.banCo().themQuan(std::make_unique<Tuong>(Phe::Xanh, 0, 4));
+    truocKhiLuu.banCo().themQuan(std::make_unique<Tot>(Phe::Do, 5, 4));
+    truocKhiLuu.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 5, 0));
+    truocKhiLuu.banCo().themQuan(std::make_unique<Tot>(Phe::Xanh, 5, 3));
+    kiemTra(truocKhiLuu.thucHienNuocDi({ 5, 0 }, { 5, 3 }) &&
+        truocKhiLuu.lichSu().back().quanBiAn == "Soldier",
+        "Save fixture contains a real capture");
     truocKhiLuu.capNhatDongHo(2.25f);
     std::string loiLuu;
     kiemTra(truocKhiLuu.luu(tepLuu.string(), loiLuu), "Game state saves to a real file");
     BoDieuKhienVan sauKhiTai;
     kiemTra(sauKhiTai.tai(tepLuu.string(), loiLuu) &&
         sauKhiTai.cheDo() == CheDoChoi::DauMay && sauKhiTai.luot() == Phe::Xanh &&
-        sauKhiTai.lichSu().size() == 1 && sauKhiTai.banCo().quanTai(5, 0) != nullptr &&
+        sauKhiTai.lichSu().size() == 1 && sauKhiTai.banCo().quanTai(5, 3) != nullptr &&
+        !sauKhiTai.lichSu().front().quanBiAn.empty() &&
         std::abs(sauKhiTai.thoiGianXanh() - 297.75f) < 0.01f,
         "Load restores board, turn, mode, clocks, and history");
 
