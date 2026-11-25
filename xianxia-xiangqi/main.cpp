@@ -1,22 +1,17 @@
-#include <raylib.h>
+#include "Game3D.h"
+#include "KiemThuLuat.h"
 
-int main()
+#include <cstring>
+
+int main(int argc, char** argv)
 {
-    InitWindow(800, 600, "Xianxia Xiangqi");
-
-    SetTargetFPS(60);
-
-    while (!WindowShouldClose())
+    if (argc > 1 && std::strcmp(argv[1], "--test") == 0)
     {
-        BeginDrawing();
-
-        ClearBackground(RAYWHITE);
-        DrawText("RAYLIB OK!", 280, 280, 40, RED);
-
-        EndDrawing();
+        return chayKiemThuLuat();
     }
-
-    CloseWindow();
-
-    return 0;
+    if (argc > 1 && std::strcmp(argv[1], "--visual-test") == 0)
+    {
+        return Game3D{}.chay(true);
+    }
+    return Game3D{}.chay();
 }
