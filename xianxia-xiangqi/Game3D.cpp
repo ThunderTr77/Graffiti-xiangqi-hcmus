@@ -1,125 +1,25 @@
 #include "Game3D.h"
 
+#include "AmThanhGame.h"
+#include "BanCoRenderer.h"
 #include "MayTinh.h"
 #include "QuanCo.h"
+#include "TaiNguyenGame.h"
 
 #include <algorithm>
 #include <chrono>
-#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <future>
 #include <string>
-#include <vector>
 
 namespace
 {
-constexpr float KhoangCach = 1.15f;
-constexpr float MatBan = 0.24f;
-
-Vector3 toaDoTheGioi(ViTri viTri, float y = MatBan)
-{
-    return {
-        (viTri.cot - 4.0f) * KhoangCach,
-        y,
-        (viTri.hang - 4.5f) * KhoangCach
-    };
-}
-
 Color mauPhe(Phe phe)
 {
     return phe == Phe::Do ? Color{ 226, 52, 47, 255 } : Color{ 30, 205, 184, 255 };
-}
-
-void veBanCo()
-{
-    const float rong = (BanCo::SoCot - 1) * KhoangCach + 0.9f;
-    const float dai = (BanCo::SoHang - 1) * KhoangCach + 0.9f;
-    DrawCube({ 0.0f, 0.0f, 0.0f }, rong, 0.45f, dai, Color{ 71, 57, 49, 255 });
-    DrawCube({ 0.0f, MatBan - 0.05f, 0.0f }, rong - 0.18f, 0.12f, dai - 0.18f, Color{ 202, 180, 132, 255 });
-
-    const Color duong{ 60, 44, 35, 255 };
-    for (int hang = 0; hang < BanCo::SoHang; ++hang)
-    {
-        DrawLine3D(toaDoTheGioi({ hang, 0 }, MatBan + 0.02f),
-            toaDoTheGioi({ hang, 8 }, MatBan + 0.02f), duong);
-    }
-    for (int cot = 0; cot < BanCo::SoCot; ++cot)
-    {
-        if (cot == 0 || cot == 8)
-        {
-            DrawLine3D(toaDoTheGioi({ 0, cot }, MatBan + 0.02f),
-                toaDoTheGioi({ 9, cot }, MatBan + 0.02f), duong);
-        }
-        else
-        {
-            DrawLine3D(toaDoTheGioi({ 0, cot }, MatBan + 0.02f),
-                toaDoTheGioi({ 4, cot }, MatBan + 0.02f), duong);
-            DrawLine3D(toaDoTheGioi({ 5, cot }, MatBan + 0.02f),
-                toaDoTheGioi({ 9, cot }, MatBan + 0.02f), duong);
-        }
-    }
-
-    DrawLine3D(toaDoTheGioi({ 0, 3 }, MatBan + 0.025f), toaDoTheGioi({ 2, 5 }, MatBan + 0.025f), duong);
-    DrawLine3D(toaDoTheGioi({ 0, 5 }, MatBan + 0.025f), toaDoTheGioi({ 2, 3 }, MatBan + 0.025f), duong);
-    DrawLine3D(toaDoTheGioi({ 7, 3 }, MatBan + 0.025f), toaDoTheGioi({ 9, 5 }, MatBan + 0.025f), duong);
-    DrawLine3D(toaDoTheGioi({ 7, 5 }, MatBan + 0.025f), toaDoTheGioi({ 9, 3 }, MatBan + 0.025f), duong);
-
-    DrawCube({ 0.0f, MatBan + 0.01f, 0.0f }, rong - 0.25f, 0.02f, KhoangCach * 0.78f,
-        Color{ 31, 127, 139, 90 });
-}
-
-void veQuan(const QuanCo& quan)
-{
-    const Vector3 p = toaDoTheGioi(quan.viTri(), MatBan + 0.08f);
-    const Color mau = mauPhe(quan.phe());
-    DrawCylinder(p, 0.40f, 0.44f, 0.26f, 24, Color{ 35, 31, 31, 255 });
-    DrawCylinder({ p.x, p.y + 0.18f, p.z }, 0.34f, 0.39f, 0.12f, 24, mau);
-
-    switch (quan.loai())
-    {
-    case LoaiQuan::Xe: DrawCube({ p.x, p.y + 0.38f, p.z }, 0.38f, 0.25f, 0.38f, mau); break;
-    case LoaiQuan::Voi: DrawSphere({ p.x, p.y + 0.39f, p.z }, 0.24f, mau); break;
-    case LoaiQuan::Ma: DrawCube({ p.x + 0.08f, p.y + 0.42f, p.z }, 0.20f, 0.35f, 0.28f, mau); break;
-    case LoaiQuan::Phao: DrawCylinder({ p.x, p.y + 0.35f, p.z }, 0.17f, 0.22f, 0.30f, 16, mau); break;
-    case LoaiQuan::Tuong: DrawCylinder({ p.x, p.y + 0.38f, p.z }, 0.12f, 0.30f, 0.35f, 20, mau); break;
-    case LoaiQuan::Si: DrawCube({ p.x, p.y + 0.37f, p.z }, 0.29f, 0.25f, 0.29f, mau); break;
-    case LoaiQuan::Tot: DrawSphere({ p.x, p.y + 0.34f, p.z }, 0.18f, mau); break;
-    }
-}
-
-bool oDuoiChuot(Camera3D camera, ViTri& ketQua)
-{
-    const Ray ray = GetMouseRay(GetMousePosition(), camera);
-    if (std::abs(ray.direction.y) < 0.0001f)
-    {
-        return false;
-    }
-    const float t = (MatBan - ray.position.y) / ray.direction.y;
-    if (t <= 0.0f)
-    {
-        return false;
-    }
-    const Vector3 hit{
-        ray.position.x + ray.direction.x * t,
-        MatBan,
-        ray.position.z + ray.direction.z * t
-    };
-    const int cot = static_cast<int>(std::round(hit.x / KhoangCach + 4.0f));
-    const int hang = static_cast<int>(std::round(hit.z / KhoangCach + 4.5f));
-    if (hang < 0 || hang >= BanCo::SoHang || cot < 0 || cot >= BanCo::SoCot)
-    {
-        return false;
-    }
-    const Vector3 tam = toaDoTheGioi({ hang, cot });
-    if (std::abs(hit.x - tam.x) > KhoangCach * 0.48f || std::abs(hit.z - tam.z) > KhoangCach * 0.48f)
-    {
-        return false;
-    }
-    ketQua = { hang, cot };
-    return true;
 }
 
 void veChu(Font font, const char* text, float x, float y, float size, Color color)
@@ -222,33 +122,6 @@ Font taiFont(bool& soHuuFont)
     return font;
 }
 
-Sound taoTiengDatQuan(bool& hopLe)
-{
-    hopLe = false;
-    constexpr unsigned int tanSo = 44100;
-    constexpr unsigned int soMau = 3200;
-    std::vector<float> mau(soMau);
-    unsigned int nhieu = 0x12345678u;
-    for (unsigned int i = 0; i < soMau; ++i)
-    {
-        const float t = static_cast<float>(i) / static_cast<float>(tanSo);
-        nhieu = nhieu * 1664525u + 1013904223u;
-        const float hat = static_cast<float>((nhieu >> 16) & 0x7fff) / 16384.0f - 1.0f;
-        const float vo = std::exp(-58.0f * t);
-        mau[i] = vo * (0.64f * std::sin(2.0f * PI * 620.0f * t) +
-            0.24f * std::sin(2.0f * PI * 1180.0f * t) + 0.12f * hat);
-    }
-    Wave wave{};
-    wave.frameCount = soMau;
-    wave.sampleRate = tanSo;
-    wave.sampleSize = 32;
-    wave.channels = 1;
-    wave.data = mau.data();
-    Sound sound = LoadSoundFromWave(wave);
-    hopLe = IsSoundValid(sound);
-    return sound;
-}
-
 const char* tenQuanUi(LoaiQuan loai, NgonNgu ngonNgu)
 {
     if (ngonNgu == NgonNgu::English)
@@ -300,20 +173,11 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
 
     bool soHuuFont = false;
     Font font = taiFont(soHuuFont);
-    InitAudioDevice();
-    bool coTiengDatQuan = false;
-    Sound tiengDatQuan{};
-    if (IsAudioDeviceReady())
-    {
-        tiengDatQuan = taoTiengDatQuan(coTiengDatQuan);
-    }
-
-    Camera3D camera{};
-    camera.position = { 8.8f, 13.5f, 13.8f };
-    camera.target = { 0.0f, 0.0f, 0.0f };
-    camera.up = { 0.0f, 1.0f, 0.0f };
-    camera.fovy = 42.0f;
-    camera.projection = CAMERA_PERSPECTIVE;
+    TaiNguyenGame taiNguyen;
+    const bool coTaiNguyen = taiNguyen.tai();
+    BanCoRenderer renderer(taiNguyen);
+    AmThanhGame amThanh;
+    amThanh.khoiTao();
 
     auto thongBaoTam = [this](const char* text)
     {
@@ -442,7 +306,7 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
                 if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) van_.xacNhan();
                 if (IsKeyPressed(KEY_ESCAPE)) van_.boChon();
                 ViTri oChuot{};
-                if (oDuoiChuot(camera, oChuot) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+                if (renderer.oDuoiChuot(GetMousePosition(), oChuot) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
                 {
                     van_.datConTro(oChuot);
                     van_.xacNhan();
@@ -469,7 +333,7 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
 
             if (van_.lichSu().size() > soNuocDaPhat_)
             {
-                if (coTiengDatQuan) PlaySound(tiengDatQuan);
+                amThanh.phatDatQuan();
                 soNuocDaPhat_ = van_.lichSu().size();
             }
             if (van_.daKetThuc())
@@ -503,55 +367,24 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
         const bool hienBan = manHinh_ == ManHinh::TrongVan || manHinh_ == ManHinh::KetQua;
         if (hienBan)
         {
-            BeginMode3D(camera);
-            DrawPlane({ 0.0f, -0.25f, 0.0f }, { 28.0f, 28.0f }, Color{ 27, 29, 32, 255 });
-            veBanCo();
-
-            if (!van_.lichSu().empty())
+            if (coTaiNguyen) renderer.ve(van_, font, banDich_);
+            else
             {
-                const NuocDi& cuoi = van_.lichSu().back();
-                DrawCubeWires(toaDoTheGioi(cuoi.tu, MatBan + 0.16f), 0.82f, 0.26f, 0.82f, Color{ 246, 165, 56, 255 });
-                DrawCubeWires(toaDoTheGioi(cuoi.den, MatBan + 0.16f), 0.90f, 0.30f, 0.90f, Color{ 246, 165, 56, 255 });
+                DrawRectangle(0, 0, GetScreenWidth(), GetScreenHeight(), Color{ 24, 18, 18, 255 });
+                veChu(font, "MISSING LOCAL ASSET PACK", 390, 350, 34, RED);
             }
-            for (const auto& quan : van_.banCo().cacQuan()) veQuan(*quan);
 
-            if (van_.dangChon())
-            {
-                DrawCylinderWires(toaDoTheGioi(*van_.dangChon(), MatBan + 0.06f), 0.54f, 0.54f, 0.16f, 28, WHITE);
-            }
-            const Vector3 conTro = toaDoTheGioi(van_.conTro(), MatBan + 0.42f);
-            DrawCubeWires(conTro, 0.92f, 0.82f, 0.92f, Color{ 247, 213, 78, 255 });
-
-            if (!van_.daKetThuc() && van_.banCo().dangBiChieu(van_.luot()))
-            {
-                for (const auto& quan : van_.banCo().cacQuan())
-                {
-                    if (quan->phe() == van_.luot() && quan->loai() == LoaiQuan::Tuong)
-                    {
-                        DrawCubeWires(toaDoTheGioi(quan->viTri(), MatBan + 0.46f), 1.05f, 0.94f, 1.05f, YELLOW);
-                    }
-                }
-            }
-            EndMode3D();
-
-            DrawRectangle(18, 16, 410, 112, Color{ 8, 8, 10, 218 });
-            veChu(font, banDich_.lay(KhoaChu::TieuDe), 34, 27, 25, RAYWHITE);
+            DrawRectangleRounded({ static_cast<float>(GetScreenWidth() - 330), 18, 310, 86 }, 0.12f, 8, Color{ 8, 8, 10, 220 });
+            veChu(font, banDich_.lay(KhoaChu::TieuDe), static_cast<float>(GetScreenWidth() - 314), 28, 22, RAYWHITE);
             const char* trangThai = van_.denLuotMay() ? banDich_.lay(KhoaChu::DangTinh) :
                 (van_.luot() == Phe::Do ? banDich_.lay(KhoaChu::LuotDo) : banDich_.lay(KhoaChu::LuotXanh));
             if (van_.thongBao() == "Invalid move") trangThai = banDich_.lay(KhoaChu::NuocSai);
             else if (van_.thongBao().find("selected") != std::string::npos) trangThai = banDich_.lay(KhoaChu::DaChon);
             else if (van_.thongBao().find("Check -") != std::string::npos) trangThai = banDich_.lay(KhoaChu::Chieu);
-            veChu(font, trangThai, 34, 65, 23, mauPhe(van_.luot()));
+            veChu(font, trangThai, static_cast<float>(GetScreenWidth() - 314), 62, 21, mauPhe(van_.luot()));
 
-            char dongHo[64]{};
-            const char* doLabel = banDich_.ngonNgu() == NgonNgu::TiengViet ? "ĐỎ" : "RED";
-            const char* xanhLabel = banDich_.ngonNgu() == NgonNgu::TiengViet ? "XANH" : "TEAL";
-            std::snprintf(dongHo, sizeof(dongHo), "%s %02d:%02d    %s %02d:%02d", doLabel,
-                static_cast<int>(van_.thoiGianDo()) / 60, static_cast<int>(van_.thoiGianDo()) % 60, xanhLabel,
-                static_cast<int>(van_.thoiGianXanh()) / 60, static_cast<int>(van_.thoiGianXanh()) % 60);
-            veChu(font, dongHo, GetScreenWidth() - rongChu(font, dongHo, 22) - 22, 20, 22, RAYWHITE);
-            veChu(font, banDich_.lay(KhoaChu::HuongDan), 20, static_cast<float>(GetScreenHeight() - 55), 18, Color{ 222, 216, 201, 255 });
-            veChu(font, banDich_.lay(KhoaChu::MoCaiDat), 20, static_cast<float>(GetScreenHeight() - 31), 17, Color{ 160, 160, 164, 255 });
+            veChu(font, banDich_.lay(KhoaChu::HuongDan), 20, static_cast<float>(GetScreenHeight() - 55), 18, Color{ 252, 244, 225, 255 });
+            veChu(font, banDich_.lay(KhoaChu::MoCaiDat), 20, static_cast<float>(GetScreenHeight() - 31), 17, Color{ 207, 207, 211, 255 });
 
             if (hienLichSu_)
             {
@@ -581,13 +414,13 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
 
             if (manHinh_ == ManHinh::TrongVan)
             {
-                if (veNut(font, { 20, 140, 176, 42 }, banDich_.lay(KhoaChu::LuuVan), false, mauPhe(Phe::Do)))
+                if (veNut(font, { 20, 244, 176, 42 }, banDich_.lay(KhoaChu::LuuVan), false, mauPhe(Phe::Do)))
                 {
                     std::string loi;
                     thongBaoTam(van_.luu(duongDanLuu().string(), loi) ?
                         banDich_.lay(KhoaChu::DaLuu) : banDich_.lay(KhoaChu::LoiLuu));
                 }
-                if (veNut(font, { 20, 190, 176, 42 },
+                if (veNut(font, { 20, 294, 176, 42 },
                     banDich_.lay(hienLichSu_ ? KhoaChu::AnLichSu : KhoaChu::LichSu), false, mauPhe(Phe::Xanh)))
                 {
                     hienLichSu_ = !hienLichSu_;
@@ -709,8 +542,8 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
     }
 
     if (mayDangTinh_ && nuocMay_.valid()) nuocMay_.wait();
-    if (coTiengDatQuan) UnloadSound(tiengDatQuan);
-    if (IsAudioDeviceReady()) CloseAudioDevice();
+    amThanh.dong();
+    taiNguyen.giaiPhong();
     if (soHuuFont) UnloadFont(font);
     CloseWindow();
     return 0;

@@ -1,6 +1,8 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <ClCompile Include="AmThanhGame.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="BanCoRenderer.cpp"><Filter>Source Files</Filter></ClCompile>
     <Filter Include="Source Files">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
@@ -19,6 +21,7 @@
     <ClCompile Include="BanCo.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="BoDieuKhienVan.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="CacQuanCo.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="DuongDanTaiNguyen.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Game3D.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="GameTypes.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="KiemThuLuat.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -27,16 +30,21 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="QuanCo.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="TaiNguyenGame.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AmThanhGame.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="BanCoRenderer.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BanDich.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BanCo.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BoDieuKhienVan.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="CacQuanCo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="DuongDanTaiNguyen.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Game3D.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="GameTypes.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="KiemThuLuat.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="MayTinh.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="QuanCo.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="TaiNguyenGame.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>
 </Project>

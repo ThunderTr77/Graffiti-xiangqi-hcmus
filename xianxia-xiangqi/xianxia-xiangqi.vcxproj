@@ -140,27 +140,35 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="AmThanhGame.cpp" />
+    <ClCompile Include="BanCoRenderer.cpp" />
     <ClCompile Include="BanDich.cpp" />
     <ClCompile Include="BanCo.cpp" />
     <ClCompile Include="BoDieuKhienVan.cpp" />
     <ClCompile Include="CacQuanCo.cpp" />
+    <ClCompile Include="DuongDanTaiNguyen.cpp" />
     <ClCompile Include="Game3D.cpp" />
     <ClCompile Include="GameTypes.cpp" />
     <ClCompile Include="KiemThuLuat.cpp" />
     <ClCompile Include="MayTinh.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="QuanCo.cpp" />
+    <ClCompile Include="TaiNguyenGame.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="AmThanhGame.h" />
+    <ClInclude Include="BanCoRenderer.h" />
     <ClInclude Include="BanDich.h" />
     <ClInclude Include="BanCo.h" />
     <ClInclude Include="BoDieuKhienVan.h" />
     <ClInclude Include="CacQuanCo.h" />
+    <ClInclude Include="DuongDanTaiNguyen.h" />
     <ClInclude Include="Game3D.h" />
     <ClInclude Include="GameTypes.h" />
     <ClInclude Include="KiemThuLuat.h" />
     <ClInclude Include="MayTinh.h" />
     <ClInclude Include="QuanCo.h" />
+    <ClInclude Include="TaiNguyenGame.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
