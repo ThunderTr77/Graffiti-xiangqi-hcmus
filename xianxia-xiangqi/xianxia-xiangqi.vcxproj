@@ -141,6 +141,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="AmThanhGame.cpp" />
+    <ClCompile Include="CaiDatGame.cpp" />
     <ClCompile Include="BanCoRenderer.cpp" />
     <ClCompile Include="BanDich.cpp" />
     <ClCompile Include="BanCo.cpp" />
@@ -150,6 +151,8 @@
     <ClCompile Include="GameTypes.cpp" />
     <ClCompile Include="KiemThuLuat.cpp" />
     <ClCompile Include="ManHinhKetQua.cpp" />
+    <ClCompile Include="ManHinhCaiDat.cpp" />
+    <ClCompile Include="ManHinhHuongDan.cpp" />
     <ClCompile Include="ManHinhMenu.cpp" />
     <ClCompile Include="ManHinhVanDau.cpp" />
     <ClCompile Include="Ma.cpp" />
@@ -159,6 +162,7 @@
     <ClCompile Include="QuanCo.cpp" />
     <ClCompile Include="Si.cpp" />
     <ClCompile Include="TaiNguyenGame.cpp" />
+    <ClCompile Include="ThanhTruotAmLuong.cpp" />
     <ClCompile Include="Tot.cpp" />
     <ClCompile Include="Tuong.cpp" />
     <ClCompile Include="UiDungChung.cpp" />
@@ -167,6 +171,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AmThanhGame.h" />
+    <ClInclude Include="CaiDatGame.h" />
     <ClInclude Include="BanCoRenderer.h" />
     <ClInclude Include="BanDich.h" />
     <ClInclude Include="BanCo.h" />
@@ -177,6 +182,8 @@
     <ClInclude Include="GameTypes.h" />
     <ClInclude Include="KiemThuLuat.h" />
     <ClInclude Include="ManHinhKetQua.h" />
+    <ClInclude Include="ManHinhCaiDat.h" />
+    <ClInclude Include="ManHinhHuongDan.h" />
     <ClInclude Include="ManHinhMenu.h" />
     <ClInclude Include="ManHinhVanDau.h" />
     <ClInclude Include="Ma.h" />
@@ -185,6 +192,7 @@
     <ClInclude Include="QuanCo.h" />
     <ClInclude Include="Si.h" />
     <ClInclude Include="TaiNguyenGame.h" />
+    <ClInclude Include="ThanhTruotAmLuong.h" />
     <ClInclude Include="Tot.h" />
     <ClInclude Include="Tuong.h" />
     <ClInclude Include="UiDungChung.h" />

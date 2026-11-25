@@ -23,13 +23,12 @@ std::optional<int> ManHinhMenuUi::veMenuChinh(Font font, const BanDich& banDich,
 {
     veKhungChung(font, banDich);
     const float x = GetScreenWidth() * 0.5f - 235.0f;
-    const KhoaChu nhan[] = { KhoaChu::VanMoi, KhoaChu::TaiVan, KhoaChu::CaiDat, KhoaChu::Thoat };
-    for (int i = 0; i < 4; ++i)
-        if (Ui::veNut(font, { x, 238.0f + i * 78.0f, 470, 60 }, banDich.lay(nhan[i]), mucChon == i,
+    const KhoaChu nhan[] = { KhoaChu::VanMoi, KhoaChu::TaiVan, KhoaChu::MoHuongDan, KhoaChu::CaiDat, KhoaChu::Thoat };
+    for (int i = 0; i < 5; ++i)
+        if (Ui::veNut(font, { x, 202.0f + i * 70.0f, 470, 54 }, banDich.lay(nhan[i]), mucChon == i,
             i % 2 == 0 ? mauDo() : mauXanh())) return i;
     return std::nullopt;
 }
-
 std::optional<int> ManHinhMenuUi::veChonVan(Font font, const BanDich& banDich, int mucChon,
     CheDoChoi cheDo, CauHinhCo cauHinh) const
 {
@@ -47,16 +46,5 @@ std::optional<int> ManHinhMenuUi::veChonVan(Font font, const BanDich& banDich, i
         Ui::veChu(font, ghiChu, (GetScreenWidth() - Ui::rongChu(font, ghiChu, 19)) * 0.5f,
             550, 19, Color{ 255, 207, 100, 255 });
     }
-    return std::nullopt;
-}
-
-std::optional<int> ManHinhMenuUi::veCaiDat(Font font, const BanDich& banDich, int mucChon) const
-{
-    veKhungChung(font, banDich);
-    const float x = GetScreenWidth() * 0.5f - 235.0f;
-    const std::string ngonNgu = std::string(banDich.lay(KhoaChu::NgonNgu)) + ": " +
-        banDich.lay(banDich.ngonNgu() == NgonNgu::TiengViet ? KhoaChu::TiengViet : KhoaChu::English);
-    if (Ui::veNut(font, { x, 275, 470, 64 }, ngonNgu.c_str(), mucChon == 0, mauXanh())) return 0;
-    if (Ui::veNut(font, { x, 357, 470, 64 }, banDich.lay(KhoaChu::QuayLai), mucChon == 1, mauDo())) return 1;
     return std::nullopt;
 }

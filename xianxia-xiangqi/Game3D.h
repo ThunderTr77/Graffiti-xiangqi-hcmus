@@ -2,6 +2,7 @@
 
 #include "BanDich.h"
 #include "BoDieuKhienVan.h"
+#include "CaiDatGame.h"
 
 #include <raylib.h>
 
@@ -15,6 +16,7 @@ enum class ManHinh
     ChonVan,
     TrongVan,
     CaiDat,
+    HuongDan,
     KetQua
 };
 
@@ -22,13 +24,16 @@ class Game3D
 {
 public:
     int chay(bool tuChupAnhKiemThu = false, bool kiemThuTiengAnh = false,
-        bool kiemThuMenu = false, bool kiemThuKetQua = false);
+        bool kiemThuMenu = false, bool kiemThuKetQua = false, bool kiemThuCaiDat = false,
+        bool kiemThuHuongDan = false, int trangHuongDanKiemThu = 0);
 
 private:
     BoDieuKhienVan van_;
     BanDich banDich_;
+    CaiDatGame caiDat_;
     ManHinh manHinh_ = ManHinh::MenuChinh;
     ManHinh manHinhTruocCaiDat_ = ManHinh::MenuChinh;
+    ManHinh manHinhTruocHuongDan_ = ManHinh::MenuChinh;
     CheDoChoi cheDoChon_ = CheDoChoi::HaiNguoi;
     CauHinhCo cauHinhChon_ = CauHinhCo::TieuChuan;
     std::future<std::optional<NuocDiCoBan>> nuocMay_;

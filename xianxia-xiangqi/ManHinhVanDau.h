@@ -6,6 +6,8 @@ struct TuongTacVanDau
 {
     bool luuVan = false;
     bool doiLichSu = false;
+    bool moHuongDan = false;
+    bool moCaiDat = false;
 };
 
 class ManHinhVanDau

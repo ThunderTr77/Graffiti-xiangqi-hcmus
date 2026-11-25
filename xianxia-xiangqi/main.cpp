@@ -33,5 +33,33 @@ int main(int argc, char** argv)
     {
         return Game3D{}.chay(true, true, false, true);
     }
+    if (argc > 1 && std::strcmp(argv[1], "--settings-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, false, true);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--settings-test-en") == 0)
+    {
+        return Game3D{}.chay(true, true, false, false, true);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--guide-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, false, false, true);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--guide-test-en") == 0)
+    {
+        return Game3D{}.chay(true, true, false, false, false, true);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--guide-pieces-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, false, false, true, 1);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--guide-end-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, false, false, true, 2);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--guide-controls-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, false, false, true, 3);
+    }
     return Game3D{}.chay();
 }

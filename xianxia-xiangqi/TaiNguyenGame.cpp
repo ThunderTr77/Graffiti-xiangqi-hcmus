@@ -86,13 +86,14 @@ bool TaiNguyenGame::tai()
     ok = taiTexture(asset / L"Generated Runtime" / L"piece-red-base.png", quanDo_) && ok;
     ok = taiTexture(asset / L"Generated Runtime" / L"piece-teal-base.png", quanXanh_) && ok;
     ok = taiTexture(asset / L"Generated Runtime" / L"hud-player-frame.png", khungHud_) && ok;
+    ok = taiTexture(asset / L"Generated Runtime" / L"settings-guide-panel.png", bangGiay_) && ok;
     sanSang_ = ok;
     return sanSang_;
 }
 
 void TaiNguyenGame::giaiPhong()
 {
-    Texture2D* textures[] = { &banCo_, &nenGiaoDien_, &avatarDo_, &avatarXanh_, &quanDo_, &quanXanh_, &khungHud_ };
+    Texture2D* textures[] = { &banCo_, &nenGiaoDien_, &avatarDo_, &avatarXanh_, &quanDo_, &quanXanh_, &khungHud_, &bangGiay_ };
     for (Texture2D* texture : textures)
     {
         if (hopLe(*texture)) UnloadTexture(*texture);
@@ -112,3 +113,4 @@ const Texture2D& TaiNguyenGame::avatarXanh() const { return avatarXanh_; }
 const Texture2D& TaiNguyenGame::quanDo() const { return quanDo_; }
 const Texture2D& TaiNguyenGame::quanXanh() const { return quanXanh_; }
 const Texture2D& TaiNguyenGame::khungHud() const { return khungHud_; }
+const Texture2D& TaiNguyenGame::bangGiay() const { return bangGiay_; }

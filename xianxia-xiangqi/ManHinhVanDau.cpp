@@ -77,6 +77,10 @@ TuongTacVanDau ManHinhVanDau::ve(const BoDieuKhienVan& van, Font font, const Ban
     if (Ui::veNut(font, { 20, 244, 176, 42 }, banDich.lay(KhoaChu::LuuVan), false, mauPhe(Phe::Do))) tuongTac.luuVan = true;
     if (Ui::veNut(font, { 20, 294, 176, 42 }, banDich.lay(hienLichSu ? KhoaChu::AnLichSu : KhoaChu::LichSu),
         false, mauPhe(Phe::Xanh))) tuongTac.doiLichSu = true;
+    if (Ui::veNut(font, { 20, 344, 176, 42 }, banDich.lay(KhoaChu::MoHuongDan),
+        false, Color{ 232, 156, 35, 255 })) tuongTac.moHuongDan = true;
+    if (Ui::veNut(font, { 20, 394, 176, 42 }, banDich.lay(KhoaChu::CaiDat),
+        false, Color{ 154, 202, 27, 255 })) tuongTac.moCaiDat = true;
     return tuongTac;
 }
 

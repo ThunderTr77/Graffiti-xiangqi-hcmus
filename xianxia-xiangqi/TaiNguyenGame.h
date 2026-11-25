@@ -26,6 +26,7 @@ public:
     const Texture2D& quanDo() const;
     const Texture2D& quanXanh() const;
     const Texture2D& khungHud() const;
+    const Texture2D& bangGiay() const;
 
 private:
     bool taiTexture(const std::filesystem::path& tep, Texture2D& dich, Rectangle* khungAlpha = nullptr);
@@ -39,5 +40,6 @@ private:
     Texture2D quanDo_{};
     Texture2D quanXanh_{};
     Texture2D khungHud_{};
+    Texture2D bangGiay_{};
     bool sanSang_ = false;
 };

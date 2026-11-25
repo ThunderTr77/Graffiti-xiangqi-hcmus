@@ -3,6 +3,7 @@
 #include "BanCo.h"
 #include "BoDieuKhienVan.h"
 #include "CacQuanCo.h"
+#include "CaiDatGame.h"
 #include "MayTinh.h"
 #include "QuanCo.h"
 
@@ -214,6 +215,20 @@ int chayKiemThuLuat()
         "Corrupted save reports failure without changing the current game");
     std::error_code ec;
     std::filesystem::remove(tepLuu, ec);
+
+    const std::filesystem::path tepCaiDat = std::filesystem::temp_directory_path() / "xianxia-xiangqi-settings-test.cfg";
+    CaiDatGame caiDatGhi;
+    caiDatGhi.ngonNgu = NgonNgu::English;
+    caiDatGhi.amLuongNhac = 0.0f;
+    caiDatGhi.amLuongHieuUng = 1.0f;
+    caiDatGhi.batNhac = false;
+    caiDatGhi.batHieuUng = true;
+    CaiDatGame caiDatDoc;
+    kiemTra(caiDatGhi.luu(tepCaiDat) && caiDatDoc.tai(tepCaiDat) &&
+        caiDatDoc.ngonNgu == NgonNgu::English && caiDatDoc.amLuongNhac == 0.0f &&
+        caiDatDoc.amLuongHieuUng == 1.0f && !caiDatDoc.batNhac && caiDatDoc.batHieuUng,
+        "Settings persist language, 0/100 percent volumes, and channel toggles");
+    std::filesystem::remove(tepCaiDat, ec);
 
     std::cout << (soLoi == 0 ? "All rule tests passed.\n" : "Rule tests failed.\n");
     return soLoi == 0 ? 0 : 1;

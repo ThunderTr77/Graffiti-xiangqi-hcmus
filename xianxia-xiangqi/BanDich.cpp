@@ -45,6 +45,38 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::MoCaiDat: return "F2: cài đặt  F5: lưu  H: lịch sử";
         case KhoaChu::PheChap: return "Bên chấp: Phe Đỏ | Quân chấp: Xe trái";
         case KhoaChu::KhongTheTai: return "Không thể tải ván; ván hiện tại được giữ nguyên";
+        case KhoaChu::MoHuongDan: return "Hướng dẫn";
+        case KhoaChu::TieuDeCaiDat: return "CÀI ĐẶT";
+        case KhoaChu::TieuDeHuongDan: return "HƯỚNG DẪN";
+        case KhoaChu::AmThanh: return "ÂM THANH";
+        case KhoaChu::AmNhac: return "Âm nhạc";
+        case KhoaChu::HieuUng: return "Hiệu ứng";
+        case KhoaChu::Bat: return "BẬT";
+        case KhoaChu::Tat: return "TẮT";
+        case KhoaChu::MacDinh: return "Mặc định";
+        case KhoaChu::ApDung: return "Áp dụng";
+        case KhoaChu::MeoThanhTruot: return "Chuột: nhấp/kéo  |  Phím: Trái/Phải, Home/End";
+        case KhoaChu::TrangTruoc: return "Trang trước";
+        case KhoaChu::TrangSau: return "Trang sau";
+        case KhoaChu::MucTieu: return "Mục tiêu";
+        case KhoaChu::MucTieuNoiDung: return "Chiếu hết Tướng đối phương, hoặc buộc đối phương không còn nước đi hợp lệ.";
+        case KhoaChu::LuotVaBatQuan: return "Lượt đi và bắt quân";
+        case KhoaChu::LuotVaBatQuanNoiDung: return "Hai phe luân phiên đi một quân. Đi vào ô có quân đối phương để bắt quân đó; không được để Tướng mình bị chiếu.";
+        case KhoaChu::BayQuanCo: return "Bảy loại quân";
+        case KhoaChu::XeMoTa: return "Xe: đi ngang/dọc, không nhảy qua quân.";
+        case KhoaChu::VoiMoTa: return "Tượng: đi chéo 2 ô, không qua sông, có thể bị chặn mắt Tượng.";
+        case KhoaChu::MaMoTa: return "Mã: đi hình chữ L; bị chặn nếu ô chân Mã có quân.";
+        case KhoaChu::PhaoMoTa: return "Pháo: đi như Xe; khi bắt phải nhảy qua đúng một quân.";
+        case KhoaChu::TuongMoTa: return "Tướng: đi 1 ô trong cung; hai Tướng không được nhìn thẳng nhau.";
+        case KhoaChu::SiMoTa: return "Sĩ: đi chéo 1 ô và luôn ở trong cung.";
+        case KhoaChu::TotMoTa: return "Tốt: tiến 1 ô; qua sông được đi ngang, không được lùi.";
+        case KhoaChu::ChieuVaKetThuc: return "Chiếu và kết thúc";
+        case KhoaChu::ChieuVaKetThucNoiDung: return "Khi bị chiếu, bạn phải đỡ chiếu ngay. Chiếu hết, hết nước hợp lệ hoặc hết giờ sẽ kết thúc ván.";
+        case KhoaChu::DieuKhien: return "Điều khiển";
+        case KhoaChu::DieuKhienNoiDung: return "Chuột: chọn quân và ô đến. Bàn phím: WASD di chuyển con trỏ, Enter chọn/đi, Esc bỏ chọn.";
+        case KhoaChu::LuuTaiLichSu: return "Lưu, tải và lịch sử";
+        case KhoaChu::LuuTaiLichSuNoiDung: return "F5 hoặc nút Lưu ván để lưu. Tải ván ở menu chính. Nhấn H hoặc nút Lịch sử để xem các nước đã đi.";
+        case KhoaChu::Trang: return "Trang";
         }
     }
 
@@ -89,6 +121,38 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::MoCaiDat: return "F2: settings  F5: save  H: history";
     case KhoaChu::PheChap: return "Handicapped side: Red | Missing piece: left rook";
     case KhoaChu::KhongTheTai: return "Could not load; the current game is unchanged";
+    case KhoaChu::MoHuongDan: return "Guide";
+    case KhoaChu::TieuDeCaiDat: return "SETTINGS";
+    case KhoaChu::TieuDeHuongDan: return "GUIDE";
+    case KhoaChu::AmThanh: return "AUDIO";
+    case KhoaChu::AmNhac: return "Music";
+    case KhoaChu::HieuUng: return "Effects";
+    case KhoaChu::Bat: return "ON";
+    case KhoaChu::Tat: return "OFF";
+    case KhoaChu::MacDinh: return "Default";
+    case KhoaChu::ApDung: return "Apply";
+    case KhoaChu::MeoThanhTruot: return "Mouse: click/drag  |  Keys: Left/Right, Home/End";
+    case KhoaChu::TrangTruoc: return "Previous";
+    case KhoaChu::TrangSau: return "Next";
+    case KhoaChu::MucTieu: return "Objective";
+    case KhoaChu::MucTieuNoiDung: return "Checkmate the opposing General, or leave the opponent with no legal move.";
+    case KhoaChu::LuotVaBatQuan: return "Turns and captures";
+    case KhoaChu::LuotVaBatQuanNoiDung: return "Players alternate one move. Move onto an enemy piece to capture it; your own General may never remain in check.";
+    case KhoaChu::BayQuanCo: return "The seven pieces";
+    case KhoaChu::XeMoTa: return "Rook: moves any distance orthogonally; cannot jump.";
+    case KhoaChu::VoiMoTa: return "Elephant: moves two points diagonally, stays on its side, and its eye can be blocked.";
+    case KhoaChu::MaMoTa: return "Horse: moves in an L; a piece beside it can block the leg.";
+    case KhoaChu::PhaoMoTa: return "Cannon: moves like a Rook; captures by jumping exactly one screen.";
+    case KhoaChu::TuongMoTa: return "General: moves one point inside the palace; Generals may not face each other.";
+    case KhoaChu::SiMoTa: return "Advisor: moves one point diagonally and stays inside the palace.";
+    case KhoaChu::TotMoTa: return "Soldier: moves forward; after crossing the river it may move sideways, never backward.";
+    case KhoaChu::ChieuVaKetThuc: return "Check and game end";
+    case KhoaChu::ChieuVaKetThucNoiDung: return "A check must be answered immediately. Checkmate, no legal moves, or time expiry ends the game.";
+    case KhoaChu::DieuKhien: return "Controls";
+    case KhoaChu::DieuKhienNoiDung: return "Mouse: select a piece and destination. Keyboard: WASD moves the cursor, Enter selects/moves, Esc cancels.";
+    case KhoaChu::LuuTaiLichSu: return "Save, load, and history";
+    case KhoaChu::LuuTaiLichSuNoiDung: return "Press F5 or Save Game to save. Load Game is on the main menu. Press H or Move History to review moves.";
+    case KhoaChu::Trang: return "Page";
     }
     return "";
 }
