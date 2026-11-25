@@ -78,6 +78,18 @@ enum class KhoaChu
     DieuKhienNoiDung,
     LuuTaiLichSu,
     LuuTaiLichSuNoiDung,
+    XinThua,
+    CauHoa,
+    HoanNuoc,
+    MenuPhu,
+    XacNhanXinThua,
+    DeNghiHoa,
+    ChapNhan,
+    TuChoi,
+    KhongTheHoan,
+    DaHoan,
+    Hoa,
+    DaXinThua,
     Trang
 };
 

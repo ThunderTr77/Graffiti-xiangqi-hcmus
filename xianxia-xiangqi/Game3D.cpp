@@ -49,7 +49,8 @@ Font taiFont(bool& soHuuFont)
         std::free(windows);
         return GetFontDefault();
     }
-    const auto fontPath = std::filesystem::path(windows) / "Fonts" / "segoeui.ttf";
+    auto fontPath = std::filesystem::path(windows) / "Fonts" / "ARIALUNI.ttf";
+    if (!std::filesystem::exists(fontPath)) fontPath = std::filesystem::path(windows) / "Fonts" / "segoeui.ttf";
     std::free(windows);
     if (!std::filesystem::exists(fontPath)) return GetFontDefault();
 
@@ -57,7 +58,8 @@ Font taiFont(bool& soHuuFont)
         "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,():;/%|!?[]+-"
         "ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠƯàáâãèéêìíòóôõùúăđĩũơư"
         "ẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼẾỀỂỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴỶỸ"
-        "ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ";
+        "ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"
+        u8"\u4fe5\u8eca\u76f8\u8c61\u508c\u99ac\u70ae\u7832\u5e25\u5c07\u4ed5\u58eb\u5175\u5352";
     int soMa = 0;
     int* maChu = LoadCodepoints(mauChu, &soMa);
     Font font = LoadFontEx(fontPath.string().c_str(), 36, maChu, soMa);
@@ -155,6 +157,7 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu,
         std::string loi;
         if (van_.tai(duongDanLuu().string(), loi))
         {
+            ++theHeVan_;
             soNuocDaPhat_ = van_.lichSu().size();
             manHinh_ = van_.daKetThuc() ? ManHinh::KetQua : ManHinh::TrongVan;
             hienLichSu_ = false;
@@ -178,6 +181,7 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu,
         else if (mucChon_ == 2)
         {
             van_.batDauMoi(cheDoChon_, cauHinhChon_);
+            ++theHeVan_;
             soNuocDaPhat_ = 0;
             hienLichSu_ = false;
             manHinh_ = ManHinh::TrongVan;
@@ -215,8 +219,16 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu,
                 thongBaoTam(van_.luu(duongDanLuu().string(), loi) ? banDich_.lay(KhoaChu::DaLuu) : banDich_.lay(KhoaChu::LoiLuu));
             }
             if (IsKeyPressed(KEY_H)) hienLichSu_ = !hienLichSu_;
+            if (!vanDauUi.dangMoModal() && IsKeyPressed(KEY_R)) vanDauUi.moXacNhanXinThua();
+            if (!vanDauUi.dangMoModal() && IsKeyPressed(KEY_O)) vanDauUi.moXacNhanCauHoa();
+            if (!vanDauUi.dangMoModal() && IsKeyPressed(KEY_U))
+            {
+                ++theHeVan_;
+                if (van_.hoanNuoc()) { soNuocDaPhat_ = van_.lichSu().size(); thongBaoTam(banDich_.lay(KhoaChu::DaHoan)); }
+                else thongBaoTam(banDich_.lay(KhoaChu::KhongTheHoan));
+            }
 
-            if (!van_.denLuotMay())
+            if (!van_.denLuotMay() && !vanDauUi.dangMoModal())
             {
                 if (IsKeyPressed(KEY_W)) van_.diChuyenConTro(-1, 0);
                 if (IsKeyPressed(KEY_S)) van_.diChuyenConTro(1, 0);
@@ -236,15 +248,17 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu,
             {
                 BanCo banSao = van_.banCo();
                 const Phe pheMay = van_.luot();
-                nuocMay_ = std::async(std::launch::async, [ban = std::move(banSao), pheMay]() mutable
-                    { return MayTinh::chonNuocDi(std::move(ban), pheMay); });
+                const int theHe = theHeVan_;
+                nuocMay_ = std::async(std::launch::async, [ban = std::move(banSao), pheMay, theHe]() mutable
+                    { return KetQuaMay{ theHe, MayTinh::chonNuocDi(std::move(ban), pheMay) }; });
                 mayDangTinh_ = true;
             }
             if (mayDangTinh_ && nuocMay_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
             {
-                const auto nuoc = nuocMay_.get();
+                const auto ketQuaMay = nuocMay_.get();
                 mayDangTinh_ = false;
-                if (nuoc) van_.thucHienNuocDi(nuoc->tu, nuoc->den);
+                if (ketQuaMay.theHe == theHeVan_ && ketQuaMay.nuoc)
+                    van_.thucHienNuocDi(ketQuaMay.nuoc->tu, ketQuaMay.nuoc->den);
             }
             if (van_.lichSu().size() > soNuocDaPhat_)
             {
@@ -281,6 +295,14 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu,
                 { manHinhTruocHuongDan_ = ManHinh::TrongVan; manHinh_ = ManHinh::HuongDan; huongDanUi.mo(); }
                 if (manHinh_ == ManHinh::TrongVan && tuongTac.moCaiDat)
                 { manHinhTruocCaiDat_ = ManHinh::TrongVan; manHinh_ = ManHinh::CaiDat; caiDatUi.dongBo(caiDat_); }
+                if (manHinh_ == ManHinh::TrongVan && tuongTac.hoanNuoc)
+                {
+                    ++theHeVan_;
+                    if (van_.hoanNuoc()) { soNuocDaPhat_ = van_.lichSu().size(); thongBaoTam(banDich_.lay(KhoaChu::DaHoan)); }
+                    else thongBaoTam(banDich_.lay(KhoaChu::KhongTheHoan));
+                }
+                if (manHinh_ == ManHinh::TrongVan && tuongTac.xinThua) { ++theHeVan_; van_.xinThua(); }
+                if (manHinh_ == ManHinh::TrongVan && tuongTac.chapNhanHoa) { ++theHeVan_; van_.chapNhanHoa(); }
             }
             else Ui::veChu(font, "MISSING LOCAL ASSET PACK", 390, 350, 34, RED);
         }

@@ -1,0 +1,26 @@
+#pragma once
+
+#include "GameTypes.h"
+
+#include <raylib.h>
+
+class BoCucVanDau
+{
+public:
+    static Rectangle vungBanCo(int rongManHinh, int caoManHinh);
+    static Vector2 tamO(Rectangle banCo, ViTri viTri);
+    static bool oDuoiChuot(Rectangle banCo, Vector2 chuot, ViTri& ketQua);
+
+    static Rectangle bangNguoiChoiDo(int rongManHinh, int caoManHinh);
+    static Rectangle bangNguoiChoiXanh(int rongManHinh, int caoManHinh);
+    static Rectangle nutXinThua(int rongManHinh, int caoManHinh);
+    static Rectangle nutCauHoa(int rongManHinh, int caoManHinh);
+    static Rectangle nutHoanNuoc(int rongManHinh, int caoManHinh);
+    static Rectangle nutMenuPhu(int rongManHinh, int caoManHinh);
+
+    static Rectangle nguonNguoiChoiDo();
+    static Rectangle nguonNguoiChoiXanh();
+    static Rectangle nguonNutXinThua();
+    static Rectangle nguonNutCauHoa();
+    static Rectangle nguonNutHoanNuoc();
+};

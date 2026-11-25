@@ -25,6 +25,9 @@ public:
     const Texture2D& avatarXanh() const;
     const Texture2D& quanDo() const;
     const Texture2D& quanXanh() const;
+    const Texture2D& tuongDoThuNghiem() const;
+    const Texture2D& tuongXanhThuNghiem() const;
+    const Texture2D& thanhPhanVanDau() const;
     const Texture2D& khungHud() const;
     const Texture2D& bangGiay() const;
 
@@ -39,6 +42,9 @@ private:
     Texture2D avatarXanh_{};
     Texture2D quanDo_{};
     Texture2D quanXanh_{};
+    Texture2D tuongDoThuNghiem_{};
+    Texture2D tuongXanhThuNghiem_{};
+    Texture2D thanhPhanVanDau_{};
     Texture2D khungHud_{};
     Texture2D bangGiay_{};
     bool sanSang_ = false;

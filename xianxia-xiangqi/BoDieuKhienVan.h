@@ -22,7 +22,8 @@ enum class KetQuaVan
 {
     DangChoi,
     DoThang,
-    XanhThang
+    XanhThang,
+    Hoa
 };
 
 struct NuocDi
@@ -63,11 +64,28 @@ public:
     void boChon();
     void capNhatDongHo(float deltaGiay);
     bool thucHienNuocDi(ViTri tu, ViTri den);
+    bool hoanNuoc();
+    void xinThua();
+    void chapNhanHoa();
     bool luu(const std::string& duongDan, std::string& loi) const;
     bool tai(const std::string& duongDan, std::string& loi);
 
 private:
+    struct AnhTrangThai
+    {
+        BanCo banCo;
+        KetQuaVan ketQua = KetQuaVan::DangChoi;
+        Phe luot = Phe::Do;
+        ViTri conTro{};
+        std::optional<ViTri> dangChon;
+        std::vector<NuocDi> lichSu;
+        std::string thongBao;
+        float thoiGianDo = 300.0f;
+        float thoiGianXanh = 300.0f;
+    };
+
     void capNhatSauNuocDi(Phe pheVuaDi);
+    void khoiPhucAnhTrangThai();
 
     BanCo banCo_;
     CheDoChoi cheDo_ = CheDoChoi::HaiNguoi;
@@ -80,4 +98,5 @@ private:
     std::string thongBao_ = "Red to move";
     float thoiGianDo_ = 300.0f;
     float thoiGianXanh_ = 300.0f;
+    std::vector<AnhTrangThai> cacAnhTrangThai_;
 };

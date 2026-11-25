@@ -21,7 +21,7 @@ std::filesystem::path tenAnhBanCo()
 
 std::filesystem::path tenAnhGiaoDien()
 {
-    return std::filesystem::path(L"\u1ea2nh Giao Di\u1ec7n.png");
+    return std::filesystem::path(L"\u1ea2nh backrgound giao di\u1ec7n.png");
 }
 }
 
@@ -85,6 +85,9 @@ bool TaiNguyenGame::tai()
     ok = taiTexture(asset / L"Generated Concepts" / L"avatar-teal-concept.png", avatarXanh_) && ok;
     ok = taiTexture(asset / L"Generated Runtime" / L"piece-red-base.png", quanDo_) && ok;
     ok = taiTexture(asset / L"Generated Runtime" / L"piece-teal-base.png", quanXanh_) && ok;
+    ok = taiTexture(asset / L"Generated Runtime" / L"piece-general-red-candidate-v1.png", tuongDoThuNghiem_) && ok;
+    ok = taiTexture(asset / L"Generated Runtime" / L"piece-general-teal-candidate-v1.png", tuongXanhThuNghiem_) && ok;
+    ok = taiTexture(asset / L"Component v\u00e1n ch\u01a1i.png", thanhPhanVanDau_) && ok;
     ok = taiTexture(asset / L"Generated Runtime" / L"hud-player-frame.png", khungHud_) && ok;
     ok = taiTexture(asset / L"Generated Runtime" / L"settings-guide-panel.png", bangGiay_) && ok;
     sanSang_ = ok;
@@ -93,7 +96,8 @@ bool TaiNguyenGame::tai()
 
 void TaiNguyenGame::giaiPhong()
 {
-    Texture2D* textures[] = { &banCo_, &nenGiaoDien_, &avatarDo_, &avatarXanh_, &quanDo_, &quanXanh_, &khungHud_, &bangGiay_ };
+    Texture2D* textures[] = { &banCo_, &nenGiaoDien_, &avatarDo_, &avatarXanh_, &quanDo_, &quanXanh_,
+        &tuongDoThuNghiem_, &tuongXanhThuNghiem_, &thanhPhanVanDau_, &khungHud_, &bangGiay_ };
     for (Texture2D* texture : textures)
     {
         if (hopLe(*texture)) UnloadTexture(*texture);
@@ -112,5 +116,8 @@ const Texture2D& TaiNguyenGame::avatarDo() const { return avatarDo_; }
 const Texture2D& TaiNguyenGame::avatarXanh() const { return avatarXanh_; }
 const Texture2D& TaiNguyenGame::quanDo() const { return quanDo_; }
 const Texture2D& TaiNguyenGame::quanXanh() const { return quanXanh_; }
+const Texture2D& TaiNguyenGame::tuongDoThuNghiem() const { return tuongDoThuNghiem_; }
+const Texture2D& TaiNguyenGame::tuongXanhThuNghiem() const { return tuongXanhThuNghiem_; }
+const Texture2D& TaiNguyenGame::thanhPhanVanDau() const { return thanhPhanVanDau_; }
 const Texture2D& TaiNguyenGame::khungHud() const { return khungHud_; }
 const Texture2D& TaiNguyenGame::bangGiay() const { return bangGiay_; }

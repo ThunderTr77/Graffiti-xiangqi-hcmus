@@ -1,5 +1,6 @@
 #include "BanCoRenderer.h"
 
+#include "BoCucVanDau.h"
 #include "QuanCo.h"
 
 #include <algorithm>
@@ -13,17 +14,18 @@ Color mauPhe(Phe phe)
     return phe == Phe::Do ? Color{ 238, 49, 49, 255 } : Color{ 18, 202, 193, 255 };
 }
 
-const char* kyHieu(LoaiQuan loai)
+const char* kyHieu(LoaiQuan loai, Phe phe)
 {
+    const bool doSide = phe == Phe::Do;
     switch (loai)
     {
-    case LoaiQuan::Xe: return "X";
-    case LoaiQuan::Voi: return "V";
-    case LoaiQuan::Ma: return "M";
-    case LoaiQuan::Phao: return "P";
-    case LoaiQuan::Tuong: return "T";
-    case LoaiQuan::Si: return "S";
-    case LoaiQuan::Tot: return "C";
+    case LoaiQuan::Xe: return doSide ? u8"\u4fe5" : u8"\u8eca";
+    case LoaiQuan::Voi: return doSide ? u8"\u76f8" : u8"\u8c61";
+    case LoaiQuan::Ma: return doSide ? u8"\u508c" : u8"\u99ac";
+    case LoaiQuan::Phao: return doSide ? u8"\u70ae" : u8"\u7832";
+    case LoaiQuan::Tuong: return doSide ? u8"\u5e25" : u8"\u5c07";
+    case LoaiQuan::Si: return doSide ? u8"\u4ed5" : u8"\u58eb";
+    case LoaiQuan::Tot: return doSide ? u8"\u5175" : u8"\u5352";
     }
     return "?";
 }
@@ -38,27 +40,12 @@ BanCoRenderer::BanCoRenderer(const TaiNguyenGame& taiNguyen) : taiNguyen_(taiNgu
 
 Rectangle BanCoRenderer::vungBanCo() const
 {
-    const float cao = std::min(static_cast<float>(GetScreenHeight()) - 28.0f, 760.0f);
-    const Rectangle nguon = taiNguyen_.khungAnhBanCo();
-    const float tiLe = nguon.height > 0 ? nguon.width / nguon.height : 0.74f;
-    const float rong = cao * tiLe;
-    const float xToiThieu = 318.0f;
-    const float x = std::max(xToiThieu, (GetScreenWidth() - rong) * 0.5f + 38.0f);
-    return { x, (GetScreenHeight() - cao) * 0.5f, rong, cao };
+    return BoCucVanDau::vungBanCo(GetScreenWidth(), GetScreenHeight());
 }
 
 Vector2 BanCoRenderer::tamO(ViTri viTri) const
 {
-    const Rectangle ban = vungBanCo();
-    // Artwork co vien son va hoa tiet rong; grid nam trong vung noi bo nay.
-    const float trai = ban.x + ban.width * 0.145f;
-    const float phai = ban.x + ban.width * 0.855f;
-    const float tren = ban.y + ban.height * 0.105f;
-    const float duoi = ban.y + ban.height * 0.895f;
-    return {
-        trai + (phai - trai) * viTri.cot / 8.0f,
-        tren + (duoi - tren) * viTri.hang / 9.0f
-    };
+    return BoCucVanDau::tamO(vungBanCo(), viTri);
 }
 
 void BanCoRenderer::veNen() const
@@ -81,34 +68,18 @@ void BanCoRenderer::veNen() const
 void BanCoRenderer::veQuan(const QuanCo& quan, Font font) const
 {
     const Vector2 tam = tamO(quan.viTri());
-    const float kichThuoc = std::clamp(vungBanCo().width * 0.105f, 43.0f, 58.0f);
-    const auto& texture = quan.phe() == Phe::Do ? taiNguyen_.quanDo() : taiNguyen_.quanXanh();
+    const float kichThuoc = std::clamp(vungBanCo().width * 0.095f, 38.0f, 58.0f);
+    const bool laTuong = quan.loai() == LoaiQuan::Tuong;
+    const auto& texture = laTuong ?
+        (quan.phe() == Phe::Do ? taiNguyen_.tuongDoThuNghiem() : taiNguyen_.tuongXanhThuNghiem()) :
+        (quan.phe() == Phe::Do ? taiNguyen_.quanDo() : taiNguyen_.quanXanh());
     const Rectangle dich{ tam.x - kichThuoc * 0.5f, tam.y - kichThuoc * 0.5f, kichThuoc, kichThuoc };
     DrawTexturePro(texture, { 0, 0, static_cast<float>(texture.width), static_cast<float>(texture.height) }, dich, {}, 0, WHITE);
-    const char* chu = kyHieu(quan.loai());
-    const float coChu = kichThuoc * 0.48f;
+    const char* chu = kyHieu(quan.loai(), quan.phe());
+    const float coChu = kichThuoc * 0.51f;
     const Vector2 doChu = MeasureTextEx(font, chu, coChu, 0.0f);
     veChu(font, chu, { tam.x - doChu.x * 0.5f, tam.y - coChu * 0.49f }, coChu,
         quan.phe() == Phe::Do ? Color{ 117, 16, 20, 255 } : Color{ 3, 74, 78, 255 });
-}
-
-void BanCoRenderer::veHudPhe(Phe phe, float y, float thoiGian, Font font, NgonNgu ngonNgu) const
-{
-    const Rectangle khung{ 10.0f, y, 298.0f, 92.0f };
-    const auto& avatar = phe == Phe::Do ? taiNguyen_.avatarDo() : taiNguyen_.avatarXanh();
-    DrawTexturePro(avatar, { 0, 0, static_cast<float>(avatar.width), static_cast<float>(avatar.height) },
-        { khung.x + 9, khung.y + 7, 79, 79 }, {}, 0, WHITE);
-    const auto& frame = taiNguyen_.khungHud();
-    DrawTexturePro(frame, { 0, 0, static_cast<float>(frame.width), static_cast<float>(frame.height) }, khung, {}, 0, WHITE);
-
-    const char* ten = phe == Phe::Do ?
-        (ngonNgu == NgonNgu::TiengViet ? "NGƯỜI CHƠI ĐỎ" : "RED PLAYER") :
-        (ngonNgu == NgonNgu::TiengViet ? "NGƯỜI CHƠI XANH" : "TEAL PLAYER");
-    veChu(font, ten, { khung.x + 92, khung.y + 20 }, 18, RAYWHITE);
-    char dongHo[16]{};
-    std::snprintf(dongHo, sizeof(dongHo), "%02d:%02d", static_cast<int>(thoiGian) / 60, static_cast<int>(thoiGian) % 60);
-    veChu(font, dongHo, { khung.x + 225, khung.y + 55 }, 19, Color{ 45, 35, 29, 255 });
-    DrawCircle(static_cast<int>(khung.x + 101), static_cast<int>(khung.y + 61), 5, mauPhe(phe));
 }
 
 void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich) const
@@ -143,23 +114,12 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
                 DrawCircleLinesV(tamO(quan->viTri()), 38, YELLOW);
     }
 
-    veHudPhe(Phe::Do, 24.0f, van.thoiGianDo(), font, banDich.ngonNgu());
-    veHudPhe(Phe::Xanh, 128.0f, van.thoiGianXanh(), font, banDich.ngonNgu());
+    (void)banDich;
 }
 
 bool BanCoRenderer::oDuoiChuot(Vector2 chuot, ViTri& ketQua) const
 {
-    const Vector2 goc = tamO({ 0, 0 });
-    const Vector2 cuoi = tamO({ 9, 8 });
-    const float dx = (cuoi.x - goc.x) / 8.0f;
-    const float dy = (cuoi.y - goc.y) / 9.0f;
-    const int cot = static_cast<int>(std::round((chuot.x - goc.x) / dx));
-    const int hang = static_cast<int>(std::round((chuot.y - goc.y) / dy));
-    if (hang < 0 || hang >= BanCo::SoHang || cot < 0 || cot >= BanCo::SoCot) return false;
-    const Vector2 tam = tamO({ hang, cot });
-    if (std::abs(chuot.x - tam.x) > dx * 0.48f || std::abs(chuot.y - tam.y) > dy * 0.48f) return false;
-    ketQua = { hang, cot };
-    return true;
+    return BoCucVanDau::oDuoiChuot(vungBanCo(), chuot, ketQua);
 }
 
 bool BanCoRenderer::tuKiemTraPicking() const

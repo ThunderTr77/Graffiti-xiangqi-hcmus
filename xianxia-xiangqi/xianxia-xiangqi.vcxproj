@@ -143,6 +143,7 @@
     <ClCompile Include="AmThanhGame.cpp" />
     <ClCompile Include="CaiDatGame.cpp" />
     <ClCompile Include="BanCoRenderer.cpp" />
+    <ClCompile Include="BoCucVanDau.cpp" />
     <ClCompile Include="BanDich.cpp" />
     <ClCompile Include="BanCo.cpp" />
     <ClCompile Include="BoDieuKhienVan.cpp" />
@@ -150,6 +151,7 @@
     <ClCompile Include="Game3D.cpp" />
     <ClCompile Include="GameTypes.cpp" />
     <ClCompile Include="KiemThuLuat.cpp" />
+    <ClCompile Include="KiemThuGiaoDien.cpp" />
     <ClCompile Include="ManHinhKetQua.cpp" />
     <ClCompile Include="ManHinhCaiDat.cpp" />
     <ClCompile Include="ManHinhHuongDan.cpp" />
@@ -173,6 +175,7 @@
     <ClInclude Include="AmThanhGame.h" />
     <ClInclude Include="CaiDatGame.h" />
     <ClInclude Include="BanCoRenderer.h" />
+    <ClInclude Include="BoCucVanDau.h" />
     <ClInclude Include="BanDich.h" />
     <ClInclude Include="BanCo.h" />
     <ClInclude Include="BoDieuKhienVan.h" />
@@ -181,6 +184,7 @@
     <ClInclude Include="Game3D.h" />
     <ClInclude Include="GameTypes.h" />
     <ClInclude Include="KiemThuLuat.h" />
+    <ClInclude Include="KiemThuGiaoDien.h" />
     <ClInclude Include="ManHinhKetQua.h" />
     <ClInclude Include="ManHinhCaiDat.h" />
     <ClInclude Include="ManHinhHuongDan.h" />

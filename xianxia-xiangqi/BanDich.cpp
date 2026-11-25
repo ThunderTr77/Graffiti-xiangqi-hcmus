@@ -73,9 +73,21 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::ChieuVaKetThuc: return "Chiếu và kết thúc";
         case KhoaChu::ChieuVaKetThucNoiDung: return "Khi bị chiếu, bạn phải đỡ chiếu ngay. Chiếu hết, hết nước hợp lệ hoặc hết giờ sẽ kết thúc ván.";
         case KhoaChu::DieuKhien: return "Điều khiển";
-        case KhoaChu::DieuKhienNoiDung: return "Chuột: chọn quân và ô đến. Bàn phím: WASD di chuyển con trỏ, Enter chọn/đi, Esc bỏ chọn.";
+        case KhoaChu::DieuKhienNoiDung: return "Chuột: chọn quân/ô đến và các nút hành động. Bàn phím: WASD + Enter; U hoàn tác, R xin thua, O cầu hòa, Esc đóng.";
         case KhoaChu::LuuTaiLichSu: return "Lưu, tải và lịch sử";
-        case KhoaChu::LuuTaiLichSuNoiDung: return "F5 hoặc nút Lưu ván để lưu. Tải ván ở menu chính. Nhấn H hoặc nút Lịch sử để xem các nước đã đi.";
+        case KhoaChu::LuuTaiLichSuNoiDung: return "Mở nút ba chấm để Lưu, xem Lịch sử, Hướng dẫn hoặc Cài đặt. F5 lưu nhanh; H bật/tắt lịch sử.";
+        case KhoaChu::XinThua: return "XIN THUA";
+        case KhoaChu::CauHoa: return "CẦU HÒA";
+        case KhoaChu::HoanNuoc: return "HOÀN TÁC";
+        case KhoaChu::MenuPhu: return "Tùy chọn";
+        case KhoaChu::XacNhanXinThua: return "Xác nhận đầu hàng ván này?";
+        case KhoaChu::DeNghiHoa: return "Đối thủ có chấp nhận hòa?";
+        case KhoaChu::ChapNhan: return "Chấp nhận";
+        case KhoaChu::TuChoi: return "Từ chối";
+        case KhoaChu::KhongTheHoan: return "Chưa có nước để hoàn tác";
+        case KhoaChu::DaHoan: return "Đã hoàn tác nước đi";
+        case KhoaChu::Hoa: return "Ván đấu hòa";
+        case KhoaChu::DaXinThua: return "Đầu hàng";
         case KhoaChu::Trang: return "Trang";
         }
     }
@@ -149,9 +161,21 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::ChieuVaKetThuc: return "Check and game end";
     case KhoaChu::ChieuVaKetThucNoiDung: return "A check must be answered immediately. Checkmate, no legal moves, or time expiry ends the game.";
     case KhoaChu::DieuKhien: return "Controls";
-    case KhoaChu::DieuKhienNoiDung: return "Mouse: select a piece and destination. Keyboard: WASD moves the cursor, Enter selects/moves, Esc cancels.";
+    case KhoaChu::DieuKhienNoiDung: return "Mouse: select pieces, destinations, and actions. Keyboard: WASD + Enter; U undo, R resign, O offer draw, Esc closes.";
     case KhoaChu::LuuTaiLichSu: return "Save, load, and history";
-    case KhoaChu::LuuTaiLichSuNoiDung: return "Press F5 or Save Game to save. Load Game is on the main menu. Press H or Move History to review moves.";
+    case KhoaChu::LuuTaiLichSuNoiDung: return "Open the three-dot menu for Save, History, Guide, or Settings. F5 saves quickly; H toggles move history.";
+    case KhoaChu::XinThua: return "RESIGN";
+    case KhoaChu::CauHoa: return "OFFER DRAW";
+    case KhoaChu::HoanNuoc: return "UNDO";
+    case KhoaChu::MenuPhu: return "More";
+    case KhoaChu::XacNhanXinThua: return "Resign this game?";
+    case KhoaChu::DeNghiHoa: return "Does the opponent accept the draw?";
+    case KhoaChu::ChapNhan: return "Accept";
+    case KhoaChu::TuChoi: return "Decline";
+    case KhoaChu::KhongTheHoan: return "There is no move to undo";
+    case KhoaChu::DaHoan: return "Move undone";
+    case KhoaChu::Hoa: return "Draw";
+    case KhoaChu::DaXinThua: return "Resignation";
     case KhoaChu::Trang: return "Page";
     }
     return "";

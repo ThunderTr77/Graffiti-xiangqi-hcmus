@@ -130,6 +130,30 @@ int chayKiemThuLuat()
     kiemTra(van.luot() == Phe::Xanh && van.lichSu().size() == 1, "Legal move changes turn and records history");
     kiemTra(van.conTro() == ViTri{ 5, 0 }, "Cursor remains on destination");
 
+    BoDieuKhienVan hoanTac;
+    hoanTac.thucHienNuocDi({ 6, 0 }, { 5, 0 });
+    hoanTac.thucHienNuocDi({ 3, 0 }, { 4, 0 });
+    hoanTac.thucHienNuocDi({ 5, 0 }, { 4, 0 });
+    kiemTra(hoanTac.banCo().cacQuan().size() == 31 && hoanTac.hoanNuoc() &&
+        hoanTac.banCo().cacQuan().size() == 32 && hoanTac.banCo().quanTai(5, 0) != nullptr &&
+        hoanTac.banCo().quanTai(4, 0) != nullptr && hoanTac.luot() == Phe::Do && hoanTac.lichSu().size() == 2,
+        "Undo restores captured piece, board, turn, and history");
+
+    BoDieuKhienVan hoanMay(CheDoChoi::DauMay, CauHinhCo::TieuChuan);
+    hoanMay.thucHienNuocDi({ 6, 0 }, { 5, 0 });
+    hoanMay.thucHienNuocDi({ 3, 0 }, { 4, 0 });
+    kiemTra(hoanMay.hoanNuoc() && hoanMay.luot() == Phe::Do && hoanMay.lichSu().empty(),
+        "Undo in computer mode restores the human turn before both plies");
+
+    BoDieuKhienVan xinThua;
+    xinThua.xinThua();
+    kiemTra(xinThua.ketQua() == KetQuaVan::XanhThang && xinThua.thongBao() == "Resigned",
+        "Resign awards the game to the opposing side");
+    BoDieuKhienVan cauHoa;
+    cauHoa.chapNhanHoa();
+    kiemTra(cauHoa.ketQua() == KetQuaVan::Hoa && cauHoa.thongBao() == "Draw agreed",
+        "Accepted draw ends the game as a draw");
+
     BoDieuKhienVan nuocSai;
     const float gioTruocNuocSai = nuocSai.thoiGianDo();
     kiemTra(!nuocSai.thucHienNuocDi({ 9, 0 }, { 5, 0 }) &&

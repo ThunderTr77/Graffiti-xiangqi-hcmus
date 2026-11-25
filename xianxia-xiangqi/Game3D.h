@@ -28,6 +28,11 @@ public:
         bool kiemThuHuongDan = false, int trangHuongDanKiemThu = 0);
 
 private:
+    struct KetQuaMay
+    {
+        int theHe = 0;
+        std::optional<NuocDiCoBan> nuoc;
+    };
     BoDieuKhienVan van_;
     BanDich banDich_;
     CaiDatGame caiDat_;
@@ -36,7 +41,8 @@ private:
     ManHinh manHinhTruocHuongDan_ = ManHinh::MenuChinh;
     CheDoChoi cheDoChon_ = CheDoChoi::HaiNguoi;
     CauHinhCo cauHinhChon_ = CauHinhCo::TieuChuan;
-    std::future<std::optional<NuocDiCoBan>> nuocMay_;
+    std::future<KetQuaMay> nuocMay_;
+    int theHeVan_ = 0;
     bool mayDangTinh_ = false;
     bool hienLichSu_ = false;
     bool thoat_ = false;

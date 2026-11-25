@@ -20,7 +20,5 @@ private:
     Vector2 tamO(ViTri viTri) const;
     void veNen() const;
     void veQuan(const QuanCo& quan, Font font) const;
-    void veHudPhe(Phe phe, float y, float thoiGian, Font font, NgonNgu ngonNgu) const;
-
     const TaiNguyenGame& taiNguyen_;
 };
