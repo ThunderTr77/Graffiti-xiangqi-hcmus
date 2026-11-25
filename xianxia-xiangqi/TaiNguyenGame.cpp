@@ -35,13 +35,13 @@ bool TaiNguyenGame::taiTexture(const std::filesystem::path& tep, Texture2D& dich
     std::ifstream vao(tep, std::ios::binary);
     if (!vao)
     {
-        std::wcerr << L"[TaiNguyenGame] Khong mo duoc: " << tep.native() << L'\n';
+        TraceLog(LOG_ERROR, "[TaiNguyenGame] Khong mo duoc: %s", tep.u8string().c_str());
         return false;
     }
     std::vector<unsigned char> duLieu((std::istreambuf_iterator<char>(vao)), std::istreambuf_iterator<char>());
     if (duLieu.empty())
     {
-        std::wcerr << L"[TaiNguyenGame] Tep rong: " << tep.native() << L'\n';
+        TraceLog(LOG_ERROR, "[TaiNguyenGame] Tep rong: %s", tep.u8string().c_str());
         return false;
     }
 
@@ -49,7 +49,7 @@ bool TaiNguyenGame::taiTexture(const std::filesystem::path& tep, Texture2D& dich
     Image anh = LoadImageFromMemory(duoi.c_str(), duLieu.data(), static_cast<int>(duLieu.size()));
     if (anh.data == nullptr)
     {
-        std::wcerr << L"[TaiNguyenGame] Raylib khong doc duoc: " << tep.native() << L'\n';
+        TraceLog(LOG_ERROR, "[TaiNguyenGame] Raylib khong doc duoc: %s", tep.u8string().c_str());
         return false;
     }
     if (khungAlpha)
@@ -62,11 +62,11 @@ bool TaiNguyenGame::taiTexture(const std::filesystem::path& tep, Texture2D& dich
     UnloadImage(anh);
     if (!hopLe(dich))
     {
-        std::wcerr << L"[TaiNguyenGame] Khong tao duoc texture: " << tep.native() << L'\n';
+        TraceLog(LOG_ERROR, "[TaiNguyenGame] Khong tao duoc texture: %s", tep.u8string().c_str());
         return false;
     }
     SetTextureFilter(dich, TEXTURE_FILTER_BILINEAR);
-    std::wcout << L"[TaiNguyenGame] Da tai: " << tep.native() << L'\n';
+    TraceLog(LOG_INFO, "[TaiNguyenGame] Da tai: %s", tep.u8string().c_str());
     return true;
 }
 

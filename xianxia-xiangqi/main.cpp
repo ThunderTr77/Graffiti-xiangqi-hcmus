@@ -25,5 +25,13 @@ int main(int argc, char** argv)
     {
         return Game3D{}.chay(true, true, true);
     }
+    if (argc > 1 && std::strcmp(argv[1], "--result-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, true);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--result-test-en") == 0)
+    {
+        return Game3D{}.chay(true, true, false, true);
+    }
     return Game3D{}.chay();
 }

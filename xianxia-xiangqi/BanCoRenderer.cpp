@@ -161,3 +161,14 @@ bool BanCoRenderer::oDuoiChuot(Vector2 chuot, ViTri& ketQua) const
     ketQua = { hang, cot };
     return true;
 }
+
+bool BanCoRenderer::tuKiemTraPicking() const
+{
+    const ViTri diemCanThu[] = { { 0, 0 }, { 0, 8 }, { 9, 0 }, { 9, 8 }, { 4, 4 }, { 5, 4 } };
+    for (const ViTri mongDoi : diemCanThu)
+    {
+        ViTri thucTe{};
+        if (!oDuoiChuot(tamO(mongDoi), thucTe) || thucTe != mongDoi) return false;
+    }
+    return true;
+}

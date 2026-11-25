@@ -84,3 +84,8 @@ bool ManHinhVanDau::oDuoiChuot(Vector2 chuot, ViTri& ketQua) const
 {
     return renderer_.oDuoiChuot(chuot, ketQua);
 }
+
+bool ManHinhVanDau::tuKiemTraPicking() const
+{
+    return renderer_.tuKiemTraPicking();
+}

@@ -85,7 +85,7 @@ Font taiFont(bool& soHuuFont)
 }
 }
 
-int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
+int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu, bool kiemThuKetQua)
 {
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
     InitWindow(1280, 800, "Xianxia Xiangqi");
@@ -94,10 +94,22 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
 
     banDich_.datNgonNgu(tuChupAnhKiemThu ?
         (kiemThuTiengAnh ? NgonNgu::English : NgonNgu::TiengViet) : taiNgonNgu());
-    if (tuChupAnhKiemThu && !kiemThuMenu)
+    if (tuChupAnhKiemThu && kiemThuKetQua)
+    {
+        van_.batDauMoi(CheDoChoi::HaiNguoi, CauHinhCo::TieuChuan);
+        van_.capNhatDongHo(301.0f);
+        manHinh_ = ManHinh::KetQua;
+    }
+    else if (tuChupAnhKiemThu && !kiemThuMenu)
     {
         van_.batDauMoi(CheDoChoi::HaiNguoi, CauHinhCo::TieuChuan);
         van_.thucHienNuocDi({ 6, 0 }, { 5, 0 });
+        van_.thucHienNuocDi({ 3, 0 }, { 4, 0 });
+        van_.thucHienNuocDi({ 5, 0 }, { 4, 0 });
+        std::string loiKiemThu;
+        if (van_.luu(duongDanLuu().string(), loiKiemThu))
+            van_.tai(duongDanLuu().string(), loiKiemThu);
+        soNuocDaPhat_ = van_.lichSu().size();
         manHinh_ = ManHinh::TrongVan;
     }
 
@@ -108,6 +120,14 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
     ManHinhMenuUi menuUi(taiNguyen);
     ManHinhVanDau vanDauUi(taiNguyen);
     ManHinhKetQua ketQuaUi;
+    if (tuChupAnhKiemThu && !kiemThuMenu && !kiemThuKetQua && !vanDauUi.tuKiemTraPicking())
+    {
+        TraceLog(LOG_ERROR, "Board picking self-check failed at a corner or river intersection.");
+        taiNguyen.giaiPhong();
+        if (soHuuFont) UnloadFont(font);
+        CloseWindow();
+        return 3;
+    }
     AmThanhGame amThanh;
     amThanh.khoiTao();
 
@@ -298,9 +318,10 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu)
         ++soKhungHinh;
         if (tuChupAnhKiemThu && soKhungHinh >= 3)
         {
-            const char* tenAnh = kiemThuMenu ?
-                (kiemThuTiengAnh ? "menu-smoke-en.png" : "menu-smoke-vi.png") :
-                (kiemThuTiengAnh ? "board-smoke-en.png" : "board-smoke-vi.png");
+            const char* tenAnh = kiemThuKetQua ?
+                (kiemThuTiengAnh ? "result-smoke-en.png" : "result-smoke-vi.png") :
+                (kiemThuMenu ? (kiemThuTiengAnh ? "menu-smoke-en.png" : "menu-smoke-vi.png") :
+                    (kiemThuTiengAnh ? "board-smoke-en.png" : "board-smoke-vi.png"));
             TakeScreenshot(tenAnh);
             break;
         }

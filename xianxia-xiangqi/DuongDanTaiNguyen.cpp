@@ -103,9 +103,9 @@ std::optional<std::filesystem::path> timThuMucTaiNguyen() noexcept
             thatBai.push_back(tuyetDoi / TepChungThuc);
         }
 
-        std::wcerr << L"[DuongDanTaiNguyen] Khong tim thay asset. Cac tep da thu:\n";
-        for (const auto& tep : thatBai) std::wcerr << L"  - " << tep.native() << L'\n';
-        std::wcerr << L"[DuongDanTaiNguyen] Hay dat XIANGQI_ASSET_DIR tro vao project hoac asset/.\n";
+        std::cerr << "[DuongDanTaiNguyen] Khong tim thay asset. Cac tep da thu:\n";
+        for (const auto& tep : thatBai) std::cerr << "  - " << tep.u8string() << '\n';
+        std::cerr << "[DuongDanTaiNguyen] Hay dat XIANGQI_ASSET_DIR tro vao project hoac asset/.\n";
     }
     catch (...)
     {

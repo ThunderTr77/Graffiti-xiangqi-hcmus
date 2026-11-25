@@ -21,7 +21,8 @@ enum class ManHinh
 class Game3D
 {
 public:
-    int chay(bool tuChupAnhKiemThu = false, bool kiemThuTiengAnh = false, bool kiemThuMenu = false);
+    int chay(bool tuChupAnhKiemThu = false, bool kiemThuTiengAnh = false,
+        bool kiemThuMenu = false, bool kiemThuKetQua = false);
 
 private:
     BoDieuKhienVan van_;

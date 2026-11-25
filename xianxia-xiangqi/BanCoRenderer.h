@@ -13,6 +13,7 @@ public:
 
     void ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich) const;
     bool oDuoiChuot(Vector2 chuot, ViTri& ketQua) const;
+    bool tuKiemTraPicking() const;
     Rectangle vungBanCo() const;
 
 private:
