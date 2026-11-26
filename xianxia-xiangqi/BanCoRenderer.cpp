@@ -30,6 +30,22 @@ const char* kyHieu(LoaiQuan loai, Phe phe)
     return "?";
 }
 
+const char* tenQuan(LoaiQuan loai, NgonNgu ngonNgu)
+{
+    if (ngonNgu == NgonNgu::English) return tenLoaiQuan(loai);
+    switch (loai)
+    {
+    case LoaiQuan::Xe: return "Xe";
+    case LoaiQuan::Voi: return "Tượng";
+    case LoaiQuan::Ma: return "Mã";
+    case LoaiQuan::Phao: return "Pháo";
+    case LoaiQuan::Tuong: return "Tướng";
+    case LoaiQuan::Si: return "Sĩ";
+    case LoaiQuan::Tot: return "Tốt";
+    }
+    return "Quân cờ";
+}
+
 void veChu(Font font, const char* text, Vector2 viTri, float co, Color mau)
 {
     DrawTextEx(font, text, viTri, co, co * 0.03f, mau);
@@ -82,7 +98,7 @@ void BanCoRenderer::veQuan(const QuanCo& quan, Font font) const
         quan.phe() == Phe::Do ? Color{ 117, 16, 20, 255 } : Color{ 3, 74, 78, 255 });
 }
 
-void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich) const
+void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich, bool hienNuocDi) const
 {
     veNen();
     const Rectangle ban = vungBanCo();
@@ -94,6 +110,24 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
         const NuocDi& cuoi = van.lichSu().back();
         DrawCircleV(tamO(cuoi.tu), 25, Color{ 255, 176, 34, 75 });
         DrawCircleLinesV(tamO(cuoi.den), 27, Color{ 255, 214, 71, 245 });
+    }
+    if (hienNuocDi && van.dangChon())
+    {
+        for (const ViTri den : van.nuocDiHopLeDaChon())
+        {
+            const Vector2 tam = tamO(den);
+            const bool batQuan = van.banCo().quanTai(den.hang, den.cot) != nullptr;
+            if (batQuan)
+            {
+                DrawCircleV(tam, 18, Color{ 238, 49, 49, 72 });
+                DrawCircleLinesV(tam, 22, Color{ 255, 105, 92, 245 });
+            }
+            else
+            {
+                DrawCircleV(tam, 10, Color{ 154, 232, 46, 205 });
+                DrawCircleLinesV(tam, 14, Color{ 242, 255, 184, 235 });
+            }
+        }
     }
     for (const auto& quan : van.banCo().cacQuan()) veQuan(*quan, font);
 
@@ -114,7 +148,24 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
                 DrawCircleLinesV(tamO(quan->viTri()), 38, YELLOW);
     }
 
-    (void)banDich;
+    ViTri oHover{};
+    if (oDuoiChuot(GetMousePosition(), oHover))
+    {
+        const QuanCo* quanHover = van.banCo().quanTai(oHover.hang, oHover.cot);
+        if (quanHover)
+        {
+            const char* ten = tenQuan(quanHover->loai(), banDich.ngonNgu());
+            const float co = 19.0f;
+            const float rong = MeasureTextEx(font, ten, co, co * 0.03f).x + 28.0f;
+            Vector2 p{ GetMousePosition().x + 16.0f, GetMousePosition().y - 42.0f };
+            p.x = std::clamp(p.x, 8.0f, GetScreenWidth() - rong - 8.0f);
+            p.y = std::clamp(p.y, 8.0f, GetScreenHeight() - 40.0f);
+            const Rectangle tooltip{ p.x, p.y, rong, 34.0f };
+            DrawRectangleRounded(tooltip, 0.25f, 8, Color{ 12, 12, 15, 242 });
+            DrawRectangleRoundedLinesEx(tooltip, 0.25f, 8, 2.0f, mauPhe(quanHover->phe()));
+            veChu(font, ten, { p.x + 14.0f, p.y + 7.0f }, co, RAYWHITE);
+        }
+    }
 }
 
 bool BanCoRenderer::oDuoiChuot(Vector2 chuot, ViTri& ketQua) const

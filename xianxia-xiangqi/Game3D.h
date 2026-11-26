@@ -17,6 +17,7 @@ enum class ManHinh
     TrongVan,
     CaiDat,
     HuongDan,
+    ChonVanLuu,
     KetQua
 };
 
@@ -26,7 +27,8 @@ public:
     int chay(bool tuChupAnhKiemThu = false, bool kiemThuTiengAnh = false,
         bool kiemThuMenu = false, bool kiemThuKetQua = false, bool kiemThuCaiDat = false,
         bool kiemThuHuongDan = false, int trangHuongDanKiemThu = 0,
-        int rongKiemThu = 0, int caoKiemThu = 0);
+        int rongKiemThu = 0, int caoKiemThu = 0, bool kiemThuChonVan = false,
+        bool kiemThuChonVanLuu = false, bool kiemThuGoiY = false);
 
 private:
     struct KetQuaMay

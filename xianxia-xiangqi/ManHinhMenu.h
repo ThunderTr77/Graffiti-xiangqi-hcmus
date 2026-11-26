@@ -6,6 +6,14 @@
 
 #include <optional>
 #include <string>
+#include <vector>
+
+struct MucVanLuu
+{
+    std::string ten;
+    std::string chiTiet;
+    bool hopLe = true;
+};
 
 class ManHinhMenuUi
 {
@@ -15,6 +23,8 @@ public:
     std::optional<int> veChonVan(Font font, const BanDich& banDich, int mucChon,
         CheDoChoi cheDo, CauHinhCo cauHinh, std::string& tenDo, std::string& tenXanh,
         int& oNhapTen) const;
+    std::optional<int> veChonVanLuu(Font font, const BanDich& banDich,
+        const std::vector<MucVanLuu>& cacVan, int mucChon) const;
 private:
     void veCanhMenu() const;
     bool veNutAnh(Font font, const Texture2D& texture, Rectangle dich,

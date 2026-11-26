@@ -37,4 +37,5 @@ private:
     BanCoRenderer renderer_;
     Modal modal_ = Modal::Khong;
     bool menuPhu_ = false;
+    bool hienNuocDi_ = true;
 };

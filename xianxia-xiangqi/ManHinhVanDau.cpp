@@ -54,6 +54,7 @@ void veDongHo(Font font, Rectangle khung, float rongAvatar, float giay, const ch
     veChuVien(font, dongHo, thongTin.x + (thongTin.width - Ui::rongChu(font, dongHo, coDongHo)) * 0.5f,
         khung.y + khung.height * 0.57f, coDongHo, mau);
 }
+
 }
 
 ManHinhVanDau::ManHinhVanDau(const TaiNguyenGame& taiNguyen) : taiNguyen_(taiNguyen), renderer_(taiNguyen) {}
@@ -132,12 +133,16 @@ TuongTacVanDau ManHinhVanDau::veModal(Font font, const BanDich& d)
 TuongTacVanDau ManHinhVanDau::ve(const BoDieuKhienVan& van, Font font, Font fontQuan,
     const BanDich& d, bool hienLichSu)
 {
-    renderer_.ve(van, fontQuan, d);
+    renderer_.ve(van, fontQuan, d, hienNuocDi_);
     veBangNguoiChoi(van, font, d);
     TuongTacVanDau tt;
     const int w = GetScreenWidth(), h = GetScreenHeight();
 
     const bool khoaNen = modal_ != Modal::Khong || menuPhu_;
+    std::string nhanGoiY = std::string(d.lay(KhoaChu::GoiYNuocDi));
+    if (w >= 900) nhanGoiY += std::string(": ") + d.lay(hienNuocDi_ ? KhoaChu::Bat : KhoaChu::Tat);
+    if (!khoaNen && Ui::veNut(font, BoCucVanDau::nutGoiYNuocDi(w, h), nhanGoiY.c_str(), hienNuocDi_,
+        Color{ 154, 202, 27, 255 })) hienNuocDi_ = !hienNuocDi_;
     const bool bamLuu = veNutTexture(font, taiNguyen_.nutLuuVan(), d.lay(KhoaChu::LuuVan),
         BoCucVanDau::nutLuuVan(w, h), RAYWHITE);
     const bool bamXinThua = veNutAnh(font, d.lay(KhoaChu::XinThua), BoCucVanDau::nguonNutXinThua(),

@@ -98,6 +98,10 @@ enum class KhoaChu
     LuatTungQuan,
     CachChoiNgan,
     DieuKhienNgan,
+    ChonVanLuu,
+    KhongCoTepLuu,
+    DangTai,
+    GoiYNuocDi,
     Trang
 };
 

@@ -364,6 +364,11 @@ void kiemTraDoPhanGiai(int w, int h)
         BoCucVanDau::nutLuuVan(w, h), BoCucVanDau::nutXinThua(w, h),
         BoCucVanDau::nutCauHoa(w, h), BoCucVanDau::nutHoanNuoc(w, h)
     };
+    const Rectangle nutGoiY = BoCucVanDau::nutGoiYNuocDi(w, h);
+    const Rectangle nutMenu = BoCucVanDau::nutMenuPhu(w, h);
+    kiemTraNut(nutGoiY, "move hint toggle" + tag);
+    kiemTraNut(nutMenu, "match overflow menu" + tag);
+    kiemTra(!overlap(nutGoiY, nutMenu), "move hint toggle does not overlap menu" + tag);
     for (int i = 0; i < 4; ++i) kiemTraNut(nut[i], "match action " + std::to_string(i) + tag);
     for (int i = 0; i < 3; ++i)
     {

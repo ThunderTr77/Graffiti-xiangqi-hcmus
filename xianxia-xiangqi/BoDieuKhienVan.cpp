@@ -69,6 +69,17 @@ BanCo& BoDieuKhienVan::banCo() { return banCo_; }
 Phe BoDieuKhienVan::luot() const { return luot_; }
 ViTri BoDieuKhienVan::conTro() const { return conTro_; }
 const std::optional<ViTri>& BoDieuKhienVan::dangChon() const { return dangChon_; }
+std::vector<ViTri> BoDieuKhienVan::nuocDiHopLeDaChon() const
+{
+    std::vector<ViTri> ketQua;
+    if (!dangChon_) return ketQua;
+    BanCo banThu = banCo_;
+    for (int hang = 0; hang < BanCo::SoHang; ++hang)
+        for (int cot = 0; cot < BanCo::SoCot; ++cot)
+            if (banThu.coTheDi(dangChon_->hang, dangChon_->cot, hang, cot))
+                ketQua.push_back({ hang, cot });
+    return ketQua;
+}
 const std::vector<NuocDi>& BoDieuKhienVan::lichSu() const { return lichSu_; }
 const std::string& BoDieuKhienVan::thongBao() const { return thongBao_; }
 CheDoChoi BoDieuKhienVan::cheDo() const { return cheDo_; }

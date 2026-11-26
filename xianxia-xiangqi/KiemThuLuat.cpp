@@ -125,6 +125,9 @@ int chayKiemThuLuat()
     BoDieuKhienVan van;
     van.datConTro({ 6, 0 });
     van.xacNhan();
+    const auto goiYTot = van.nuocDiHopLeDaChon();
+    kiemTra(goiYTot.size() == 1 && goiYTot.front() == ViTri{ 5, 0 },
+        "Selected piece hints use the shared legal move rules");
     van.datConTro({ 5, 0 });
     kiemTra(van.xacNhan(), "Controller performs one legal move through shared rules");
     kiemTra(van.luot() == Phe::Xanh && van.lichSu().size() == 1, "Legal move changes turn and records history");

@@ -48,6 +48,7 @@ public:
     Phe luot() const;
     ViTri conTro() const;
     const std::optional<ViTri>& dangChon() const;
+    std::vector<ViTri> nuocDiHopLeDaChon() const;
     const std::vector<NuocDi>& lichSu() const;
     const std::string& thongBao() const;
     CheDoChoi cheDo() const;

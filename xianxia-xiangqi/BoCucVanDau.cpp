@@ -108,6 +108,11 @@ Rectangle BoCucVanDau::nutXinThua(int w, int h) { return nutHanhDong(w, h, 1); }
 Rectangle BoCucVanDau::nutCauHoa(int w, int h) { return nutHanhDong(w, h, 2); }
 Rectangle BoCucVanDau::nutHoanNuoc(int w, int h) { return nutHanhDong(w, h, 3); }
 Rectangle BoCucVanDau::nutMenuPhu(int w, int) { return { static_cast<float>(w - 58), 14, 44, 36 }; }
+Rectangle BoCucVanDau::nutGoiYNuocDi(int w, int)
+{
+    return w < 900 ? Rectangle{ static_cast<float>(w - 116), 8, 52, 36 } :
+        Rectangle{ static_cast<float>(w - 218), 14, 146, 36 };
+}
 
 Rectangle BoCucVanDau::nguonNguoiChoiDo() { return { 44, 1078, 360, 424 }; }
 Rectangle BoCucVanDau::nguonNguoiChoiXanh() { return { 44, 36, 360, 410 }; }

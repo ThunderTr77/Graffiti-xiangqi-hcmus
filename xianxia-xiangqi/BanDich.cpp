@@ -96,6 +96,10 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::LuatTungQuan: return "Luật từng quân";
         case KhoaChu::CachChoiNgan: return "Chọn quân của bạn, rồi chọn giao điểm muốn đi.\nChỉ nước đi đúng luật mới được thực hiện.\nĂn quân để mở đường tấn công.\nChiếu hết Tướng đối phương để thắng.";
         case KhoaChu::DieuKhienNgan: return "Chuột: chọn quân, rồi chọn điểm đến\nWASD: di chuyển con trỏ | Enter: chọn/đi\nU: hoàn tác | R: xin thua | O: cầu hòa\nEsc: quay lại màn hình trước";
+        case KhoaChu::ChonVanLuu: return "CHỌN VÁN ĐÃ LƯU";
+        case KhoaChu::KhongCoTepLuu: return "Chưa có tệp lưu nào";
+        case KhoaChu::DangTai: return "ĐANG TẢI...";
+        case KhoaChu::GoiYNuocDi: return "GỢI Ý";
         case KhoaChu::Trang: return "Trang";
         }
     }
@@ -192,6 +196,10 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::LuatTungQuan: return "Piece rules";
     case KhoaChu::CachChoiNgan: return "Select your piece, then choose a destination intersection.\nOnly legal moves are accepted.\nCapture pieces to open an attack.\nCheckmate the opposing General to win.";
     case KhoaChu::DieuKhienNgan: return "Mouse: select piece, then select destination\nWASD: move cursor | Enter: select/move\nU: undo | R: resign | O: offer draw\nEsc: return to the previous screen";
+    case KhoaChu::ChonVanLuu: return "SELECT SAVED GAME";
+    case KhoaChu::KhongCoTepLuu: return "No save files found";
+    case KhoaChu::DangTai: return "LOADING...";
+    case KhoaChu::GoiYNuocDi: return "MOVES";
     case KhoaChu::Trang: return "Page";
     }
     return "";

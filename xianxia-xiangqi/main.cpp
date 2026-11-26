@@ -26,6 +26,18 @@ int main(int argc, char** argv)
     {
         return Game3D{}.chay(true, false, false, false, false, false, 0, 420, 800);
     }
+    if (argc > 1 && std::strcmp(argv[1], "--mode-narrow-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, false, false, false, 0, 420, 800, true);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--save-browser-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, false, false, false, 0, 0, 0, false, true);
+    }
+    if (argc > 1 && std::strcmp(argv[1], "--moves-test") == 0)
+    {
+        return Game3D{}.chay(true, false, false, false, false, false, 0, 0, 0, false, false, true);
+    }
     if (argc > 1 && std::strcmp(argv[1], "--menu-test") == 0)
     {
         return Game3D{}.chay(true, false, true);
