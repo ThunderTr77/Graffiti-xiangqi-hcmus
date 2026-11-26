@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BanDich.h"
+#include "GameTypes.h"
 
 #include <filesystem>
 
@@ -11,6 +12,10 @@ struct CaiDatGame
     float amLuongHieuUng = 0.80f;
     bool batNhac = true;
     bool batHieuUng = true;
+    SkinBanCo skin = SkinBanCo::Graffiti;
+    bool latBanCo = false;
+    int giayMoiBen = 600;
+    MucDoMay mucDoMay = MucDoMay::TrungBinh;
 
     void macDinh();
     bool tai(const std::filesystem::path& tep);

@@ -2,6 +2,7 @@
 
 #include "BoCucVanDau.h"
 #include "QuanCo.h"
+#include "SkinBanCo.h"
 
 #include <algorithm>
 #include <cmath>
@@ -54,6 +55,12 @@ void veChu(Font font, const char* text, Vector2 viTri, float co, Color mau)
 
 BanCoRenderer::BanCoRenderer(const TaiNguyenGame& taiNguyen) : taiNguyen_(taiNguyen) {}
 
+void BanCoRenderer::datSkinBanCo(SkinBanCo skin, bool latBanCo)
+{
+    skin_ = skin;
+    latBanCo_ = latBanCo;
+}
+
 Rectangle BanCoRenderer::vungBanCo() const
 {
     return BoCucVanDau::vungBanCo(GetScreenWidth(), GetScreenHeight());
@@ -61,6 +68,7 @@ Rectangle BanCoRenderer::vungBanCo() const
 
 Vector2 BanCoRenderer::tamO(ViTri viTri) const
 {
+    if (latBanCo_) viTri = { 9 - viTri.hang, 8 - viTri.cot };
     return BoCucVanDau::tamO(vungBanCo(), viTri);
 }
 
@@ -85,17 +93,16 @@ void BanCoRenderer::veQuan(const QuanCo& quan, Font font) const
 {
     const Vector2 tam = tamO(quan.viTri());
     const float kichThuoc = std::clamp(vungBanCo().width * 0.095f, 38.0f, 58.0f);
-    const bool laTuong = quan.loai() == LoaiQuan::Tuong;
-    const auto& texture = laTuong ?
-        (quan.phe() == Phe::Do ? taiNguyen_.tuongDoThuNghiem() : taiNguyen_.tuongXanhThuNghiem()) :
-        (quan.phe() == Phe::Do ? taiNguyen_.quanDo() : taiNguyen_.quanXanh());
+    const auto& texture = taiNguyen_.quanSkin(skin_, quan.phe());
     const Rectangle dich{ tam.x - kichThuoc * 0.5f, tam.y - kichThuoc * 0.5f, kichThuoc, kichThuoc };
     DrawTexturePro(texture, { 0, 0, static_cast<float>(texture.width), static_cast<float>(texture.height) }, dich, {}, 0, WHITE);
     const char* chu = kyHieu(quan.loai(), quan.phe());
     const float coChu = kichThuoc * 0.51f;
     const Vector2 doChu = MeasureTextEx(font, chu, coChu, 0.0f);
-    veChu(font, chu, { tam.x - doChu.x * 0.5f, tam.y - coChu * 0.49f }, coChu,
-        quan.phe() == Phe::Do ? Color{ 117, 16, 20, 255 } : Color{ 3, 74, 78, 255 });
+    const Color mauChu = quan.phe() == Phe::Do ? bangMau(skin_).chuQuanDo : bangMau(skin_).chuQuanXanh;
+    veChu(font, chu, { tam.x - doChu.x * 0.5f + 1.5f, tam.y - coChu * 0.49f + 1.5f }, coChu,
+        Color{ 247, 240, 218, 210 });
+    veChu(font, chu, { tam.x - doChu.x * 0.5f, tam.y - coChu * 0.49f }, coChu, mauChu);
 }
 
 void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich, bool hienNuocDi) const
@@ -103,7 +110,20 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
     veNen();
     const Rectangle ban = vungBanCo();
     DrawRectangleRounded({ ban.x - 8, ban.y - 7, ban.width + 16, ban.height + 14 }, 0.025f, 8, Color{ 10, 9, 9, 175 });
-    DrawTexturePro(taiNguyen_.banCo(), taiNguyen_.khungAnhBanCo(), ban, {}, 0, WHITE);
+    const Texture2D& anhBan = taiNguyen_.banCoSkin(skin_);
+    DrawTexturePro(anhBan, { 0, 0, static_cast<float>(anhBan.width), static_cast<float>(anhBan.height) },
+        ban, {}, 0, WHITE);
+    const BangMauSkin& mau = bangMau(skin_);
+    for (int hang = 0; hang < 10; ++hang)
+        DrawLineEx(tamO({ hang, 0 }), tamO({ hang, 8 }), skin_ == SkinBanCo::Graffiti ? 2.5f : 1.7f,
+            Fade(mau.duongKe, skin_ == SkinBanCo::Graffiti ? 0.78f : 0.60f));
+    for (int cot = 0; cot < 9; ++cot)
+    {
+        DrawLineEx(tamO({ 0, cot }), tamO({ 4, cot }), skin_ == SkinBanCo::Graffiti ? 2.5f : 1.7f,
+            Fade(mau.duongKe, skin_ == SkinBanCo::Graffiti ? 0.78f : 0.60f));
+        DrawLineEx(tamO({ 5, cot }), tamO({ 9, cot }), skin_ == SkinBanCo::Graffiti ? 2.5f : 1.7f,
+            Fade(mau.duongKe, skin_ == SkinBanCo::Graffiti ? 0.78f : 0.60f));
+    }
 
     if (!van.lichSu().empty())
     {
@@ -119,13 +139,13 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
             const bool batQuan = van.banCo().quanTai(den.hang, den.cot) != nullptr;
             if (batQuan)
             {
-                DrawCircleV(tam, 18, Color{ 238, 49, 49, 72 });
-                DrawCircleLinesV(tam, 22, Color{ 255, 105, 92, 245 });
+                DrawCircleV(tam, 18, Fade(mau.vongAn, 0.30f));
+                DrawCircleLinesV(tam, 22, mau.vongAn);
             }
             else
             {
-                DrawCircleV(tam, 10, Color{ 154, 232, 46, 205 });
-                DrawCircleLinesV(tam, 14, Color{ 242, 255, 184, 235 });
+                DrawCircleV(tam, 10, mau.diemDi);
+                DrawCircleLinesV(tam, 14, Fade(mau.diemDi, 0.92f));
             }
         }
     }
@@ -135,7 +155,7 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
     {
         const Vector2 tam = tamO(*van.dangChon());
         DrawCircleLinesV(tam, 31, WHITE);
-        DrawCircleLinesV(tam, 33, mauPhe(van.luot()));
+        DrawCircleLinesV(tam, 33, mau.vienChon);
     }
     const Vector2 conTro = tamO(van.conTro());
     DrawCircleLinesV(conTro, 34, Color{ 252, 224, 77, 255 });
@@ -170,7 +190,9 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
 
 bool BanCoRenderer::oDuoiChuot(Vector2 chuot, ViTri& ketQua) const
 {
-    return BoCucVanDau::oDuoiChuot(vungBanCo(), chuot, ketQua);
+    if (!BoCucVanDau::oDuoiChuot(vungBanCo(), chuot, ketQua)) return false;
+    if (latBanCo_) ketQua = { 9 - ketQua.hang, 8 - ketQua.cot };
+    return true;
 }
 
 bool BanCoRenderer::tuKiemTraPicking() const

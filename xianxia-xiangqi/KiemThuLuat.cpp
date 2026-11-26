@@ -4,9 +4,15 @@
 #include "BoDieuKhienVan.h"
 #include "CacQuanCo.h"
 #include "CaiDatGame.h"
+#include "KyHieuNuocDi.h"
+#include "LuuTruGame.h"
 #include "MayTinh.h"
 #include "QuanCo.h"
+#include "TheCo.h"
+#include "TrinhXemLai.h"
 
+#include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
@@ -141,6 +147,10 @@ int chayKiemThuLuat()
         hoanTac.banCo().cacQuan().size() == 32 && hoanTac.banCo().quanTai(5, 0) != nullptr &&
         hoanTac.banCo().quanTai(4, 0) != nullptr && hoanTac.luot() == Phe::Do && hoanTac.lichSu().size() == 2,
         "Undo restores captured piece, board, turn, and history");
+    kiemTra(hoanTac.coTheLamLai() && hoanTac.lamLai() &&
+        hoanTac.banCo().cacQuan().size() == 31 && hoanTac.lichSu().size() == 3 &&
+        hoanTac.thongBaoVan().loai == LoaiThongBao::LamLai,
+        "Redo restores the undone move and emits a typed notification");
 
     BoDieuKhienVan hoanMay(CheDoChoi::DauMay, CauHinhCo::TieuChuan);
     hoanMay.thucHienNuocDi({ 6, 0 }, { 5, 0 });
@@ -150,11 +160,21 @@ int chayKiemThuLuat()
 
     BoDieuKhienVan xinThua;
     xinThua.xinThua();
-    kiemTra(xinThua.ketQua() == KetQuaVan::XanhThang && xinThua.thongBao() == "Resigned",
+    kiemTra(xinThua.ketQua() == KetQuaVan::XanhThang &&
+        xinThua.thongBaoVan().loai == LoaiThongBao::XinThua,
         "Resign awards the game to the opposing side");
     BoDieuKhienVan cauHoa;
+    cauHoa.deNghiHoa(Phe::Do);
+    kiemTra(cauHoa.pheDangDeNghiHoa() == Phe::Do &&
+        cauHoa.thongBaoVan().loai == LoaiThongBao::DeNghiHoa,
+        "Draw offer records the offering side");
+    cauHoa.tuChoiHoa();
+    kiemTra(!cauHoa.pheDangDeNghiHoa() && cauHoa.thongBaoVan().loai == LoaiThongBao::TuChoiHoa,
+        "Declining a draw clears the pending offer");
+    cauHoa.deNghiHoa(Phe::Do);
     cauHoa.chapNhanHoa();
-    kiemTra(cauHoa.ketQua() == KetQuaVan::Hoa && cauHoa.thongBao() == "Draw agreed",
+    kiemTra(cauHoa.ketQua() == KetQuaVan::Hoa &&
+        cauHoa.thongBaoVan().loai == LoaiThongBao::ChapNhanHoa,
         "Accepted draw ends the game as a draw");
 
     BoDieuKhienVan nuocSai;
@@ -179,11 +199,31 @@ int chayKiemThuLuat()
     kiemTra(dongHo.ketQua() == KetQuaVan::XanhThang &&
         dongHo.thoiGianXanh() == xanhSauHetGio,
         "Timeout ends the game and stops both clocks");
+    BoDieuKhienVan khongDongHo;
+    khongDongHo.datThoiGianMoiBen(0);
+    khongDongHo.capNhatDongHo(500.0f);
+    kiemTra(khongDongHo.ketQua() == KetQuaVan::DangChoi &&
+        khongDongHo.thoiGianDo() == 0.0f && khongDongHo.thoiGianXanh() == 0.0f,
+        "Zero seconds means an unlimited match clock");
 
     BanCo banChoMay;
     const auto nuocMay = MayTinh::chonNuocDi(banChoMay, Phe::Do);
     kiemTra(nuocMay.has_value() && banChoMay.coTheDi(nuocMay->tu.hang, nuocMay->tu.cot,
         nuocMay->den.hang, nuocMay->den.cot), "Computer chooses a move from the shared legal move list");
+    const auto batDauMayKho = std::chrono::steady_clock::now();
+    const auto nuocKho = MayTinh::chonNuocDi(banChoMay, Phe::Do, MucDoMay::Kho);
+    const double giayMayKho = std::chrono::duration<double>(
+        std::chrono::steady_clock::now() - batDauMayKho).count();
+#ifdef _DEBUG
+    constexpr double gioiHanMayKho = 10.0;
+#else
+    constexpr double gioiHanMayKho = 2.0;
+#endif
+    kiemTra(nuocKho.has_value() && giayMayKho < gioiHanMayKho,
+        "Hard computer search returns a legal answer within its build budget");
+    const auto goiY = MayTinh::goiYNuoc(banChoMay, Phe::Do);
+    kiemTra(goiY.has_value() && banChoMay.coTheDi(goiY->tu.hang, goiY->tu.cot,
+        goiY->den.hang, goiY->den.cot), "Hint search uses the hard-level legal move search");
 
     BoDieuKhienVan chieuHet;
     chieuHet.banCo().xoaTatCa();
@@ -193,7 +233,8 @@ int chayKiemThuLuat()
     chieuHet.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 1, 5));
     chieuHet.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 2, 4));
     kiemTra(chieuHet.thucHienNuocDi({ 2, 4 }, { 1, 4 }) &&
-        chieuHet.ketQua() == KetQuaVan::DoThang && chieuHet.thongBao() == "Checkmate",
+        chieuHet.ketQua() == KetQuaVan::DoThang &&
+        chieuHet.thongBaoVan().loai == LoaiThongBao::Chieu,
         "Checkmate is distinct from an ordinary check");
 
     BoDieuKhienVan hetNuoc;
@@ -206,8 +247,49 @@ int chayKiemThuLuat()
     hetNuoc.banCo().themQuan(std::make_unique<Xe>(Phe::Do, 1, 5));
     hetNuoc.banCo().themQuan(std::make_unique<Ma>(Phe::Do, 3, 3));
     kiemTra(hetNuoc.thucHienNuocDi({ 6, 0 }, { 5, 0 }) &&
-        hetNuoc.ketQua() == KetQuaVan::DoThang && hetNuoc.thongBao() == "No legal moves",
+        hetNuoc.ketQua() == KetQuaVan::DoThang &&
+        hetNuoc.thongBaoVan().loai == LoaiThongBao::Khong,
         "Side with no legal move loses without being labeled checkmate");
+
+    BanCo banKyHieu;
+    kiemTra(kyHieuNuoc(banKyHieu, { { 7, 7 }, { 7, 4 } }, true) == u8"Pháo 2 bình 5" &&
+        kyHieuNuoc(banKyHieu, { { 7, 7 }, { 7, 4 } }, false) == "C2=5",
+        "Notation: red cannon crosses from file 2 to file 5");
+    kiemTra(kyHieuNuoc(banKyHieu, { { 9, 0 }, { 8, 0 } }, true) == u8"Xe 9 tiến 1" &&
+        kyHieuNuoc(banKyHieu, { { 9, 0 }, { 8, 0 } }, false) == "R9+1",
+        "Notation: red rook advances one rank");
+    kiemTra(kyHieuNuoc(banKyHieu, { { 9, 1 }, { 7, 2 } }, true) == u8"Mã 8 tiến 7" &&
+        kyHieuNuoc(banKyHieu, { { 9, 1 }, { 7, 2 } }, false) == "H8+7",
+        "Notation: red horse advances to destination file");
+    kiemTra(kyHieuNuoc(banKyHieu, { { 2, 1 }, { 2, 4 } }, true) == u8"Pháo 2 bình 5" &&
+        kyHieuNuoc(banKyHieu, { { 2, 1 }, { 2, 4 } }, false) == "C2=5",
+        "Notation: teal cannon crosses from file 2 to file 5");
+    kiemTra(kyHieuNuoc(banKyHieu, { { 0, 8 }, { 1, 8 } }, true) == u8"Xe 9 tiến 1" &&
+        kyHieuNuoc(banKyHieu, { { 0, 8 }, { 1, 8 } }, false) == "R9+1",
+        "Notation: teal rook advances one rank");
+    kiemTra(kyHieuNuoc(banKyHieu, { { 0, 2 }, { 2, 4 } }, true) == u8"Tượng 3 tiến 5" &&
+        kyHieuNuoc(banKyHieu, { { 0, 2 }, { 2, 4 } }, false) == "E3+5",
+        "Notation: teal elephant uses its destination file");
+
+    const auto& cacTheCo = danhSachTheCo();
+    bool theCoHopLe = cacTheCo.size() >= 3;
+    for (const TheCo& theCo : cacTheCo)
+    {
+        BanCo banTheCo = taoBanCoTheCo(theCo);
+        int soTuongDo = 0, soTuongXanh = 0;
+        for (const auto& quan : banTheCo.cacQuan())
+        {
+            if (quan->loai() == LoaiQuan::Tuong && quan->phe() == Phe::Do) ++soTuongDo;
+            if (quan->loai() == LoaiQuan::Tuong && quan->phe() == Phe::Xanh) ++soTuongXanh;
+        }
+        theCoHopLe = theCoHopLe && soTuongDo == 1 && soTuongXanh == 1 &&
+            !banTheCo.danhSachNuocDi(theCo.luot).empty();
+        BoDieuKhienVan vanTheCo;
+        vanTheCo.batDauTheCo(banTheCo, theCo.luot);
+        theCoHopLe = theCoHopLe && vanTheCo.cheDo() == CheDoChoi::TheCo &&
+            vanTheCo.luot() == theCo.luot;
+    }
+    kiemTra(theCoHopLe, "Three classic endgame positions are legal and playable");
 
     const std::filesystem::path tepLuu = std::filesystem::temp_directory_path() / "xianxia-xiangqi-test.save";
     BoDieuKhienVan truocKhiLuu(CheDoChoi::DauMay, CauHinhCo::TieuChuan);
@@ -222,16 +304,59 @@ int chayKiemThuLuat()
         truocKhiLuu.lichSu().back().quanBiAn == "Soldier",
         "Save fixture contains a real capture");
     truocKhiLuu.capNhatDongHo(2.25f);
+    truocKhiLuu.deNghiHoa(Phe::Do);
+    truocKhiLuu.chapNhanHoa();
     std::string loiLuu;
-    kiemTra(truocKhiLuu.luu(tepLuu.string(), loiLuu), "Game state saves to a real file");
+    kiemTra(truocKhiLuu.luu(tepLuu.string(), u8"Ván kiểm thử", loiLuu),
+        "Game state saves to a real file with a custom name");
     BoDieuKhienVan sauKhiTai;
     kiemTra(sauKhiTai.tai(tepLuu.string(), loiLuu) &&
         sauKhiTai.cheDo() == CheDoChoi::DauMay && sauKhiTai.luot() == Phe::Xanh &&
+        sauKhiTai.ketQua() == KetQuaVan::Hoa && sauKhiTai.tenVan() == u8"Ván kiểm thử" &&
+        !sauKhiTai.ngayLuu().empty() &&
         sauKhiTai.lichSu().size() == 1 && sauKhiTai.banCo().quanTai(5, 3) != nullptr &&
         !sauKhiTai.lichSu().front().quanBiAn.empty() &&
         sauKhiTai.tenDo() == "Trang" && sauKhiTai.tenXanh() == "Máy" &&
         std::abs(sauKhiTai.thoiGianXanh() - 297.75f) < 0.01f,
-        "Load restores board, turn, mode, clocks, names, and history");
+        "Load restores save name, date, result, board, turn, clocks, players, and history");
+
+    const std::filesystem::path tepDanhSach = LuuTruGame::taoTepVanLuuMoi();
+    kiemTra(truocKhiLuu.luu(tepDanhSach.string(), u8"Danh sách kiểm thử", loiLuu),
+        "Named save is written into the save browser folder");
+    const auto danhSachVan = LuuTruGame::docDanhSachVanLuu();
+    const auto mucDaLuu = std::find_if(danhSachVan.begin(), danhSachVan.end(), [&](const auto& muc)
+    {
+        return muc.tep == tepDanhSach;
+    });
+    kiemTra(mucDaLuu != danhSachVan.end() && mucDaLuu->hopLe &&
+        mucDaLuu->ten == u8"Danh sách kiểm thử" && !mucDaLuu->ngayLuu.empty() &&
+        mucDaLuu->ketQua == KetQuaVan::Hoa && mucDaLuu->soNuoc == 1,
+        "Save browser metadata exposes name, date, result, and move count");
+    std::error_code ec;
+    std::filesystem::remove(tepDanhSach, ec);
+
+    const std::filesystem::path tepCu = std::filesystem::temp_directory_path() / "xianxia-xiangqi-old-v1.save";
+    {
+        std::ofstream cu(tepCu, std::ios::trunc);
+        cu << "XIANGQI_SAVE 1\n0 0 0 0\n300 300\n3\n"
+            << "4 0 9 4\n4 1 0 4\n6 0 5 4\n0\n";
+    }
+    BoDieuKhienVan vanCu;
+    kiemTra(vanCu.tai(tepCu.string(), loiLuu) && vanCu.tenVan() == tepCu.stem().string() &&
+        vanCu.ketQua() == KetQuaVan::DangChoi && vanCu.lichSu().empty(),
+        "Old-format save remains loadable with a filename-derived name");
+    std::filesystem::remove(tepCu, ec);
+
+    BoDieuKhienVan vanXemLai;
+    vanXemLai.thucHienNuocDi({ 6, 0 }, { 5, 0 });
+    vanXemLai.thucHienNuocDi({ 3, 0 }, { 4, 0 });
+    TrinhXemLai xemLai(vanXemLai);
+    xemLai.denBuoc(1);
+    const auto nuocXemLai = xemLai.nuocCuoi();
+    kiemTra(xemLai.hopLe() && xemLai.soBuoc() == 2 && nuocXemLai &&
+        nuocXemLai->tu == ViTri{ 6, 0 } && nuocXemLai->den == ViTri{ 5, 0 } &&
+        xemLai.banCo().quanTai(5, 0) != nullptr,
+        "Replay reconstructs a saved match at an arbitrary move");
 
     {
         std::ofstream hong(tepLuu, std::ios::trunc);
@@ -242,7 +367,6 @@ int chayKiemThuLuat()
     kiemTra(!sauKhiTai.tai(tepLuu.string(), loiLuu) &&
         sauKhiTai.banCo().cacQuan().size() == soQuanAnToan && sauKhiTai.luot() == luotAnToan,
         "Corrupted save reports failure without changing the current game");
-    std::error_code ec;
     std::filesystem::remove(tepLuu, ec);
 
     const std::filesystem::path tepCaiDat = std::filesystem::temp_directory_path() / "xianxia-xiangqi-settings-test.cfg";
@@ -252,11 +376,26 @@ int chayKiemThuLuat()
     caiDatGhi.amLuongHieuUng = 1.0f;
     caiDatGhi.batNhac = false;
     caiDatGhi.batHieuUng = true;
+    caiDatGhi.skin = SkinBanCo::DemNeon;
+    caiDatGhi.latBanCo = true;
+    caiDatGhi.giayMoiBen = 0;
+    caiDatGhi.mucDoMay = MucDoMay::Kho;
     CaiDatGame caiDatDoc;
     kiemTra(caiDatGhi.luu(tepCaiDat) && caiDatDoc.tai(tepCaiDat) &&
         caiDatDoc.ngonNgu == NgonNgu::English && caiDatDoc.amLuongNhac == 0.0f &&
-        caiDatDoc.amLuongHieuUng == 1.0f && !caiDatDoc.batNhac && caiDatDoc.batHieuUng,
-        "Settings persist language, 0/100 percent volumes, and channel toggles");
+        caiDatDoc.amLuongHieuUng == 1.0f && !caiDatDoc.batNhac && caiDatDoc.batHieuUng &&
+        caiDatDoc.skin == SkinBanCo::DemNeon && caiDatDoc.latBanCo &&
+        caiDatDoc.giayMoiBen == 0 && caiDatDoc.mucDoMay == MucDoMay::Kho,
+        "Settings persist audio, skin, flip, unlimited clock, and computer difficulty");
+    {
+        std::ofstream caiDatCu(tepCaiDat, std::ios::trunc);
+        caiDatCu << "1\n";
+    }
+    CaiDatGame docCaiDatCu;
+    kiemTra(docCaiDatCu.tai(tepCaiDat) && docCaiDatCu.ngonNgu == NgonNgu::English &&
+        docCaiDatCu.skin == SkinBanCo::Graffiti && !docCaiDatCu.latBanCo &&
+        docCaiDatCu.giayMoiBen == 600 && docCaiDatCu.mucDoMay == MucDoMay::TrungBinh,
+        "Old one-line settings remain compatible with M3 defaults");
     std::filesystem::remove(tepCaiDat, ec);
 
     std::cout << (soLoi == 0 ? "All rule tests passed.\n" : "Rule tests failed.\n");

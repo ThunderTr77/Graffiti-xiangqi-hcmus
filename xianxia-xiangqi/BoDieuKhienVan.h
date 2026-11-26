@@ -9,7 +9,8 @@
 enum class CheDoChoi
 {
     HaiNguoi,
-    DauMay
+    DauMay,
+    TheCo
 };
 
 enum class CauHinhCo
@@ -42,6 +43,7 @@ public:
         CauHinhCo cauHinh = CauHinhCo::TieuChuan);
 
     void batDauMoi(CheDoChoi cheDo, CauHinhCo cauHinh);
+    void batDauTheCo(const BanCo& banCo, Phe luot);
 
     const BanCo& banCo() const;
     BanCo& banCo();
@@ -50,7 +52,7 @@ public:
     const std::optional<ViTri>& dangChon() const;
     std::vector<ViTri> nuocDiHopLeDaChon() const;
     const std::vector<NuocDi>& lichSu() const;
-    const std::string& thongBao() const;
+    const ThongBaoVan& thongBaoVan() const;
     CheDoChoi cheDo() const;
     CauHinhCo cauHinh() const;
     KetQuaVan ketQua() const;
@@ -60,7 +62,10 @@ public:
     bool denLuotMay() const;
     const std::string& tenDo() const;
     const std::string& tenXanh() const;
+    const std::string& tenVan() const;
+    const std::string& ngayLuu() const;
     void datTenNguoiChoi(std::string tenDo, std::string tenXanh);
+    void datThoiGianMoiBen(int giay);
 
     void diChuyenConTro(int deltaHang, int deltaCot);
     void datConTro(ViTri viTri);
@@ -69,8 +74,14 @@ public:
     void capNhatDongHo(float deltaGiay);
     bool thucHienNuocDi(ViTri tu, ViTri den);
     bool hoanNuoc();
+    bool lamLai();
+    bool coTheLamLai() const;
     void xinThua();
+    void deNghiHoa(Phe phe);
+    void tuChoiHoa();
+    std::optional<Phe> pheDangDeNghiHoa() const;
     void chapNhanHoa();
+    bool luu(const std::string& duongDan, const std::string& tenVan, std::string& loi) const;
     bool luu(const std::string& duongDan, std::string& loi) const;
     bool tai(const std::string& duongDan, std::string& loi);
 
@@ -83,13 +94,18 @@ private:
         ViTri conTro{};
         std::optional<ViTri> dangChon;
         std::vector<NuocDi> lichSu;
-        std::string thongBao;
+        ThongBaoVan thongBaoVan;
+        std::optional<Phe> pheDangDeNghiHoa;
         float thoiGianDo = 300.0f;
         float thoiGianXanh = 300.0f;
     };
 
     void capNhatSauNuocDi(Phe pheVuaDi);
-    void khoiPhucAnhTrangThai();
+    AnhTrangThai taoAnhTrangThai() const;
+    void apDungAnhTrangThai(AnhTrangThai anh);
+    void khoiPhucAnhTrangThai(bool luuChoLamLai);
+    void phatThongBao(LoaiThongBao loai, Phe phe, LoaiQuan quan = LoaiQuan::Tot,
+        LoaiQuan quanBiAn = LoaiQuan::Tot, ViTri viTri = {});
 
     BanCo banCo_;
     CheDoChoi cheDo_ = CheDoChoi::HaiNguoi;
@@ -99,10 +115,16 @@ private:
     ViTri conTro_{ 9, 0 };
     std::optional<ViTri> dangChon_;
     std::vector<NuocDi> lichSu_;
-    std::string thongBao_ = "Red to move";
+    ThongBaoVan thongBaoVan_{};
+    int theHeThongBao_ = 0;
+    std::optional<Phe> pheDangDeNghiHoa_;
     float thoiGianDo_ = 300.0f;
     float thoiGianXanh_ = 300.0f;
+    int giayMoiBen_ = 300;
     std::string tenDo_ = "NGƯỜI CHƠI ĐỎ";
     std::string tenXanh_ = "NGƯỜI CHƠI XANH";
+    std::string tenVan_;
+    std::string ngayLuu_;
     std::vector<AnhTrangThai> cacAnhTrangThai_;
+    std::vector<AnhTrangThai> cacAnhLamLai_;
 };

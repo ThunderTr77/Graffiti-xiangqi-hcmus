@@ -154,6 +154,9 @@
     <ClCompile Include="DuongDanTaiNguyen.cpp" />
     <ClCompile Include="LuuTruGame.cpp" />
     <ClCompile Include="GameTypes.cpp" />
+    <ClCompile Include="HieuUng.cpp" />
+    <ClCompile Include="HopThoai.cpp" />
+    <ClCompile Include="KyHieuNuocDi.cpp" />
     <ClCompile Include="KiemThuLuat.cpp" />
     <ClCompile Include="KiemThuGiaoDien.cpp" />
     <ClCompile Include="ManHinhKetQua.cpp" />
@@ -170,9 +173,12 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="QuanCo.cpp" />
     <ClCompile Include="Si.cpp" />
+    <ClCompile Include="SkinBanCo.cpp" />
     <ClCompile Include="TaiNguyenGame.cpp" />
     <ClCompile Include="ThanhTruotAmLuong.cpp" />
+    <ClCompile Include="TheCo.cpp" />
     <ClCompile Include="Tot.cpp" />
+    <ClCompile Include="TrinhXemLai.cpp" />
     <ClCompile Include="Tuong.cpp" />
     <ClCompile Include="UiDungChung.cpp" />
     <ClCompile Include="UngDung.cpp" />
@@ -191,6 +197,9 @@
     <ClInclude Include="DuongDanTaiNguyen.h" />
     <ClInclude Include="LuuTruGame.h" />
     <ClInclude Include="GameTypes.h" />
+    <ClInclude Include="HieuUng.h" />
+    <ClInclude Include="HopThoai.h" />
+    <ClInclude Include="KyHieuNuocDi.h" />
     <ClInclude Include="KiemThuLuat.h" />
     <ClInclude Include="KiemThuGiaoDien.h" />
     <ClInclude Include="ManHinhKetQua.h" />
@@ -206,9 +215,12 @@
     <ClInclude Include="Phao.h" />
     <ClInclude Include="QuanCo.h" />
     <ClInclude Include="Si.h" />
+    <ClInclude Include="SkinBanCo.h" />
     <ClInclude Include="TaiNguyenGame.h" />
     <ClInclude Include="ThanhTruotAmLuong.h" />
+    <ClInclude Include="TheCo.h" />
     <ClInclude Include="Tot.h" />
+    <ClInclude Include="TrinhXemLai.h" />
     <ClInclude Include="Tuong.h" />
     <ClInclude Include="UiDungChung.h" />
     <ClInclude Include="UngDung.h" />

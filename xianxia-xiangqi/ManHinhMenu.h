@@ -2,6 +2,7 @@
 
 #include "BanDich.h"
 #include "BoDieuKhienVan.h"
+#include "LuuTruGame.h"
 #include "TaiNguyenGame.h"
 
 #include <optional>
@@ -37,6 +38,8 @@ public:
         int& oNhapTen) const;
     std::optional<int> veChonVanLuu(Font fontTieuDe, Font font, const BanDich& banDich,
         const std::vector<MucVanLuu>& cacVan, int mucChon) const;
+    std::optional<int> veChonVanLuu(Font fontTieuDe, Font font, const BanDich& banDich,
+        const std::vector<ThongTinVanLuu>& cacVan, int mucChon) const;
 private:
     void veCanhMenu() const;
     bool veNutAnh(Font font, const Texture2D& texture, Rectangle dich,

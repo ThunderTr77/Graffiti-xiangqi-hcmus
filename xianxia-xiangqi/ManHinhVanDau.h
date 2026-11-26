@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BanCoRenderer.h"
+#include "HieuUng.h"
 
 struct TuongTacVanDau
 {
@@ -11,12 +12,14 @@ struct TuongTacVanDau
     bool xinThua = false;
     bool chapNhanHoa = false;
     bool hoanNuoc = false;
+    bool veMenu = false;
 };
 
 class ManHinhVanDau
 {
 public:
     explicit ManHinhVanDau(const TaiNguyenGame& taiNguyen);
+    void datSkinBanCo(SkinBanCo skin, bool latBanCo);
     TuongTacVanDau ve(const BoDieuKhienVan& van, Font font, Font fontQuan,
         const BanDich& banDich, bool hienLichSu);
     bool oDuoiChuot(Vector2 chuot, ViTri& ketQua) const;
@@ -31,11 +34,13 @@ private:
     bool veNutAnh(Font font, const char* nhan, Rectangle nguon, Rectangle dich, Color mauChu) const;
     bool veNutTexture(Font font, const Texture2D& texture, const char* nhan,
         Rectangle dich, Color mauChu) const;
-    TuongTacVanDau veModal(Font font, const BanDich& d);
+    TuongTacVanDau veModal(const BoDieuKhienVan& van, Font font, const BanDich& d);
 
     const TaiNguyenGame& taiNguyen_;
     BanCoRenderer renderer_;
     Modal modal_ = Modal::Khong;
     bool menuPhu_ = false;
     bool hienNuocDi_ = true;
+    HieuUng hieuUng_;
+    int theHeThongBao_ = -1;
 };

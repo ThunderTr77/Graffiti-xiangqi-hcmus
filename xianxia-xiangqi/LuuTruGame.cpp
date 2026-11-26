@@ -65,6 +65,51 @@ std::vector<std::filesystem::path> LuuTruGame::lietKeVanLuu()
     return ketQua;
 }
 
+std::vector<ThongTinVanLuu> LuuTruGame::docDanhSachVanLuu()
+{
+    std::vector<ThongTinVanLuu> ketQua;
+    for (const auto& tep : lietKeVanLuu())
+    {
+        ThongTinVanLuu thongTin;
+        thongTin.tep = tep;
+        thongTin.ten = tep.stem().string();
+
+        BoDieuKhienVan van;
+        std::string loi;
+        thongTin.hopLe = van.tai(tep.string(), loi);
+        if (thongTin.hopLe)
+        {
+            if (!van.tenVan().empty()) thongTin.ten = van.tenVan();
+            thongTin.ngayLuu = van.ngayLuu();
+            thongTin.ketQua = van.ketQua();
+            thongTin.cheDo = van.cheDo();
+            thongTin.tenDo = van.tenDo();
+            thongTin.tenXanh = van.tenXanh();
+            thongTin.soNuoc = static_cast<int>(van.lichSu().size());
+        }
+
+        if (thongTin.ngayLuu.empty())
+        {
+            std::error_code loiThoiGian;
+            const auto lucTep = std::filesystem::last_write_time(tep, loiThoiGian);
+            if (!loiThoiGian)
+            {
+                const auto lucHeThong = std::chrono::time_point_cast<std::chrono::system_clock::duration>(
+                    lucTep - std::filesystem::file_time_type::clock::now() +
+                    std::chrono::system_clock::now());
+                const std::time_t luc = std::chrono::system_clock::to_time_t(lucHeThong);
+                std::tm gio{};
+                localtime_s(&gio, &luc);
+                std::ostringstream ngay;
+                ngay << std::put_time(&gio, "%Y-%m-%d %H:%M");
+                thongTin.ngayLuu = ngay.str();
+            }
+        }
+        ketQua.push_back(std::move(thongTin));
+    }
+    return ketQua;
+}
+
 std::filesystem::path LuuTruGame::taoTepVanLuuMoi()
 {
     std::error_code loi;

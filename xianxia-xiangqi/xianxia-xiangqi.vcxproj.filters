@@ -25,6 +25,9 @@
     <ClCompile Include="DuongDanTaiNguyen.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="LuuTruGame.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="GameTypes.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="HieuUng.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="HopThoai.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="KyHieuNuocDi.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="KiemThuLuat.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhKetQua.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhDangTai.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -40,8 +43,11 @@
     </ClCompile>
     <ClCompile Include="QuanCo.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Si.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="SkinBanCo.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="TaiNguyenGame.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="TheCo.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Tot.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="TrinhXemLai.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Tuong.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="UiDungChung.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="UngDung.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -60,6 +66,9 @@
     <ClInclude Include="DuongDanTaiNguyen.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="LuuTruGame.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="GameTypes.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="HieuUng.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="HopThoai.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="KyHieuNuocDi.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="KiemThuLuat.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhKetQua.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhDangTai.h"><Filter>Header Files</Filter></ClInclude>
@@ -72,8 +81,11 @@
     <ClInclude Include="Phao.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="QuanCo.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Si.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="SkinBanCo.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="TaiNguyenGame.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="TheCo.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Tot.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="TrinhXemLai.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Tuong.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="UiDungChung.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="UngDung.h"><Filter>Header Files</Filter></ClInclude>

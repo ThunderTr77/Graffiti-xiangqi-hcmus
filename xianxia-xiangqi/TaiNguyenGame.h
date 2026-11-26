@@ -1,7 +1,10 @@
 #pragma once
 
+#include "GameTypes.h"
+
 #include <raylib.h>
 
+#include <array>
 #include <filesystem>
 
 class TaiNguyenGame
@@ -24,7 +27,12 @@ public:
     const std::filesystem::path& thuMucGoc() const;
     Font fontTieuDe() const;
     Font fontNoiDung() const;
+    Font fontNoiDungDam() const;
     Font fontQuanCo() const;
+
+    const Texture2D& banCoSkin(SkinBanCo skin) const;
+    const Texture2D& quanSkin(SkinBanCo skin, Phe phe) const;
+    const Texture2D& logo() const;
 
     const Texture2D& banCo() const;
     Rectangle khungAnhBanCo() const;
@@ -76,10 +84,16 @@ private:
     Texture2D nutLuuVan_{};
     Font fontTieuDe_{};
     Font fontNoiDung_{};
+    Font fontNoiDungDam_{};
     Font fontQuanCo_{};
     bool soHuuFontTieuDe_ = false;
     bool soHuuFontNoiDung_ = false;
+    bool soHuuFontNoiDungDam_ = false;
     bool soHuuFontQuanCo_ = false;
+    std::array<Texture2D, static_cast<std::size_t>(SkinBanCo::SoLuong)> banCoTheoSkin_{};
+    std::array<Texture2D, static_cast<std::size_t>(SkinBanCo::SoLuong)> quanDoTheoSkin_{};
+    std::array<Texture2D, static_cast<std::size_t>(SkinBanCo::SoLuong)> quanXanhTheoSkin_{};
+    Texture2D logo_{};
     int buocTai_ = 0;
     bool cacBuocTaiThanhCong_ = false;
     bool sanSang_ = false;

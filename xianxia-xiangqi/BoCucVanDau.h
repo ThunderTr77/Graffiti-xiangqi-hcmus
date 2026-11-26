@@ -19,6 +19,7 @@ public:
     static Rectangle nutLuuVan(int rongManHinh, int caoManHinh);
     static Rectangle nutMenuPhu(int rongManHinh, int caoManHinh);
     static Rectangle nutGoiYNuocDi(int rongManHinh, int caoManHinh);
+    static Rectangle nutVeMenu(int rongManHinh, int caoManHinh);
 
     static Rectangle nguonNguoiChoiDo();
     static Rectangle nguonNguoiChoiXanh();

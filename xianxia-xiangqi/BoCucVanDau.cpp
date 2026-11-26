@@ -38,7 +38,7 @@ Rectangle nutHanhDong(int rongManHinh, int caoManHinh, int chiSo)
     const float rong = std::clamp(rongManHinh * 0.195f, 220.0f, 310.0f);
     const float cao = rong * 0.36f;
     const float khoang = 14.0f;
-    const float tong = cao * 4.0f + khoang * 3.0f;
+    const float tong = cao * 5.0f + khoang * 4.0f;
     return { rongManHinh - rong - 14.0f,
         (caoManHinh - tong) * 0.5f + chiSo * (cao + khoang), rong, cao };
 }
@@ -112,6 +112,11 @@ Rectangle BoCucVanDau::nutGoiYNuocDi(int w, int)
 {
     return w < 900 ? Rectangle{ static_cast<float>(w - 116), 8, 52, 36 } :
         Rectangle{ static_cast<float>(w - 218), 14, 146, 36 };
+}
+Rectangle BoCucVanDau::nutVeMenu(int w, int h)
+{
+    if (w < 900) return { static_cast<float>(w - 142), static_cast<float>(h - 50), 134, 42 };
+    return nutHanhDong(w, h, 4);
 }
 
 Rectangle BoCucVanDau::nguonNguoiChoiDo() { return { 44, 1078, 360, 424 }; }

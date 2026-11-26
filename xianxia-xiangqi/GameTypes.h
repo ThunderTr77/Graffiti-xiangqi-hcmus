@@ -31,6 +31,19 @@ struct NuocDiCoBan
     ViTri den;
 };
 
+enum class SkinBanCo { Graffiti, GoCoDien, DemNeon, GiayMuc, SoLuong };
+enum class MucDoMay { De, TrungBinh, Kho };
+enum class LoaiThongBao { Khong, ChonQuan, NuocKhongHopLe, AnQuan, Chieu, DeNghiHoa, TuChoiHoa,
+    ChapNhanHoa, XinThua, HoanTac, LamLai, DaLuu, LoiLuu, HetGio };
+struct ThongBaoVan {
+    LoaiThongBao loai = LoaiThongBao::Khong;
+    Phe phe = Phe::Do;              // the side that acted (for DeNghiHoa: the side offering the draw)
+    LoaiQuan quan = LoaiQuan::Tot;  // the piece that moved or was selected
+    LoaiQuan quanBiAn = LoaiQuan::Tot;
+    ViTri viTri{};                  // where it happened (capture square, for effects)
+    int theHe = 0;                  // increments on every new message, so the UI can detect new events
+};
+
 inline bool operator==(const ViTri& lhs, const ViTri& rhs)
 {
     return lhs.hang == rhs.hang && lhs.cot == rhs.cot;

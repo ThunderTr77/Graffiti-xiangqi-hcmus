@@ -4,10 +4,12 @@
 #include "QuanCo.h"
 
 #include <algorithm>
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <memory>
+#include <sstream>
 
 namespace
 {
@@ -37,6 +39,16 @@ bool conTuong(const BanCo& banCo, Phe phe)
     }
     return false;
 }
+
+std::string ngayGioHienTai()
+{
+    const std::time_t luc = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
+    std::tm gio{};
+    localtime_s(&gio, &luc);
+    std::ostringstream out;
+    out << std::put_time(&gio, "%Y-%m-%d %H:%M");
+    return out.str();
+}
 }
 
 BoDieuKhienVan::BoDieuKhienVan(CheDoChoi cheDo, CauHinhCo cauHinh)
@@ -59,9 +71,22 @@ void BoDieuKhienVan::batDauMoi(CheDoChoi cheDo, CauHinhCo cauHinh)
     dangChon_.reset();
     lichSu_.clear();
     cacAnhTrangThai_.clear();
-    thoiGianDo_ = 300.0f;
-    thoiGianXanh_ = 300.0f;
-    thongBao_ = "Red to move";
+    cacAnhLamLai_.clear();
+    thoiGianDo_ = static_cast<float>(giayMoiBen_);
+    thoiGianXanh_ = static_cast<float>(giayMoiBen_);
+    pheDangDeNghiHoa_.reset();
+    tenVan_.clear();
+    ngayLuu_.clear();
+    phatThongBao(LoaiThongBao::Khong, Phe::Do);
+}
+
+void BoDieuKhienVan::batDauTheCo(const BanCo& banCo, Phe luot)
+{
+    batDauMoi(CheDoChoi::TheCo, CauHinhCo::TieuChuan);
+    banCo_ = banCo;
+    luot_ = luot;
+    conTro_ = luot == Phe::Do ? ViTri{ 9, 4 } : ViTri{ 0, 4 };
+    phatThongBao(LoaiThongBao::Khong, luot_);
 }
 
 const BanCo& BoDieuKhienVan::banCo() const { return banCo_; }
@@ -81,7 +106,7 @@ std::vector<ViTri> BoDieuKhienVan::nuocDiHopLeDaChon() const
     return ketQua;
 }
 const std::vector<NuocDi>& BoDieuKhienVan::lichSu() const { return lichSu_; }
-const std::string& BoDieuKhienVan::thongBao() const { return thongBao_; }
+const ThongBaoVan& BoDieuKhienVan::thongBaoVan() const { return thongBaoVan_; }
 CheDoChoi BoDieuKhienVan::cheDo() const { return cheDo_; }
 CauHinhCo BoDieuKhienVan::cauHinh() const { return cauHinh_; }
 KetQuaVan BoDieuKhienVan::ketQua() const { return ketQua_; }
@@ -91,12 +116,27 @@ bool BoDieuKhienVan::daKetThuc() const { return ketQua_ != KetQuaVan::DangChoi; 
 bool BoDieuKhienVan::denLuotMay() const { return cheDo_ == CheDoChoi::DauMay && luot_ == Phe::Xanh && !daKetThuc(); }
 const std::string& BoDieuKhienVan::tenDo() const { return tenDo_; }
 const std::string& BoDieuKhienVan::tenXanh() const { return tenXanh_; }
+const std::string& BoDieuKhienVan::tenVan() const { return tenVan_; }
+const std::string& BoDieuKhienVan::ngayLuu() const { return ngayLuu_; }
 void BoDieuKhienVan::datTenNguoiChoi(std::string tenDo, std::string tenXanh)
 {
     tenDo_ = tenDo.empty() ? "NGƯỜI CHƠI ĐỎ" : std::move(tenDo);
     tenXanh_ = tenXanh.empty() ? "NGƯỜI CHƠI XANH" : std::move(tenXanh);
     if (tenDo_.size() > 48) tenDo_.resize(48);
     if (tenXanh_.size() > 48) tenXanh_.resize(48);
+}
+
+void BoDieuKhienVan::datThoiGianMoiBen(int giay)
+{
+    giayMoiBen_ = std::max(0, giay);
+    thoiGianDo_ = static_cast<float>(giayMoiBen_);
+    thoiGianXanh_ = static_cast<float>(giayMoiBen_);
+}
+
+void BoDieuKhienVan::phatThongBao(LoaiThongBao loai, Phe phe, LoaiQuan quan,
+    LoaiQuan quanBiAn, ViTri viTri)
+{
+    thongBaoVan_ = { loai, phe, quan, quanBiAn, viTri, ++theHeThongBao_ };
 }
 
 void BoDieuKhienVan::diChuyenConTro(int deltaHang, int deltaCot)
@@ -126,7 +166,7 @@ bool BoDieuKhienVan::xacNhan()
         if (taiConTro != nullptr && taiConTro->phe() == luot_)
         {
             dangChon_ = conTro_;
-            thongBao_ = std::string(tenLoaiQuan(taiConTro->loai())) + " selected";
+            phatThongBao(LoaiThongBao::ChonQuan, luot_, taiConTro->loai(), LoaiQuan::Tot, conTro_);
         }
         return false;
     }
@@ -134,13 +174,13 @@ bool BoDieuKhienVan::xacNhan()
     if (taiConTro != nullptr && taiConTro->phe() == luot_)
     {
         dangChon_ = conTro_;
-        thongBao_ = std::string(tenLoaiQuan(taiConTro->loai())) + " selected";
+        phatThongBao(LoaiThongBao::ChonQuan, luot_, taiConTro->loai(), LoaiQuan::Tot, conTro_);
         return false;
     }
 
     if (!thucHienNuocDi(*dangChon_, conTro_))
     {
-        thongBao_ = "Invalid move";
+        phatThongBao(LoaiThongBao::NuocKhongHopLe, luot_);
         return false;
     }
     return true;
@@ -159,7 +199,29 @@ bool BoDieuKhienVan::thucHienNuocDi(ViTri tu, ViTri den)
     }
 
     const Phe pheVuaDi = dangDi->phe();
+    const LoaiQuan loaiDangDi = dangDi->loai();
+    const QuanCo* biAn = banCo_.quanTai(den.hang, den.cot);
+    const bool coAnQuan = biAn != nullptr;
+    const LoaiQuan loaiBiAn = biAn ? biAn->loai() : LoaiQuan::Tot;
     NuocDi nuocDi{ dangDi->loai(), pheVuaDi, tu, den, {} };
+    AnhTrangThai anh = taoAnhTrangThai();
+    if (!banCo_.diChuyen(tu.hang, tu.cot, den.hang, den.cot, nuocDi.quanBiAn))
+    {
+        return false;
+    }
+    cacAnhTrangThai_.push_back(std::move(anh));
+    cacAnhLamLai_.clear();
+    lichSu_.push_back(std::move(nuocDi));
+    dangChon_.reset();
+    conTro_ = den;
+    capNhatSauNuocDi(pheVuaDi);
+    if (coAnQuan && thongBaoVan_.loai != LoaiThongBao::Chieu)
+        phatThongBao(LoaiThongBao::AnQuan, pheVuaDi, loaiDangDi, loaiBiAn, den);
+    return true;
+}
+
+BoDieuKhienVan::AnhTrangThai BoDieuKhienVan::taoAnhTrangThai() const
+{
     AnhTrangThai anh;
     anh.banCo = banCo_;
     anh.ketQua = ketQua_;
@@ -167,61 +229,103 @@ bool BoDieuKhienVan::thucHienNuocDi(ViTri tu, ViTri den)
     anh.conTro = conTro_;
     anh.dangChon = dangChon_;
     anh.lichSu = lichSu_;
-    anh.thongBao = thongBao_;
+    anh.thongBaoVan = thongBaoVan_;
+    anh.pheDangDeNghiHoa = pheDangDeNghiHoa_;
     anh.thoiGianDo = thoiGianDo_;
     anh.thoiGianXanh = thoiGianXanh_;
-    if (!banCo_.diChuyen(tu.hang, tu.cot, den.hang, den.cot, nuocDi.quanBiAn))
-    {
-        return false;
-    }
-    cacAnhTrangThai_.push_back(std::move(anh));
-    lichSu_.push_back(std::move(nuocDi));
-    dangChon_.reset();
-    conTro_ = den;
-    capNhatSauNuocDi(pheVuaDi);
-    return true;
+    return anh;
 }
 
-void BoDieuKhienVan::khoiPhucAnhTrangThai()
+void BoDieuKhienVan::apDungAnhTrangThai(AnhTrangThai anh)
 {
-    AnhTrangThai anh = std::move(cacAnhTrangThai_.back());
-    cacAnhTrangThai_.pop_back();
     banCo_ = std::move(anh.banCo);
     ketQua_ = anh.ketQua;
     luot_ = anh.luot;
     conTro_ = anh.conTro;
     dangChon_ = anh.dangChon;
     lichSu_ = std::move(anh.lichSu);
-    thongBao_ = std::move(anh.thongBao);
+    thongBaoVan_ = anh.thongBaoVan;
+    pheDangDeNghiHoa_ = anh.pheDangDeNghiHoa;
     thoiGianDo_ = anh.thoiGianDo;
     thoiGianXanh_ = anh.thoiGianXanh;
+}
+
+void BoDieuKhienVan::khoiPhucAnhTrangThai(bool luuChoLamLai)
+{
+    if (luuChoLamLai) cacAnhLamLai_.push_back(taoAnhTrangThai());
+    AnhTrangThai anh = std::move(cacAnhTrangThai_.back());
+    cacAnhTrangThai_.pop_back();
+    apDungAnhTrangThai(std::move(anh));
 }
 
 bool BoDieuKhienVan::hoanNuoc()
 {
     if (cacAnhTrangThai_.empty()) return false;
-    khoiPhucAnhTrangThai();
+    khoiPhucAnhTrangThai(true);
     if (cheDo_ == CheDoChoi::DauMay && luot_ == Phe::Xanh && !cacAnhTrangThai_.empty())
-        khoiPhucAnhTrangThai();
+        khoiPhucAnhTrangThai(true);
     dangChon_.reset();
-    thongBao_ = std::string(tenPhe(luot_)) + " to move";
+    phatThongBao(LoaiThongBao::HoanTac, luot_);
     return true;
 }
+
+bool BoDieuKhienVan::lamLai()
+{
+    if (cacAnhLamLai_.empty()) return false;
+    cacAnhTrangThai_.push_back(taoAnhTrangThai());
+    AnhTrangThai anh = std::move(cacAnhLamLai_.back());
+    cacAnhLamLai_.pop_back();
+    apDungAnhTrangThai(std::move(anh));
+    if (cheDo_ == CheDoChoi::DauMay && luot_ == Phe::Xanh && !cacAnhLamLai_.empty())
+    {
+        cacAnhTrangThai_.push_back(taoAnhTrangThai());
+        AnhTrangThai anhMay = std::move(cacAnhLamLai_.back());
+        cacAnhLamLai_.pop_back();
+        apDungAnhTrangThai(std::move(anhMay));
+    }
+    dangChon_.reset();
+    phatThongBao(LoaiThongBao::LamLai, luot_);
+    return true;
+}
+
+bool BoDieuKhienVan::coTheLamLai() const { return !cacAnhLamLai_.empty(); }
 
 void BoDieuKhienVan::xinThua()
 {
     if (daKetThuc()) return;
+    const Phe pheXinThua = luot_;
     ketQua_ = luot_ == Phe::Do ? KetQuaVan::XanhThang : KetQuaVan::DoThang;
-    thongBao_ = "Resigned";
     dangChon_.reset();
+    pheDangDeNghiHoa_.reset();
+    phatThongBao(LoaiThongBao::XinThua, pheXinThua);
 }
+
+void BoDieuKhienVan::deNghiHoa(Phe phe)
+{
+    if (daKetThuc()) return;
+    pheDangDeNghiHoa_ = phe;
+    phatThongBao(LoaiThongBao::DeNghiHoa, phe);
+}
+
+void BoDieuKhienVan::tuChoiHoa()
+{
+    if (!pheDangDeNghiHoa_ || daKetThuc()) return;
+    const Phe pheTuChoi = *pheDangDeNghiHoa_ == Phe::Do ? Phe::Xanh : Phe::Do;
+    pheDangDeNghiHoa_.reset();
+    phatThongBao(LoaiThongBao::TuChoiHoa, pheTuChoi);
+}
+
+std::optional<Phe> BoDieuKhienVan::pheDangDeNghiHoa() const { return pheDangDeNghiHoa_; }
 
 void BoDieuKhienVan::chapNhanHoa()
 {
     if (daKetThuc()) return;
+    const Phe pheChapNhan = pheDangDeNghiHoa_ ?
+        (*pheDangDeNghiHoa_ == Phe::Do ? Phe::Xanh : Phe::Do) : luot_;
     ketQua_ = KetQuaVan::Hoa;
-    thongBao_ = "Draw agreed";
     dangChon_.reset();
+    pheDangDeNghiHoa_.reset();
+    phatThongBao(LoaiThongBao::ChapNhanHoa, pheChapNhan);
 }
 
 void BoDieuKhienVan::capNhatSauNuocDi(Phe pheVuaDi)
@@ -230,7 +334,8 @@ void BoDieuKhienVan::capNhatSauNuocDi(Phe pheVuaDi)
     if (!conTuong(banCo_, doiThu))
     {
         ketQua_ = pheVuaDi == Phe::Do ? KetQuaVan::DoThang : KetQuaVan::XanhThang;
-        thongBao_ = std::string(tenPhe(pheVuaDi)) + " wins";
+        phatThongBao(LoaiThongBao::AnQuan, pheVuaDi, LoaiQuan::Tuong,
+            LoaiQuan::Tuong, conTro_);
         return;
     }
 
@@ -239,11 +344,16 @@ void BoDieuKhienVan::capNhatSauNuocDi(Phe pheVuaDi)
     if (banCo_.danhSachNuocDi(luot_).empty())
     {
         ketQua_ = pheVuaDi == Phe::Do ? KetQuaVan::DoThang : KetQuaVan::XanhThang;
-        thongBao_ = dangChieu ? "Checkmate" : "No legal moves";
+        if (dangChieu) phatThongBao(LoaiThongBao::Chieu, pheVuaDi, LoaiQuan::Tuong,
+            LoaiQuan::Tot, conTro_);
+        else phatThongBao(LoaiThongBao::Khong, pheVuaDi, LoaiQuan::Tot,
+            LoaiQuan::Tot, conTro_);
         return;
     }
-    thongBao_ = dangChieu ? std::string("Check - ") + tenPhe(luot_) + " to move" :
-        std::string(tenPhe(luot_)) + " to move";
+    if (dangChieu) phatThongBao(LoaiThongBao::Chieu, pheVuaDi, LoaiQuan::Tuong,
+        LoaiQuan::Tot, conTro_);
+    else phatThongBao(LoaiThongBao::Khong, pheVuaDi, LoaiQuan::Tot,
+        LoaiQuan::Tot, conTro_);
 }
 
 void BoDieuKhienVan::boChon()
@@ -251,7 +361,7 @@ void BoDieuKhienVan::boChon()
     dangChon_.reset();
     if (!daKetThuc())
     {
-        thongBao_ = std::string(tenPhe(luot_)) + " to move";
+        phatThongBao(LoaiThongBao::Khong, luot_);
     }
 }
 
@@ -261,17 +371,18 @@ void BoDieuKhienVan::capNhatDongHo(float deltaGiay)
     {
         return;
     }
+    if (giayMoiBen_ == 0) return;
     float& dongHo = luot_ == Phe::Do ? thoiGianDo_ : thoiGianXanh_;
     dongHo = std::max(0.0f, dongHo - deltaGiay);
     if (dongHo <= 0.0f)
     {
         ketQua_ = luot_ == Phe::Do ? KetQuaVan::XanhThang : KetQuaVan::DoThang;
-        thongBao_ = "Time expired";
         dangChon_.reset();
+        phatThongBao(LoaiThongBao::HetGio, luot_);
     }
 }
 
-bool BoDieuKhienVan::luu(const std::string& duongDan, std::string& loi) const
+bool BoDieuKhienVan::luu(const std::string& duongDan, const std::string& tenVan, std::string& loi) const
 {
     const std::filesystem::path dich(duongDan);
     const std::filesystem::path tam = dich.string() + ".tmp";
@@ -292,7 +403,9 @@ bool BoDieuKhienVan::luu(const std::string& duongDan, std::string& loi) const
         loi = "Cannot write save file";
         return false;
     }
-    out << "XIANGQI_SAVE 2\n";
+    const std::string tenDaChuanHoa = tenVan.empty() ? dich.stem().string() : tenVan.substr(0, 64);
+    out << "XIANGQI_SAVE 3\n";
+    out << std::quoted(tenDaChuanHoa) << ' ' << std::quoted(ngayGioHienTai()) << '\n';
     out << static_cast<int>(cheDo_) << ' ' << static_cast<int>(cauHinh_) << ' '
         << static_cast<int>(luot_) << ' ' << static_cast<int>(ketQua_) << '\n';
     out << std::quoted(tenDo_) << ' ' << std::quoted(tenXanh_) << '\n';
@@ -331,14 +444,28 @@ bool BoDieuKhienVan::luu(const std::string& duongDan, std::string& loi) const
     return true;
 }
 
+bool BoDieuKhienVan::luu(const std::string& duongDan, std::string& loi) const
+{
+    return luu(duongDan, std::filesystem::path(duongDan).stem().string(), loi);
+}
+
 bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
 {
     std::ifstream in(duongDan);
     std::string nhan;
     int phienBan = 0;
-    if (!(in >> nhan >> phienBan) || nhan != "XIANGQI_SAVE" || phienBan < 1 || phienBan > 2)
+    if (!(in >> nhan >> phienBan) || nhan != "XIANGQI_SAVE" || phienBan < 1 || phienBan > 3)
     {
         loi = "Invalid or unsupported save file";
+        return false;
+    }
+
+    std::string tenVan = std::filesystem::path(duongDan).stem().string();
+    std::string ngayLuu;
+    if (phienBan >= 3 && (!(in >> std::quoted(tenVan) >> std::quoted(ngayLuu)) ||
+        tenVan.empty() || tenVan.size() > 64 || ngayLuu.size() > 32))
+    {
+        loi = "Corrupted save metadata";
         return false;
     }
 
@@ -347,7 +474,7 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
     float thoiGianDo = 0.0f, thoiGianXanh = 0.0f;
     std::size_t soQuan = 0;
     if (!(in >> cheDo >> cauHinh >> luot >> ketQua) ||
-        cheDo < 0 || cheDo > 1 || cauHinh < 0 || cauHinh > 1 || luot < 0 || luot > 1 ||
+        cheDo < 0 || cheDo > 2 || cauHinh < 0 || cauHinh > 1 || luot < 0 || luot > 1 ||
         ketQua < 0 || ketQua > 3)
     {
         loi = "Corrupted save state";
@@ -420,9 +547,15 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
     tenXanh_ = std::move(tenXanh);
     lichSu_ = std::move(lichSuMoi);
     cacAnhTrangThai_.clear();
+    cacAnhLamLai_.clear();
     dangChon_.reset();
+    pheDangDeNghiHoa_.reset();
     conTro_ = { 9, 0 };
-    thongBao_ = daKetThuc() ? "Game finished" : std::string(tenPhe(luot_)) + " to move";
+    tenVan_ = std::move(tenVan);
+    ngayLuu_ = std::move(ngayLuu);
+    giayMoiBen_ = (thoiGianDo_ <= 0.0f && thoiGianXanh_ <= 0.0f) ? 0 :
+        static_cast<int>(std::max(thoiGianDo_, thoiGianXanh_));
+    phatThongBao(LoaiThongBao::Khong, luot_);
     loi.clear();
     return true;
 }

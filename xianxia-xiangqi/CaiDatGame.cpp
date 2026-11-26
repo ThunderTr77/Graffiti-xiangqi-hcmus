@@ -10,6 +10,10 @@ void CaiDatGame::macDinh()
     amLuongHieuUng = 0.80f;
     batNhac = true;
     batHieuUng = true;
+    skin = SkinBanCo::Graffiti;
+    latBanCo = false;
+    giayMoiBen = 600;
+    mucDoMay = MucDoMay::TrungBinh;
 }
 
 bool CaiDatGame::tai(const std::filesystem::path& tep)
@@ -31,6 +35,20 @@ bool CaiDatGame::tai(const std::filesystem::path& tep)
         amLuongHieuUng = std::clamp(hieuUng, 0.0f, 1.0f);
         batNhac = nhacBat != 0;
         batHieuUng = hieuUngBat != 0;
+
+        int skinSo = static_cast<int>(skin);
+        int lat = latBanCo ? 1 : 0;
+        int giay = giayMoiBen;
+        int mucDo = static_cast<int>(mucDoMay);
+        if (in >> skinSo >> lat >> giay >> mucDo)
+        {
+            if (skinSo >= 0 && skinSo < static_cast<int>(SkinBanCo::SoLuong))
+                skin = static_cast<SkinBanCo>(skinSo);
+            latBanCo = lat != 0;
+            giayMoiBen = std::clamp(giay, 0, 86400);
+            if (mucDo >= static_cast<int>(MucDoMay::De) && mucDo <= static_cast<int>(MucDoMay::Kho))
+                mucDoMay = static_cast<MucDoMay>(mucDo);
+        }
     }
     ngonNgu = ngonNguSo == 1 ? NgonNgu::English : NgonNgu::TiengViet;
     return true;
@@ -47,6 +65,10 @@ bool CaiDatGame::luu(const std::filesystem::path& tep) const
         << std::clamp(amLuongNhac, 0.0f, 1.0f) << '\n'
         << std::clamp(amLuongHieuUng, 0.0f, 1.0f) << '\n'
         << (batNhac ? 1 : 0) << '\n'
-        << (batHieuUng ? 1 : 0) << '\n';
+        << (batHieuUng ? 1 : 0) << '\n'
+        << static_cast<int>(skin) << '\n'
+        << (latBanCo ? 1 : 0) << '\n'
+        << std::clamp(giayMoiBen, 0, 86400) << '\n'
+        << static_cast<int>(mucDoMay) << '\n';
     return static_cast<bool>(out);
 }
