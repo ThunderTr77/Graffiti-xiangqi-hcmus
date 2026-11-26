@@ -29,6 +29,7 @@
     <ClCompile Include="ManHinhKetQua.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhMenu.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhVanDau.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="NutQuayLai.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Ma.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="MayTinh.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Phao.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -60,6 +61,7 @@
     <ClInclude Include="ManHinhKetQua.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhMenu.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhVanDau.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="NutQuayLai.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Ma.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="MayTinh.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Phao.h"><Filter>Header Files</Filter></ClInclude>

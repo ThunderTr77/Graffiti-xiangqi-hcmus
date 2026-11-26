@@ -90,6 +90,12 @@ enum class KhoaChu
     DaHoan,
     Hoa,
     DaXinThua,
+    CoVanLuu,
+    ChuaCoVanLuu,
+    TongQuan,
+    LuatTungQuan,
+    CachChoiNgan,
+    DieuKhienNgan,
     Trang
 };
 

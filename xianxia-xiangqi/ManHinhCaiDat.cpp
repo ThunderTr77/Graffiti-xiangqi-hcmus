@@ -1,5 +1,6 @@
 #include "ManHinhCaiDat.h"
 
+#include "NutQuayLai.h"
 #include "UiDungChung.h"
 
 #include <algorithm>
@@ -7,7 +8,6 @@
 
 namespace
 {
-Color doTuong() { return Color{ 238, 49, 49, 255 }; }
 Color xanhNgoc() { return Color{ 18, 202, 193, 255 }; }
 
 void veTextureFit(const Texture2D& texture, Rectangle dich, Color mau = WHITE)
@@ -59,8 +59,8 @@ TuongTacCaiDat ManHinhCaiDat::capNhatVaVe(Font font, const BanDich& dich, CaiDat
     DrawRectangleRounded({ panel.x + 80, panel.y + 48, panel.width - 160, 64 }, 0.12f, 8, Color{ 15, 15, 18, 238 });
     Ui::veChu(font, dich.lay(KhoaChu::AmThanh), panel.x + 112, panel.y + 63, 31, Color{ 249, 209, 63, 255 });
 
-    if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + 5) % 6;
-    if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_TAB)) mucChon_ = (mucChon_ + 1) % 6;
+    if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + 4) % 5;
+    if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S) || IsKeyPressed(KEY_TAB)) mucChon_ = (mucChon_ + 1) % 5;
     nhac_.dangFocus = mucChon_ == 0;
     hieuUng_.dangFocus = mucChon_ == 1;
 
@@ -102,19 +102,17 @@ TuongTacCaiDat ManHinhCaiDat::capNhatVaVe(Font font, const BanDich& dich, CaiDat
     const Rectangle nutNgonNgu{ panel.x + 105, panel.y + 382, 330, 52 };
     const Rectangle nutMacDinh{ panel.x + 455, panel.y + 382, 170, 52 };
     const Rectangle nutApDung{ panel.x + 645, panel.y + 382, 150, 52 };
-    const Rectangle nutQuayLai{ panel.x + 585, panel.y + 468, 210, 52 };
 
     bool doiNgonNgu = Ui::veNut(font, nutNgonNgu, ngonNgu.c_str(), mucChon_ == 2, xanhNgoc());
     bool macDinh = Ui::veNut(font, nutMacDinh, dich.lay(KhoaChu::MacDinh), mucChon_ == 3, Color{ 232, 156, 35, 255 });
     bool apDung = Ui::veNut(font, nutApDung, dich.lay(KhoaChu::ApDung), mucChon_ == 4, Color{ 154, 202, 27, 255 });
-    bool quayLai = Ui::veNut(font, nutQuayLai, dich.lay(KhoaChu::QuayLai), mucChon_ == 5, doTuong());
+    bool quayLai = NutQuayLai::ve(taiNguyen_.muiTenQuayLai(), font, dich);
 
     if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
     {
         doiNgonNgu = doiNgonNgu || mucChon_ == 2;
         macDinh = macDinh || mucChon_ == 3;
         apDung = apDung || mucChon_ == 4;
-        quayLai = quayLai || mucChon_ == 5;
     }
     if (doiNgonNgu)
     {

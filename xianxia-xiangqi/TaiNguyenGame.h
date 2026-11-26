@@ -30,6 +30,14 @@ public:
     const Texture2D& thanhPhanVanDau() const;
     const Texture2D& khungHud() const;
     const Texture2D& bangGiay() const;
+    const Texture2D& canhMenu() const;
+    const Texture2D& anhHuongDanSach() const;
+    const Texture2D& muiTenQuayLai() const;
+    const Texture2D& nutMenuPlay() const;
+    const Texture2D& nutMenuLoad() const;
+    const Texture2D& nutMenuGuide() const;
+    const Texture2D& nutMenuSetting() const;
+    const Texture2D& nutMenuExit() const;
 
 private:
     bool taiTexture(const std::filesystem::path& tep, Texture2D& dich, Rectangle* khungAlpha = nullptr);
@@ -47,5 +55,13 @@ private:
     Texture2D thanhPhanVanDau_{};
     Texture2D khungHud_{};
     Texture2D bangGiay_{};
+    Texture2D canhMenu_{};
+    Texture2D anhHuongDanSach_{};
+    Texture2D muiTenQuayLai_{};
+    Texture2D nutMenuPlay_{};
+    Texture2D nutMenuLoad_{};
+    Texture2D nutMenuGuide_{};
+    Texture2D nutMenuSetting_{};
+    Texture2D nutMenuExit_{};
     bool sanSang_ = false;
 };

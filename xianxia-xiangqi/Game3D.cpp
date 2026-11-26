@@ -75,7 +75,7 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu,
     bool kiemThuKetQua, bool kiemThuCaiDat, bool kiemThuHuongDan, int trangHuongDanKiemThu)
 {
     SetConfigFlags(FLAG_MSAA_4X_HINT | FLAG_WINDOW_RESIZABLE);
-    InitWindow(1280, 800, "Xianxia Xiangqi");
+    InitWindow(1280, 800, u8"Cờ Tướng");
     SetExitKey(KEY_Q);
     SetTargetFPS(60);
 
@@ -154,6 +154,11 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu,
     };
     auto taiVan = [this, &thongBaoTam]()
     {
+        if (!std::filesystem::exists(duongDanLuu()))
+        {
+            thongBaoTam(banDich_.lay(KhoaChu::ChuaCoVanLuu));
+            return;
+        }
         std::string loi;
         if (van_.tai(duongDanLuu().string(), loi))
         {
@@ -309,7 +314,8 @@ int Game3D::chay(bool tuChupAnhKiemThu, bool kiemThuTiengAnh, bool kiemThuMenu,
 
         if (coTaiNguyen && manHinh_ == ManHinh::MenuChinh)
         {
-            if (const auto bam = menuUi.veMenuChinh(font, banDich_, mucChon_)) { mucChon_ = *bam; kichHoatMenu(); }
+            if (const auto bam = menuUi.veMenuChinh(font, banDich_, mucChon_, std::filesystem::exists(duongDanLuu())))
+            { mucChon_ = *bam; kichHoatMenu(); }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::ChonVan)
         {

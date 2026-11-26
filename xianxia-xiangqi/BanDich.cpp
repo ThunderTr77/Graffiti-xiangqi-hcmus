@@ -6,7 +6,7 @@ const char* BanDich::lay(KhoaChu khoa) const
     {
         switch (khoa)
         {
-        case KhoaChu::TieuDe: return "TIÊN HIỆP CỜ TƯỚNG";
+        case KhoaChu::TieuDe: return "CỜ TƯỚNG";
         case KhoaChu::VanMoi: return "Ván mới";
         case KhoaChu::TaiVan: return "Tải ván";
         case KhoaChu::CaiDat: return "Cài đặt";
@@ -88,13 +88,19 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::DaHoan: return "Đã hoàn tác nước đi";
         case KhoaChu::Hoa: return "Ván đấu hòa";
         case KhoaChu::DaXinThua: return "Đầu hàng";
+        case KhoaChu::CoVanLuu: return "Có ván đã lưu";
+        case KhoaChu::ChuaCoVanLuu: return "Chưa có ván lưu";
+        case KhoaChu::TongQuan: return "Tổng quan";
+        case KhoaChu::LuatTungQuan: return "Luật từng quân";
+        case KhoaChu::CachChoiNgan: return "Chọn quân của bạn, rồi chọn giao điểm muốn đi.\nChỉ nước đi đúng luật mới được thực hiện.\nĂn quân để mở đường tấn công.\nChiếu hết Tướng đối phương để thắng.";
+        case KhoaChu::DieuKhienNgan: return "Chuột: chọn quân, rồi chọn điểm đến\nWASD: di chuyển con trỏ | Enter: chọn/đi\nU: hoàn tác | R: xin thua | O: cầu hòa\nEsc: quay lại màn hình trước";
         case KhoaChu::Trang: return "Trang";
         }
     }
 
     switch (khoa)
     {
-    case KhoaChu::TieuDe: return "XIANXIA XIANGQI";
+    case KhoaChu::TieuDe: return "XIANGQI";
     case KhoaChu::VanMoi: return "New Game";
     case KhoaChu::TaiVan: return "Load Game";
     case KhoaChu::CaiDat: return "Settings";
@@ -176,6 +182,12 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::DaHoan: return "Move undone";
     case KhoaChu::Hoa: return "Draw";
     case KhoaChu::DaXinThua: return "Resignation";
+    case KhoaChu::CoVanLuu: return "Saved game available";
+    case KhoaChu::ChuaCoVanLuu: return "No saved game";
+    case KhoaChu::TongQuan: return "Overview";
+    case KhoaChu::LuatTungQuan: return "Piece rules";
+    case KhoaChu::CachChoiNgan: return "Select your piece, then choose a destination intersection.\nOnly legal moves are accepted.\nCapture pieces to open an attack.\nCheckmate the opposing General to win.";
+    case KhoaChu::DieuKhienNgan: return "Mouse: select piece, then select destination\nWASD: move cursor | Enter: select/move\nU: undo | R: resign | O: offer draw\nEsc: return to the previous screen";
     case KhoaChu::Trang: return "Page";
     }
     return "";

@@ -157,6 +157,7 @@
     <ClCompile Include="ManHinhHuongDan.cpp" />
     <ClCompile Include="ManHinhMenu.cpp" />
     <ClCompile Include="ManHinhVanDau.cpp" />
+    <ClCompile Include="NutQuayLai.cpp" />
     <ClCompile Include="Ma.cpp" />
     <ClCompile Include="MayTinh.cpp" />
     <ClCompile Include="Phao.cpp" />
@@ -190,6 +191,7 @@
     <ClInclude Include="ManHinhHuongDan.h" />
     <ClInclude Include="ManHinhMenu.h" />
     <ClInclude Include="ManHinhVanDau.h" />
+    <ClInclude Include="NutQuayLai.h" />
     <ClInclude Include="Ma.h" />
     <ClInclude Include="MayTinh.h" />
     <ClInclude Include="Phao.h" />
