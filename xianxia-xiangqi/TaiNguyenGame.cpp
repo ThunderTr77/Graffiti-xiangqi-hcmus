@@ -1,11 +1,14 @@
 #include "TaiNguyenGame.h"
 
+#include "BanDich.h"
 #include "DuongDanTaiNguyen.h"
 
+#include <algorithm>
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <string>
 #include <vector>
 
 namespace
@@ -18,6 +21,73 @@ bool hopLe(Texture2D texture)
 std::filesystem::path tenAnhGiaoDien()
 {
     return std::filesystem::path(L"Clean Runtime") / L"background-clean.png";
+}
+
+std::filesystem::path fontWindows(const wchar_t* ten)
+{
+    char* windows = nullptr;
+    std::size_t doDai = 0;
+    _dupenv_s(&windows, &doDai, "WINDIR");
+    if (!windows || doDai <= 1)
+    {
+        std::free(windows);
+        return {};
+    }
+    const std::filesystem::path ketQua = std::filesystem::path(windows) / "Fonts" / ten;
+    std::free(windows);
+    return ketQua;
+}
+
+std::vector<int> maChuGiaoDien()
+{
+    std::string vanBan;
+    for (char kyTu = 32; kyTu < 127; ++kyTu) vanBan.push_back(kyTu);
+    BanDich banDich;
+    for (const NgonNgu ngonNgu : { NgonNgu::TiengViet, NgonNgu::English })
+    {
+        banDich.datNgonNgu(ngonNgu);
+        for (int i = 0; i <= static_cast<int>(KhoaChu::ThanhVien); ++i)
+        {
+            vanBan += banDich.lay(static_cast<KhoaChu>(i));
+            vanBan.push_back(' ');
+        }
+    }
+    vanBan += u8"Trương Toàn Thịnh Trần Gia Sang Trương Hoài Đức Cao Thanh Danh "
+        "NGƯỜI CHƠI ĐỎ NGƯỜI CHƠI XANH MÁY Xe Tượng Mã Pháo Tướng Sĩ Tốt Quân cờ •••";
+
+    int soMa = 0;
+    int* maRaylib = LoadCodepoints(vanBan.c_str(), &soMa);
+    std::vector<int> ketQua;
+    if (maRaylib && soMa > 0) ketQua.assign(maRaylib, maRaylib + soMa);
+    if (maRaylib) UnloadCodepoints(maRaylib);
+    ketQua.erase(std::remove_if(ketQua.begin(), ketQua.end(), [](int ma) { return ma < 32; }), ketQua.end());
+    std::sort(ketQua.begin(), ketQua.end());
+    ketQua.erase(std::unique(ketQua.begin(), ketQua.end()), ketQua.end());
+    return ketQua;
+}
+
+std::vector<int> maChuQuanCo()
+{
+    const char* mauChu = u8"俥車相象傌馬炮砲帥將仕士兵卒";
+    int soMa = 0;
+    int* maRaylib = LoadCodepoints(mauChu, &soMa);
+    std::vector<int> ketQua;
+    if (maRaylib && soMa > 0) ketQua.assign(maRaylib, maRaylib + soMa);
+    if (maRaylib) UnloadCodepoints(maRaylib);
+    return ketQua;
+}
+
+Font taiFontTuTep(const std::filesystem::path& tep, int coGoc,
+    const std::vector<int>& maChu, bool& soHuu)
+{
+    soHuu = false;
+    if (!std::filesystem::exists(tep) || maChu.empty()) return {};
+    Font font = LoadFontEx(tep.string().c_str(), coGoc,
+        const_cast<int*>(maChu.data()), static_cast<int>(maChu.size()));
+    if (!IsFontValid(font) || font.texture.id == GetFontDefault().texture.id) return {};
+    SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
+    soHuu = true;
+    return font;
 }
 }
 
@@ -66,83 +136,97 @@ bool TaiNguyenGame::taiTexture(const std::filesystem::path& tep, Texture2D& dich
     return true;
 }
 
-Font TaiNguyenGame::taiFontHeThong(bool choQuanCo, bool& soHuu)
-{
-    soHuu = false;
-    char* windows = nullptr;
-    std::size_t doDai = 0;
-    _dupenv_s(&windows, &doDai, "WINDIR");
-    if (!windows || doDai <= 1)
-    {
-        std::free(windows);
-        return GetFontDefault();
-    }
-    auto duongDan = std::filesystem::path(windows) / "Fonts" /
-        (choQuanCo ? "ARIALUNI.ttf" : "bahnschrift.ttf");
-    if (!std::filesystem::exists(duongDan) && !choQuanCo)
-        duongDan = std::filesystem::path(windows) / "Fonts" / "segoeuib.ttf";
-    if (!std::filesystem::exists(duongDan))
-        duongDan = std::filesystem::path(windows) / "Fonts" / "ARIALUNI.ttf";
-    std::free(windows);
-    if (!std::filesystem::exists(duongDan)) return GetFontDefault();
-
-    const char* mauChu =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,():;/%|!?[]+-Ýý"
-        "ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠƯàáâãèéêìíòóôõùúăđĩũơư"
-        "ẠẢẤẦẨẪẬẮẰẲẴẶẸẺẼẾỀỂỄỆỈỊỌỎỐỒỔỖỘỚỜỞỠỢỤỦỨỪỬỮỰỲỴỶỸ"
-        "ạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ"
-        u8"\u4fe5\u8eca\u76f8\u8c61\u508c\u99ac\u70ae\u7832\u5e25\u5c07\u4ed5\u58eb\u5175\u5352";
-    int soMa = 0;
-    int* maChu = LoadCodepoints(mauChu, &soMa);
-    Font font = LoadFontEx(duongDan.string().c_str(), choQuanCo ? 42 : 40, maChu, soMa);
-    UnloadCodepoints(maChu);
-    if (!IsFontValid(font)) return GetFontDefault();
-    SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
-    soHuu = true;
-    return font;
-}
-
 bool TaiNguyenGame::taiPhongChu()
 {
-    if (soHuuFontGiaoDien_) UnloadFont(fontGiaoDien_);
+    if (soHuuFontTieuDe_) UnloadFont(fontTieuDe_);
+    if (soHuuFontNoiDung_) UnloadFont(fontNoiDung_);
     if (soHuuFontQuanCo_) UnloadFont(fontQuanCo_);
-    fontGiaoDien_ = taiFontHeThong(false, soHuuFontGiaoDien_);
-    fontQuanCo_ = taiFontHeThong(true, soHuuFontQuanCo_);
-    return IsFontValid(fontGiaoDien_) && IsFontValid(fontQuanCo_);
+
+    const auto goc = DuongDanTaiNguyen::timThuMucTaiNguyen();
+    if (goc) thuMucGoc_ = *goc;
+    const std::filesystem::path thuMucFont = thuMucGoc_ / "asset" / "fonts";
+    const std::vector<int> maGiaoDien = maChuGiaoDien();
+    fontTieuDe_ = taiFontTuTep(thuMucFont / "Anton-Regular.ttf", 64,
+        maGiaoDien, soHuuFontTieuDe_);
+    if (!soHuuFontTieuDe_)
+        fontTieuDe_ = taiFontTuTep(fontWindows(L"bahnschrift.ttf"), 64,
+            maGiaoDien, soHuuFontTieuDe_);
+    fontNoiDung_ = taiFontTuTep(thuMucFont / "BeVietnamPro-Regular.ttf", 64,
+        maGiaoDien, soHuuFontNoiDung_);
+    if (!soHuuFontNoiDung_)
+        fontNoiDung_ = taiFontTuTep(fontWindows(L"bahnschrift.ttf"), 64,
+            maGiaoDien, soHuuFontNoiDung_);
+
+    const std::vector<int> maQuan = maChuQuanCo();
+    fontQuanCo_ = taiFontTuTep(fontWindows(L"ARIALUNI.ttf"), 42,
+        maQuan, soHuuFontQuanCo_);
+    if (!soHuuFontTieuDe_) fontTieuDe_ = GetFontDefault();
+    if (!soHuuFontNoiDung_) fontNoiDung_ = GetFontDefault();
+    if (!soHuuFontQuanCo_) fontQuanCo_ = GetFontDefault();
+    return IsFontValid(fontTieuDe_) && IsFontValid(fontNoiDung_) && IsFontValid(fontQuanCo_);
 }
 
 bool TaiNguyenGame::tai()
 {
-    giaiPhongAnh();
-    const auto goc = DuongDanTaiNguyen::timThuMucTaiNguyen();
-    if (!goc) return false;
-    thuMucGoc_ = *goc;
-    const auto asset = thuMucGoc_ / L"asset";
-
-    bool ok = true;
-    ok = taiTexture(asset / L"Clean Runtime" / L"board-clean.png", banCo_, &khungAnhBanCo_) && ok;
-    ok = taiTexture(asset / tenAnhGiaoDien(), nenGiaoDien_) && ok;
-    ok = taiTexture(asset / L"Generated Concepts" / L"avatar-red-concept.png", avatarDo_) && ok;
-    ok = taiTexture(asset / L"Generated Concepts" / L"avatar-teal-concept.png", avatarXanh_) && ok;
-    ok = taiTexture(asset / L"Generated Runtime" / L"piece-red-base.png", quanDo_) && ok;
-    ok = taiTexture(asset / L"Generated Runtime" / L"piece-teal-base.png", quanXanh_) && ok;
-    ok = taiTexture(asset / L"Generated Runtime" / L"piece-general-red-candidate-v1.png", tuongDoThuNghiem_) && ok;
-    ok = taiTexture(asset / L"Generated Runtime" / L"piece-general-teal-candidate-v1.png", tuongXanhThuNghiem_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"match-components-clean.png", thanhPhanVanDau_) && ok;
-    ok = taiTexture(asset / L"Generated Runtime" / L"hud-player-frame.png", khungHud_) && ok;
-    ok = taiTexture(asset / L"Generated Runtime" / L"settings-guide-panel.png", bangGiay_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"menu-scene-clean.png", canhMenu_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"guide-text-only-clean.png", anhHuongDanSach_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"back-arrow-clean.png", muiTenQuayLai_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"menu-play-clean.png", nutMenuPlay_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"menu-load-clean.png", nutMenuLoad_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"menu-guide-clean.png", nutMenuGuide_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"menu-settings-clean.png", nutMenuSetting_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"menu-exit-clean.png", nutMenuExit_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"match-save-button-clean.png", nutLuuVan_) && ok;
-    sanSang_ = ok;
+    if (!batDauTai()) return false;
+    while (!daTaiXong()) taiBuocTiepTheo();
     return sanSang_;
 }
+
+bool TaiNguyenGame::batDauTai()
+{
+    giaiPhongAnh();
+    const auto goc = DuongDanTaiNguyen::timThuMucTaiNguyen();
+    buocTai_ = 0;
+    cacBuocTaiThanhCong_ = goc.has_value();
+    if (!goc)
+    {
+        buocTai_ = 20;
+        return false;
+    }
+    thuMucGoc_ = *goc;
+    return true;
+}
+
+bool TaiNguyenGame::taiBuocTiepTheo()
+{
+    constexpr int TongBuoc = 20;
+    if (buocTai_ >= TongBuoc) return false;
+
+    const auto asset = thuMucGoc_ / L"asset";
+    bool ok = false;
+    switch (buocTai_)
+    {
+    case 0: ok = taiTexture(asset / L"Clean Runtime" / L"menu-scene-clean.png", canhMenu_); break;
+    case 1: ok = taiTexture(asset / L"Clean Runtime" / L"board-clean.png", banCo_, &khungAnhBanCo_); break;
+    case 2: ok = taiTexture(asset / tenAnhGiaoDien(), nenGiaoDien_); break;
+    case 3: ok = taiTexture(asset / L"Generated Concepts" / L"avatar-red-concept.png", avatarDo_); break;
+    case 4: ok = taiTexture(asset / L"Generated Concepts" / L"avatar-teal-concept.png", avatarXanh_); break;
+    case 5: ok = taiTexture(asset / L"Generated Runtime" / L"piece-red-base.png", quanDo_); break;
+    case 6: ok = taiTexture(asset / L"Generated Runtime" / L"piece-teal-base.png", quanXanh_); break;
+    case 7: ok = taiTexture(asset / L"Generated Runtime" / L"piece-general-red-candidate-v1.png", tuongDoThuNghiem_); break;
+    case 8: ok = taiTexture(asset / L"Generated Runtime" / L"piece-general-teal-candidate-v1.png", tuongXanhThuNghiem_); break;
+    case 9: ok = taiTexture(asset / L"Clean Runtime" / L"match-components-clean.png", thanhPhanVanDau_); break;
+    case 10: ok = taiTexture(asset / L"Generated Runtime" / L"hud-player-frame.png", khungHud_); break;
+    case 11: ok = taiTexture(asset / L"Generated Runtime" / L"settings-guide-panel.png", bangGiay_); break;
+    case 12: ok = taiTexture(asset / L"Clean Runtime" / L"guide-text-only-clean.png", anhHuongDanSach_); break;
+    case 13: ok = taiTexture(asset / L"Clean Runtime" / L"back-arrow-clean.png", muiTenQuayLai_); break;
+    case 14: ok = taiTexture(asset / L"Clean Runtime" / L"menu-play-clean.png", nutMenuPlay_); break;
+    case 15: ok = taiTexture(asset / L"Clean Runtime" / L"menu-load-clean.png", nutMenuLoad_); break;
+    case 16: ok = taiTexture(asset / L"Clean Runtime" / L"menu-guide-clean.png", nutMenuGuide_); break;
+    case 17: ok = taiTexture(asset / L"Clean Runtime" / L"menu-settings-clean.png", nutMenuSetting_); break;
+    case 18: ok = taiTexture(asset / L"Clean Runtime" / L"menu-exit-clean.png", nutMenuExit_); break;
+    case 19: ok = taiTexture(asset / L"Clean Runtime" / L"match-save-button-clean.png", nutLuuVan_); break;
+    default: break;
+    }
+    cacBuocTaiThanhCong_ = cacBuocTaiThanhCong_ && ok;
+    ++buocTai_;
+    if (buocTai_ == TongBuoc) sanSang_ = cacBuocTaiThanhCong_;
+    return ok;
+}
+
+bool TaiNguyenGame::daTaiXong() const { return buocTai_ >= 20; }
+float TaiNguyenGame::tienDoTai() const { return std::clamp(buocTai_ / 20.0f, 0.0f, 1.0f); }
 
 void TaiNguyenGame::giaiPhongAnh()
 {
@@ -156,6 +240,8 @@ void TaiNguyenGame::giaiPhongAnh()
         *texture = {};
     }
     khungAnhBanCo_ = {};
+    buocTai_ = 0;
+    cacBuocTaiThanhCong_ = false;
     sanSang_ = false;
 }
 
@@ -163,16 +249,20 @@ void TaiNguyenGame::giaiPhong()
 {
     giaiPhongAnh();
     if (soHuuFontQuanCo_) UnloadFont(fontQuanCo_);
-    if (soHuuFontGiaoDien_) UnloadFont(fontGiaoDien_);
+    if (soHuuFontNoiDung_) UnloadFont(fontNoiDung_);
+    if (soHuuFontTieuDe_) UnloadFont(fontTieuDe_);
     fontQuanCo_ = {};
-    fontGiaoDien_ = {};
+    fontNoiDung_ = {};
+    fontTieuDe_ = {};
     soHuuFontQuanCo_ = false;
-    soHuuFontGiaoDien_ = false;
+    soHuuFontNoiDung_ = false;
+    soHuuFontTieuDe_ = false;
 }
 
 bool TaiNguyenGame::sanSang() const { return sanSang_; }
 const std::filesystem::path& TaiNguyenGame::thuMucGoc() const { return thuMucGoc_; }
-Font TaiNguyenGame::fontGiaoDien() const { return fontGiaoDien_; }
+Font TaiNguyenGame::fontTieuDe() const { return fontTieuDe_; }
+Font TaiNguyenGame::fontNoiDung() const { return fontNoiDung_; }
 Font TaiNguyenGame::fontQuanCo() const { return fontQuanCo_; }
 const Texture2D& TaiNguyenGame::banCo() const { return banCo_; }
 Rectangle TaiNguyenGame::khungAnhBanCo() const { return khungAnhBanCo_; }

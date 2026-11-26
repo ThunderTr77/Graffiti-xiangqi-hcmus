@@ -113,11 +113,12 @@
       <LanguageStandard>stdcpp17</LanguageStandard>
       <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
       <DebugInformationFormat>OldStyle</DebugInformationFormat>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <EnableCOMDATFolding>false</EnableCOMDATFolding>
       <IgnoreSpecificDefaultLibraries>MSVCRT.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
@@ -132,11 +133,12 @@
       <SDLCheck>true</SDLCheck>
       <LanguageStandard>stdcpp17</LanguageStandard>
       <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
-      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <AdditionalDependencies>raylib.lib;winmm.lib;gdi32.lib;opengl32.lib;user32.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
@@ -156,6 +158,8 @@
     <ClCompile Include="KiemThuGiaoDien.cpp" />
     <ClCompile Include="ManHinhKetQua.cpp" />
     <ClCompile Include="ManHinhCaiDat.cpp" />
+    <ClCompile Include="ManHinhDangTai.cpp" />
+    <ClCompile Include="ManHinhGioiThieu.cpp" />
     <ClCompile Include="ManHinhHuongDan.cpp" />
     <ClCompile Include="ManHinhMenu.cpp" />
     <ClCompile Include="ManHinhVanDau.cpp" />
@@ -191,6 +195,8 @@
     <ClInclude Include="KiemThuGiaoDien.h" />
     <ClInclude Include="ManHinhKetQua.h" />
     <ClInclude Include="ManHinhCaiDat.h" />
+    <ClInclude Include="ManHinhDangTai.h" />
+    <ClInclude Include="ManHinhGioiThieu.h" />
     <ClInclude Include="ManHinhHuongDan.h" />
     <ClInclude Include="ManHinhMenu.h" />
     <ClInclude Include="ManHinhVanDau.h" />

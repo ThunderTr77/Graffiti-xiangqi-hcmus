@@ -99,7 +99,7 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::DieuKhienNgan: return "Chuột: chọn quân rồi chọn điểm đến; rê chuột để xem tên quân.\nWASD: di chuyển con trỏ | Enter: chọn hoặc xác nhận.\nGợi ý: bật/tắt dấu nước đi | U: hoàn tác | H: lịch sử.\nF5: lưu | R: xin thua | O: cầu hòa | Esc: quay lại.";
         case KhoaChu::ChonVanLuu: return "CHỌN VÁN ĐÃ LƯU";
         case KhoaChu::KhongCoTepLuu: return "Chưa có tệp lưu nào";
-        case KhoaChu::DangTai: return "ĐANG TẢI...";
+        case KhoaChu::DangTai: return "Đang tải...";
         case KhoaChu::GoiYNuocDi: return "GỢI Ý";
         case KhoaChu::Trang: return "Trang";
         case KhoaChu::NhomThucHien: return "Nhóm thực hiện";
@@ -203,7 +203,7 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::DieuKhienNgan: return "Mouse: select a piece, then a destination; hover to see its name.\nWASD: move cursor | Enter: select or confirm.\nMoves: toggle move hints | U: undo | H: history.\nF5: save | R: resign | O: offer draw | Esc: back.";
     case KhoaChu::ChonVanLuu: return "SELECT SAVED GAME";
     case KhoaChu::KhongCoTepLuu: return "No save files found";
-    case KhoaChu::DangTai: return "LOADING...";
+    case KhoaChu::DangTai: return "Loading...";
     case KhoaChu::GoiYNuocDi: return "MOVES";
     case KhoaChu::Trang: return "Page";
     case KhoaChu::NhomThucHien: return "Development team";

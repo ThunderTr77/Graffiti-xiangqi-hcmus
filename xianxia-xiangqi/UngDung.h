@@ -64,11 +64,9 @@ public:
     int chay();
 
 private:
-    void veManHinhDangTai(Font font, float tienDo) const;
-    void chupAnhDangTai(Font font) const;
+    void chupAnhDangTai(Font fontTieuDe, Font fontNoiDung, const Texture2D* nen, float tienDo) const;
     std::filesystem::path duongDanAnhKiemThu(const char* tenTep) const;
     const char* tenAnhKiemThu() const;
-    bool veGioiThieu(Font font, const Texture2D& nutQuayLai) const;
 
     struct KetQuaMay
     {

@@ -27,6 +27,8 @@
     <ClCompile Include="GameTypes.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="KiemThuLuat.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhKetQua.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ManHinhDangTai.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ManHinhGioiThieu.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhMenu.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhVanDau.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="NutQuayLai.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -60,6 +62,8 @@
     <ClInclude Include="GameTypes.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="KiemThuLuat.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhKetQua.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ManHinhDangTai.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ManHinhGioiThieu.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhMenu.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhVanDau.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="NutQuayLai.h"><Filter>Header Files</Filter></ClInclude>

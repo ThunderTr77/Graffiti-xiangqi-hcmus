@@ -30,15 +30,16 @@ class ManHinhMenuUi
 {
 public:
     explicit ManHinhMenuUi(const TaiNguyenGame& taiNguyen);
-    std::optional<int> veMenuChinh(Font font, const BanDich& banDich, int mucChon, bool coVanLuu) const;
-    std::optional<int> veChonVan(Font font, const BanDich& banDich, int mucChon,
+    std::optional<int> veMenuChinh(Font fontTieuDe, Font font, const BanDich& banDich,
+        int mucChon, bool coVanLuu) const;
+    std::optional<int> veChonVan(Font fontTieuDe, Font font, const BanDich& banDich, int mucChon,
         CheDoChoi cheDo, CauHinhCo cauHinh, std::string& tenDo, std::string& tenXanh,
         int& oNhapTen) const;
-    std::optional<int> veChonVanLuu(Font font, const BanDich& banDich,
+    std::optional<int> veChonVanLuu(Font fontTieuDe, Font font, const BanDich& banDich,
         const std::vector<MucVanLuu>& cacVan, int mucChon) const;
 private:
     void veCanhMenu() const;
     bool veNutAnh(Font font, const Texture2D& texture, Rectangle dich,
-        const char* nhan, bool dangChon) const;
+        const char* nhan, bool dangChon, bool huyHieuThongTin = false) const;
     const TaiNguyenGame& taiNguyen_;
 };

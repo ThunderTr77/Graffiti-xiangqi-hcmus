@@ -33,6 +33,19 @@ bool AmThanhGame::khoiTao()
     Wave wave{ soMau, tanSo, 32, 1, mau.data() };
     tiengDatQuan_ = LoadSoundFromWave(wave);
     coTiengDatQuan_ = tiengDatQuan_.frameCount > 0;
+
+    constexpr unsigned int soMauBam = 2205;
+    std::vector<float> mauBam(soMauBam);
+    for (unsigned int i = 0; i < soMauBam; ++i)
+    {
+        const float t = static_cast<float>(i) / tanSo;
+        const float vo = std::exp(-92.0f * t);
+        const float than = std::sin(2.0f * PI * (1450.0f - 5200.0f * t) * t);
+        mauBam[i] = vo * (0.74f * than + 0.26f * std::sin(2.0f * PI * 2350.0f * t));
+    }
+    Wave waveBam{ soMauBam, tanSo, 32, 1, mauBam.data() };
+    tiengBamNut_ = LoadSoundFromWave(waveBam);
+    coTiengBamNut_ = tiengBamNut_.frameCount > 0;
     if (const auto goc = DuongDanTaiNguyen::timThuMucTaiNguyen())
     {
         const auto tepNhac = *goc / "asset" / "Sound Effect" / "backround sound.mp3";
@@ -46,7 +59,7 @@ bool AmThanhGame::khoiTao()
         }
     }
     datAmLuongHieuUng(amLuongHieuUng_, batHieuUng_);
-    return coTiengDatQuan_ || coNhacNen_;
+    return coTiengBamNut_ || coTiengDatQuan_ || coNhacNen_;
 }
 
 void AmThanhGame::capNhat()
@@ -65,7 +78,13 @@ void AmThanhGame::datAmLuongHieuUng(float amLuong, bool bat)
 {
     amLuongHieuUng_ = std::clamp(amLuong, 0.0f, 1.0f);
     batHieuUng_ = bat;
+    if (coTiengBamNut_) SetSoundVolume(tiengBamNut_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
     if (coTiengDatQuan_) SetSoundVolume(tiengDatQuan_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
+}
+
+void AmThanhGame::phatBamNut() const
+{
+    if (coTiengBamNut_ && batHieuUng_ && amLuongHieuUng_ > 0.0f) PlaySound(tiengBamNut_);
 }
 
 void AmThanhGame::phatDatQuan() const
@@ -77,6 +96,9 @@ void AmThanhGame::phatXemTruoc() const { phatDatQuan(); }
 
 void AmThanhGame::dong()
 {
+    if (coTiengBamNut_) UnloadSound(tiengBamNut_);
+    coTiengBamNut_ = false;
+    tiengBamNut_ = {};
     if (coTiengDatQuan_) UnloadSound(tiengDatQuan_);
     coTiengDatQuan_ = false;
     tiengDatQuan_ = {};

@@ -14,11 +14,16 @@ public:
     TaiNguyenGame& operator=(const TaiNguyenGame&) = delete;
 
     bool tai();
+    bool batDauTai();
+    bool taiBuocTiepTheo();
+    bool daTaiXong() const;
+    float tienDoTai() const;
     bool taiPhongChu();
     void giaiPhong();
     bool sanSang() const;
     const std::filesystem::path& thuMucGoc() const;
-    Font fontGiaoDien() const;
+    Font fontTieuDe() const;
+    Font fontNoiDung() const;
     Font fontQuanCo() const;
 
     const Texture2D& banCo() const;
@@ -45,7 +50,6 @@ public:
 
 private:
     bool taiTexture(const std::filesystem::path& tep, Texture2D& dich, Rectangle* khungAlpha = nullptr);
-    Font taiFontHeThong(bool choQuanCo, bool& soHuu);
     void giaiPhongAnh();
 
     std::filesystem::path thuMucGoc_;
@@ -70,9 +74,13 @@ private:
     Texture2D nutMenuSetting_{};
     Texture2D nutMenuExit_{};
     Texture2D nutLuuVan_{};
-    Font fontGiaoDien_{};
+    Font fontTieuDe_{};
+    Font fontNoiDung_{};
     Font fontQuanCo_{};
-    bool soHuuFontGiaoDien_ = false;
+    bool soHuuFontTieuDe_ = false;
+    bool soHuuFontNoiDung_ = false;
     bool soHuuFontQuanCo_ = false;
+    int buocTai_ = 0;
+    bool cacBuocTaiThanhCong_ = false;
     bool sanSang_ = false;
 };

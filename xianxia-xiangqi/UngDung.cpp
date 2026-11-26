@@ -5,12 +5,13 @@
 #include "DuongDanTaiNguyen.h"
 #include "LuuTruGame.h"
 #include "ManHinhCaiDat.h"
+#include "ManHinhDangTai.h"
+#include "ManHinhGioiThieu.h"
 #include "ManHinhHuongDan.h"
 #include "ManHinhKetQua.h"
 #include "ManHinhMenu.h"
 #include "ManHinhVanDau.h"
 #include "MayTinh.h"
-#include "NutQuayLai.h"
 #include "QuanCo.h"
 #include "TaiNguyenGame.h"
 #include "UiDungChung.h"
@@ -56,7 +57,7 @@ UngDung::UngDung(TuyChonUngDung tuyChon) : tuyChon_(tuyChon) {}
 
 std::filesystem::path UngDung::duongDanAnhKiemThu(const char* tenTep) const
 {
-    std::filesystem::path thuMuc = DuongDanTaiNguyen::layThuMucTaiNguyen() / "work" / "shots";
+    std::filesystem::path thuMuc = DuongDanTaiNguyen::layThuMucTaiNguyen() / "work" / "shots" / "c1";
     std::error_code loi;
     std::filesystem::create_directories(thuMuc, loi);
     const std::filesystem::path tep = thuMuc / tenTep;
@@ -64,32 +65,15 @@ std::filesystem::path UngDung::duongDanAnhKiemThu(const char* tenTep) const
     return loi ? tep.filename() : tuongDoi;
 }
 
-void UngDung::veManHinhDangTai(Font font, float tienDo) const
+void UngDung::chupAnhDangTai(Font fontTieuDe, Font fontNoiDung, const Texture2D* nen, float tienDo) const
 {
-    BeginDrawing();
-    ClearBackground(Color{ 13, 11, 15, 255 });
-    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(),
-        Color{ 42, 14, 20, 255 }, Color{ 5, 8, 11, 255 });
-    for (int i = 0; i < 9; ++i)
-        DrawCircle(GetScreenWidth() / 2 - 160 + i * 40, GetScreenHeight() / 2 - 62,
-            5.0f + (i % 3) * 2.0f, i % 2 ? Color{ 18, 202, 193, 180 } : Color{ 238, 49, 49, 190 });
-    const char* title = banDich_.lay(KhoaChu::TieuDe);
-    const float coTitle = std::clamp(GetScreenHeight() * 0.085f, 36.0f, 68.0f);
-    Ui::veChu(font, title, (GetScreenWidth() - Ui::rongChu(font, title, coTitle)) * 0.5f,
-        GetScreenHeight() * 0.35f, coTitle, RAYWHITE);
-    const char* dangTai = banDich_.lay(KhoaChu::DangTai);
-    Ui::veChu(font, dangTai, (GetScreenWidth() - Ui::rongChu(font, dangTai, 22)) * 0.5f,
-        GetScreenHeight() * 0.57f, 22, Color{ 255, 221, 101, 255 });
-    const Rectangle ray{ GetScreenWidth() * 0.5f - 190, GetScreenHeight() * 0.66f, 380, 12 };
-    DrawRectangleRounded(ray, 1.0f, 8, Color{ 50, 49, 55, 255 });
-    DrawRectangleRounded({ ray.x, ray.y, ray.width * std::clamp(tienDo, 0.0f, 1.0f), ray.height },
-        1.0f, 8, Color{ 154, 202, 27, 255 });
-    EndDrawing();
-}
-
-void UngDung::chupAnhDangTai(Font font) const
-{
-    for (int i = 0; i < 3; ++i) veManHinhDangTai(font, 0.18f);
+    for (int i = 0; i < 3; ++i)
+    {
+        BeginDrawing();
+        ClearBackground(BLACK);
+        ManHinhDangTai::ve(fontTieuDe, fontNoiDung, banDich_, nen, tienDo);
+        EndDrawing();
+    }
     const std::string tep = duongDanAnhKiemThu("loading-smoke-vi.png").string();
     TakeScreenshot(tep.c_str());
 }
@@ -118,19 +102,6 @@ const char* UngDung::tenAnhKiemThu() const
     case AnhKiemThu::Khong: break;
     }
     return "screenshot.png";
-}
-
-bool UngDung::veGioiThieu(Font font, const Texture2D& nutQuayLai) const
-{
-    DrawRectangleGradientV(0, 0, GetScreenWidth(), GetScreenHeight(),
-        Color{ 38, 12, 20, 255 }, Color{ 6, 9, 13, 255 });
-    const bool tiengViet = banDich_.ngonNgu() == NgonNgu::TiengViet;
-    const char* tieuDe = tiengViet ? "GIỚI THIỆU" : "ABOUT";
-    const char* noiDung = tiengViet ? "Cờ Tướng 2D - C++ và raylib" : "2D Xiangqi - C++ and raylib";
-    Ui::veChu(font, tieuDe, (GetScreenWidth() - Ui::rongChu(font, tieuDe, 44)) * 0.5f, 170, 44, RAYWHITE);
-    Ui::veChu(font, noiDung, (GetScreenWidth() - Ui::rongChu(font, noiDung, 24)) * 0.5f, 260, 24,
-        Color{ 56, 241, 225, 255 });
-    return NutQuayLai::ve(nutQuayLai, font, banDich_);
 }
 
 int UngDung::chay()
@@ -214,13 +185,35 @@ int UngDung::chay()
 
     TaiNguyenGame taiNguyen;
     taiNguyen.taiPhongChu();
-    const Font font = taiNguyen.fontGiaoDien();
+    const Font fontTieuDe = taiNguyen.fontTieuDe();
+    const Font font = taiNguyen.fontNoiDung();
     const Font fontQuan = taiNguyen.fontQuanCo();
-    veManHinhDangTai(font, 0.18f);
-    if (tuChupAnhKiemThu && kiemThuMenu) chupAnhDangTai(font);
-    const bool coTaiNguyen = taiNguyen.tai();
-    veManHinhDangTai(font, coTaiNguyen ? 1.0f : 0.35f);
+    auto veDangTai = [this, fontTieuDe, font](const Texture2D* nen, float tienDo)
+    {
+        BeginDrawing();
+        ClearBackground(BLACK);
+        ManHinhDangTai::ve(fontTieuDe, font, banDich_, nen, tienDo);
+        EndDrawing();
+    };
+    veDangTai(nullptr, 0.0f);
+    const bool coThuMucTaiNguyen = taiNguyen.batDauTai();
+    bool daChupDangTai = false;
+    while (coThuMucTaiNguyen && !taiNguyen.daTaiXong())
+    {
+        taiNguyen.taiBuocTiepTheo();
+        const Texture2D& canhTai = taiNguyen.canhMenu();
+        const Texture2D* nenTai = canhTai.id != 0 ? &canhTai : nullptr;
+        veDangTai(nenTai, taiNguyen.tienDoTai());
+        if (tuChupAnhKiemThu && kiemThuMenu && !daChupDangTai && nenTai)
+        {
+            chupAnhDangTai(fontTieuDe, font, nenTai, taiNguyen.tienDoTai());
+            daChupDangTai = true;
+        }
+    }
+    const bool coTaiNguyen = taiNguyen.sanSang();
+    if (!coThuMucTaiNguyen) veDangTai(nullptr, 0.0f);
     ManHinhMenuUi menuUi(taiNguyen);
+    ManHinhGioiThieu gioiThieuUi(taiNguyen);
     ManHinhVanDau vanDauUi(taiNguyen);
     ManHinhKetQua ketQuaUi;
     ManHinhCaiDat caiDatUi(taiNguyen);
@@ -349,16 +342,19 @@ int UngDung::chay()
     while (!thoat_ && !WindowShouldClose())
     {
         amThanh.capNhat();
+        bool daPhatBamNut = false;
+        auto phatBamNut = [&amThanh, &daPhatBamNut]()
+        {
+            if (daPhatBamNut) return;
+            amThanh.phatBamNut();
+            daPhatBamNut = true;
+        };
         if (manHinh_ == ManHinh::MenuChinh)
         {
             const int soMuc = static_cast<int>(MucMenuChinh::SoLuong);
             if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + soMuc - 1) % soMuc;
             if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = (mucChon_ + 1) % soMuc;
-            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) kichHoatMenu();
-        }
-        else if (manHinh_ == ManHinh::GioiThieu)
-        {
-            if (IsKeyPressed(KEY_ESCAPE)) { manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
+            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) { phatBamNut(); kichHoatMenu(); }
         }
         else if (manHinh_ == ManHinh::ChonVanLuu)
         {
@@ -369,9 +365,10 @@ int UngDung::chay()
                 if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S))
                     mucVanLuuChon = (mucVanLuuChon + 1) % static_cast<int>(mucVanLuu.size());
                 if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
-                    taiVan(tepVanLuu[mucVanLuuChon]);
+                { phatBamNut(); taiVan(tepVanLuu[mucVanLuuChon]); }
             }
-            if (IsKeyPressed(KEY_ESCAPE)) { manHinh_ = ManHinh::MenuChinh; mucChon_ = 1; }
+            if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE))
+            { phatBamNut(); manHinh_ = ManHinh::MenuChinh; mucChon_ = 1; }
         }
         else if (manHinh_ == ManHinh::ChonVan)
         {
@@ -379,24 +376,26 @@ int UngDung::chay()
             {
                 if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + 3) % 4;
                 if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = (mucChon_ + 1) % 4;
-                if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) kichHoatChonVan();
-                if (IsKeyPressed(KEY_ESCAPE)) { manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
+                if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) { phatBamNut(); kichHoatChonVan(); }
+                if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE))
+                { phatBamNut(); manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
             }
         }
         else if (manHinh_ == ManHinh::TrongVan)
         {
             van_.capNhatDongHo(GetFrameTime());
             if (IsKeyPressed(KEY_F2))
-            { manHinhTruocCaiDat_ = ManHinh::TrongVan; manHinh_ = ManHinh::CaiDat; caiDatUi.dongBo(caiDat_); mucChon_ = 0; }
+            { phatBamNut(); manHinhTruocCaiDat_ = ManHinh::TrongVan; manHinh_ = ManHinh::CaiDat; caiDatUi.dongBo(caiDat_); mucChon_ = 0; }
             if (IsKeyPressed(KEY_F1))
-            { manHinhTruocHuongDan_ = ManHinh::TrongVan; manHinh_ = ManHinh::HuongDan; huongDanUi.mo(); mucChon_ = 0; }
+            { phatBamNut(); manHinhTruocHuongDan_ = ManHinh::TrongVan; manHinh_ = ManHinh::HuongDan; huongDanUi.mo(); mucChon_ = 0; }
             if (IsKeyPressed(KEY_F5))
-                luuVanMoi();
-            if (IsKeyPressed(KEY_H)) hienLichSu_ = !hienLichSu_;
-            if (!vanDauUi.dangMoModal() && IsKeyPressed(KEY_R)) vanDauUi.moXacNhanXinThua();
-            if (!vanDauUi.dangMoModal() && IsKeyPressed(KEY_O)) vanDauUi.moXacNhanCauHoa();
+            { phatBamNut(); luuVanMoi(); }
+            if (IsKeyPressed(KEY_H)) { phatBamNut(); hienLichSu_ = !hienLichSu_; }
+            if (!vanDauUi.dangMoModal() && IsKeyPressed(KEY_R)) { phatBamNut(); vanDauUi.moXacNhanXinThua(); }
+            if (!vanDauUi.dangMoModal() && IsKeyPressed(KEY_O)) { phatBamNut(); vanDauUi.moXacNhanCauHoa(); }
             if (!vanDauUi.dangMoModal() && IsKeyPressed(KEY_U))
             {
+                phatBamNut();
                 ++theHeVan_;
                 if (van_.hoanNuoc()) { soNuocDaPhat_ = van_.lichSu().size(); thongBaoTam(banDich_.lay(KhoaChu::DaHoan)); }
                 else thongBaoTam(banDich_.lay(KhoaChu::KhongTheHoan));
@@ -446,6 +445,7 @@ int UngDung::chay()
             if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = 1 - mucChon_;
             if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
             {
+                phatBamNut();
                 manHinh_ = mucChon_ == 0 ? ManHinh::ChonVan : ManHinh::MenuChinh;
                 mucChon_ = 0;
             }
@@ -458,7 +458,16 @@ int UngDung::chay()
         {
             if (coTaiNguyen)
             {
+                const bool dangMoLopPhuTruoc = vanDauUi.dangMoModal();
+                const bool bamGoiYNuocDi = !dangMoLopPhuTruoc &&
+                    IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
+                    CheckCollisionPointRec(GetMousePosition(),
+                        BoCucVanDau::nutGoiYNuocDi(GetScreenWidth(), GetScreenHeight()));
                 const auto tuongTac = vanDauUi.ve(van_, font, fontQuan, banDich_, hienLichSu_);
+                if (tuongTac.luuVan || tuongTac.doiLichSu || tuongTac.moHuongDan ||
+                    tuongTac.moCaiDat || tuongTac.hoanNuoc || tuongTac.xinThua ||
+                    tuongTac.chapNhanHoa || bamGoiYNuocDi ||
+                    dangMoLopPhuTruoc != vanDauUi.dangMoModal()) phatBamNut();
                 if (manHinh_ == ManHinh::TrongVan && tuongTac.luuVan)
                     luuVanMoi();
                 if (manHinh_ == ManHinh::TrongVan && tuongTac.doiLichSu) hienLichSu_ = !hienLichSu_;
@@ -480,48 +489,54 @@ int UngDung::chay()
 
         if (coTaiNguyen && manHinh_ == ManHinh::MenuChinh)
         {
-            if (const auto bam = menuUi.veMenuChinh(font, banDich_, mucChon_, coVanLuu))
-            { mucChon_ = *bam; kichHoatMenu(); }
+            if (const auto bam = menuUi.veMenuChinh(fontTieuDe, font, banDich_, mucChon_, coVanLuu))
+            { phatBamNut(); mucChon_ = *bam; kichHoatMenu(); }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::ChonVanLuu)
         {
-            if (const auto bam = menuUi.veChonVanLuu(font, banDich_, mucVanLuu, mucVanLuuChon))
+            if (const auto bam = menuUi.veChonVanLuu(fontTieuDe, font, banDich_, mucVanLuu, mucVanLuuChon))
             {
+                phatBamNut();
                 if (*bam < 0) { manHinh_ = ManHinh::MenuChinh; mucChon_ = 1; }
                 else { mucVanLuuChon = *bam; taiVan(tepVanLuu[mucVanLuuChon]); }
             }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::ChonVan)
         {
-            if (const auto bam = menuUi.veChonVan(font, banDich_, mucChon_, cheDoChon_, cauHinhChon_,
+            if (const auto bam = menuUi.veChonVan(fontTieuDe, font, banDich_, mucChon_, cheDoChon_, cauHinhChon_,
                 tenDoChon_, tenXanhChon_, oNhapTen_))
-            { oNhapTen_ = -1; mucChon_ = *bam; kichHoatChonVan(); }
+            { phatBamNut(); oNhapTen_ = -1; mucChon_ = *bam; kichHoatChonVan(); }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::CaiDat)
         {
             const auto tt = caiDatUi.capNhatVaVe(font, banDich_, caiDat_);
+            if (tt.daThayDoi && (!IsMouseButtonDown(MOUSE_BUTTON_LEFT) ||
+                IsMouseButtonPressed(MOUSE_BUTTON_LEFT))) phatBamNut();
             if (tt.daThayDoi)
             {
                 apDungCaiDat();
                 if (!tuChupAnhKiemThu) caiDat_.luu(LuuTruGame::tepCaiDat());
             }
             if (tt.xemTruocHieuUng) amThanh.phatXemTruoc();
-            if (tt.apDung) { caiDat_.luu(LuuTruGame::tepCaiDat()); thongBaoTam(banDich_.lay(KhoaChu::ApDung)); }
-            if (tt.quayLai) { caiDat_.luu(LuuTruGame::tepCaiDat()); manHinh_ = manHinhTruocCaiDat_; }
+            if (tt.apDung) { phatBamNut(); caiDat_.luu(LuuTruGame::tepCaiDat()); thongBaoTam(banDich_.lay(KhoaChu::ApDung)); }
+            if (tt.quayLai) { phatBamNut(); caiDat_.luu(LuuTruGame::tepCaiDat()); manHinh_ = manHinhTruocCaiDat_; }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::HuongDan)
         {
-            if (huongDanUi.capNhatVaVe(font, banDich_).quayLai) manHinh_ = manHinhTruocHuongDan_;
+            if (huongDanUi.capNhatVaVe(font, banDich_).quayLai)
+            { phatBamNut(); manHinh_ = manHinhTruocHuongDan_; }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::GioiThieu)
         {
-            if (veGioiThieu(font, taiNguyen.muiTenQuayLai())) { manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
+            if (gioiThieuUi.ve(fontTieuDe, font, banDich_))
+            { phatBamNut(); manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
         }
 
         if (manHinh_ == ManHinh::KetQua)
         {
             if (const auto bam = ketQuaUi.ve(van_, font, banDich_, mucChon_))
             {
+                phatBamNut();
                 manHinh_ = *bam == 0 ? ManHinh::ChonVan : ManHinh::MenuChinh;
                 mucChon_ = 0;
             }

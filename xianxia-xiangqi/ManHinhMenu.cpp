@@ -72,6 +72,36 @@ void themKyTu(std::string& text, int codepoint)
     if (utf8 && doDai > 0 && text.size() + doDai <= 36) text.append(utf8, doDai);
 }
 
+Rectangle khungNguonNut(const Texture2D& texture, const TaiNguyenGame& taiNguyen)
+{
+    // The cleaned button images are opaque and still contain a dark export mat.
+    // Crop to the painted face so that no rectangular mat is stretched over the
+    // graffiti behind the button.
+    float trai = 0.025f, tren = 0.085f, phai = 0.965f, duoi = 0.885f;
+    if (texture.id == taiNguyen.nutMenuPlay().id)
+    {
+        trai = 0.023f; tren = 0.068f; phai = 0.920f; duoi = 0.895f;
+    }
+    else if (texture.id == taiNguyen.nutMenuLoad().id)
+    {
+        trai = 0.029f; tren = 0.103f; phai = 0.918f; duoi = 0.840f;
+    }
+    else if (texture.id == taiNguyen.nutMenuGuide().id)
+    {
+        trai = 0.028f; tren = 0.093f; phai = 0.965f; duoi = 0.890f;
+    }
+    else if (texture.id == taiNguyen.nutMenuSetting().id)
+    {
+        trai = 0.055f; tren = 0.104f; phai = 0.920f; duoi = 0.830f;
+    }
+    else if (texture.id == taiNguyen.nutMenuExit().id)
+    {
+        trai = 0.031f; tren = 0.073f; phai = 0.981f; duoi = 0.875f;
+    }
+    return { texture.width * trai, texture.height * tren,
+        texture.width * (phai - trai), texture.height * (duoi - tren) };
+}
+
 }
 
 ManHinhMenuUi::ManHinhMenuUi(const TaiNguyenGame& taiNguyen) : taiNguyen_(taiNguyen) {}
@@ -108,11 +138,27 @@ void ManHinhMenuUi::veCanhMenu() const
 }
 
 bool ManHinhMenuUi::veNutAnh(Font font, const Texture2D& texture, Rectangle dich,
-    const char* nhan, bool dangChon) const
+    const char* nhan, bool dangChon, bool huyHieuThongTin) const
 {
     const bool hover = CheckCollisionPointRec(GetMousePosition(), dich);
-    DrawTexturePro(texture, { 0, 0, static_cast<float>(texture.width), static_cast<float>(texture.height) },
+    DrawTexturePro(texture, khungNguonNut(texture, taiNguyen_),
         dich, {}, 0, WHITE);
+    const Rectangle vienKhung{ dich.x + 1.0f, dich.y + 1.0f,
+        dich.width - 2.0f, dich.height - 2.0f };
+    DrawRectangleRoundedLinesEx(vienKhung, 0.055f, 5, 2.0f,
+        Color{ 17, 17, 18, 225 });
+    if (huyHieuThongTin)
+    {
+        const Vector2 tam{ dich.x + dich.width * 0.185f, dich.y + dich.height * 0.50f };
+        const float banKinh = dich.height * 0.285f;
+        DrawCircleV(tam, banKinh + 3.0f, Color{ 12, 13, 15, 255 });
+        DrawCircleV(tam, banKinh, Color{ 231, 237, 226, 255 });
+        DrawCircleLines(static_cast<int>(tam.x), static_cast<int>(tam.y), banKinh,
+            Color{ 18, 18, 19, 255 });
+        const float coI = std::clamp(dich.height * 0.48f, 22.0f, 38.0f);
+        Ui::veChu(font, "i", tam.x - Ui::rongChu(font, "i", coI) * 0.5f,
+            tam.y - coI * 0.54f, coI, Color{ 18, 18, 19, 255 });
+    }
     const Rectangle vungChu{ dich.x + dich.width * 0.34f, dich.y + dich.height * 0.08f,
         dich.width * 0.61f, dich.height * 0.84f };
     if (hover || dangChon)
@@ -132,7 +178,8 @@ bool ManHinhMenuUi::veNutAnh(Font font, const Texture2D& texture, Rectangle dich
     return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 
-std::optional<int> ManHinhMenuUi::veMenuChinh(Font font, const BanDich& d, int mucChon, bool coVanLuu) const
+std::optional<int> ManHinhMenuUi::veMenuChinh(Font fontTieuDe, Font font, const BanDich& d,
+    int mucChon, bool coVanLuu) const
 {
     veCanhMenu();
     const int w = GetScreenWidth(), h = GetScreenHeight();
@@ -140,10 +187,11 @@ std::optional<int> ManHinhMenuUi::veMenuChinh(Font font, const BanDich& d, int m
     const Rectangle dau = khungNutMenuChinh(w, h, 0);
     const char* title = d.lay(KhoaChu::TieuDe);
     float coTieuDe = std::clamp(h * 0.064f, 30.0f, 56.0f);
-    const float rongTieuDe = Ui::rongChu(font, title, coTieuDe);
+    const float rongTieuDe = Ui::rongChu(fontTieuDe, title, coTieuDe);
     if (rongTieuDe > dau.width - 8.0f) coTieuDe *= (dau.width - 8.0f) / rongTieuDe;
     coTieuDe = std::max(coTieuDe, 21.0f);
-    Ui::veChu(font, title, dau.x + (dau.width - Ui::rongChu(font, title, coTieuDe)) * 0.5f,
+    Ui::veChu(fontTieuDe, title,
+        dau.x + (dau.width - Ui::rongChu(fontTieuDe, title, coTieuDe)) * 0.5f,
         boCuc.yTieuDe, coTieuDe, Color{ 255, 243, 202, 255 });
     const char* trangThaiLuu = d.lay(coVanLuu ? KhoaChu::CoVanLuu : KhoaChu::ChuaCoVanLuu);
     float coTrangThai = std::clamp(h * 0.021f, 14.0f, 18.0f);
@@ -155,17 +203,17 @@ std::optional<int> ManHinhMenuUi::veMenuChinh(Font font, const BanDich& d, int m
         coVanLuu ? Color{ 154, 202, 27, 255 } : Color{ 205, 198, 182, 255 });
 
     const Texture2D* texture[] = { &taiNguyen_.nutMenuPlay(), &taiNguyen_.nutMenuLoad(),
-        &taiNguyen_.nutMenuGuide(), &taiNguyen_.nutMenuSetting(), &taiNguyen_.nutMenuGuide(),
+        &taiNguyen_.nutMenuGuide(), &taiNguyen_.nutMenuSetting(), &taiNguyen_.nutMenuSetting(),
         &taiNguyen_.nutMenuExit() };
     const KhoaChu nhan[] = { KhoaChu::VanMoi, KhoaChu::TaiVan, KhoaChu::MoHuongDan,
         KhoaChu::CaiDat, KhoaChu::GioiThieu, KhoaChu::Thoat };
     for (int i = 0; i < static_cast<int>(MucMenuChinh::SoLuong); ++i)
-        if (veNutAnh(font, *texture[i], khungNutMenuChinh(w, h, i),
-            d.lay(nhan[i]), mucChon == i)) return i;
+        if (veNutAnh(fontTieuDe, *texture[i], khungNutMenuChinh(w, h, i),
+            d.lay(nhan[i]), mucChon == i, i == static_cast<int>(MucMenuChinh::GioiThieu))) return i;
     return std::nullopt;
 }
 
-std::optional<int> ManHinhMenuUi::veChonVan(Font font, const BanDich& d, int mucChon,
+std::optional<int> ManHinhMenuUi::veChonVan(Font fontTieuDe, Font font, const BanDich& d, int mucChon,
     CheDoChoi cheDo, CauHinhCo cauHinh, std::string& tenDo, std::string& tenXanh,
     int& oNhapTen) const
 {
@@ -174,7 +222,8 @@ std::optional<int> ManHinhMenuUi::veChonVan(Font font, const BanDich& d, int muc
     const char* title = d.lay(KhoaChu::VanMoi);
     const bool hep = GetScreenWidth() < 700;
     const float coTieuDe = hep ? 34.0f : 43.0f;
-    Ui::veChu(font, title, dau.x + (dau.width - Ui::rongChu(font, title, coTieuDe)) * 0.5f,
+    Ui::veChu(fontTieuDe, title,
+        dau.x + (dau.width - Ui::rongChu(fontTieuDe, title, coTieuDe)) * 0.5f,
         hep ? 28.0f : 62.0f, coTieuDe, RAYWHITE);
 
     std::string* ten[] = { &tenDo, &tenXanh };
@@ -211,7 +260,7 @@ std::optional<int> ManHinhMenuUi::veChonVan(Font font, const BanDich& d, int muc
     for (int i = 0; i < 3; ++i)
     {
         Rectangle r = khungNutMenu(GetScreenWidth(), GetScreenHeight(), i + 1);
-        if (veNutAnh(font, *texture[i], r, nhan[i], mucChon == i)) return i;
+        if (veNutAnh(fontTieuDe, *texture[i], r, nhan[i], mucChon == i)) return i;
     }
     if (cauHinh == CauHinhCo::ChapXeDo)
         Ui::veChu(font, d.lay(KhoaChu::PheChap), dau.x, khungNutMenu(GetScreenWidth(), GetScreenHeight(), 4).y + 8,
@@ -220,7 +269,7 @@ std::optional<int> ManHinhMenuUi::veChonVan(Font font, const BanDich& d, int muc
     return std::nullopt;
 }
 
-std::optional<int> ManHinhMenuUi::veChonVanLuu(Font font, const BanDich& d,
+std::optional<int> ManHinhMenuUi::veChonVanLuu(Font fontTieuDe, Font font, const BanDich& d,
     const std::vector<MucVanLuu>& cacVan, int mucChon) const
 {
     veCanhMenu();
@@ -229,7 +278,7 @@ std::optional<int> ManHinhMenuUi::veChonVanLuu(Font font, const BanDich& d,
     const float x = (w - rong) * 0.5f;
     const float coTieuDe = std::clamp(h * 0.058f, 28.0f, 48.0f);
     const char* title = d.lay(KhoaChu::ChonVanLuu);
-    Ui::veChu(font, title, (w - Ui::rongChu(font, title, coTieuDe)) * 0.5f,
+    Ui::veChu(fontTieuDe, title, (w - Ui::rongChu(fontTieuDe, title, coTieuDe)) * 0.5f,
         std::clamp(h * 0.055f, 24.0f, 52.0f), coTieuDe, RAYWHITE);
 
     if (cacVan.empty())
