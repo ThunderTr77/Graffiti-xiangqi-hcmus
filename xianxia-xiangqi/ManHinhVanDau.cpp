@@ -31,16 +31,28 @@ void veTexture(Texture2D texture, Rectangle nguon, Rectangle dich)
     DrawTexturePro(texture, nguon, dich, {}, 0, WHITE);
 }
 
-void veDongHo(Font font, Rectangle khung, float giay, const char* ten, Color mau)
+void veChuVien(Font font, const char* text, float x, float y, float co, Color mau)
 {
-    DrawRectangleRounded({ khung.x + khung.width * 0.28f, khung.y + khung.height * 0.12f,
-        khung.width * 0.68f, khung.height * 0.75f }, 0.12f, 6, Color{ 12, 12, 14, 247 });
-    Ui::veChu(font, ten, khung.x + khung.width * 0.31f, khung.y + khung.height * 0.25f,
-        khung.height * 0.13f, RAYWHITE);
+    Ui::veChu(font, text, x + 2.0f, y + 2.0f, co, Color{ 5, 5, 7, 225 });
+    Ui::veChu(font, text, x, y, co, mau);
+}
+
+void veDongHo(Font font, Rectangle khung, float rongAvatar, float giay, const char* ten, Color mau)
+{
+    const Rectangle thongTin{ khung.x + rongAvatar + 5.0f, khung.y,
+        std::max(40.0f, khung.width - rongAvatar - 7.0f), khung.height };
+    float coTen = std::clamp(khung.height * 0.12f, 10.0f, 20.0f);
+    const float rongTen = Ui::rongChu(font, ten, coTen);
+    if (rongTen > thongTin.width - 8.0f) coTen *= (thongTin.width - 8.0f) / rongTen;
+    coTen = std::max(coTen, 8.0f);
+    veChuVien(font, ten,
+        thongTin.x + (thongTin.width - Ui::rongChu(font, ten, coTen)) * 0.5f,
+        khung.y + khung.height * 0.28f, coTen, RAYWHITE);
     char dongHo[16]{};
     std::snprintf(dongHo, sizeof(dongHo), "%02d:%02d", static_cast<int>(giay) / 60, static_cast<int>(giay) % 60);
-    Ui::veChu(font, dongHo, khung.x + khung.width * 0.66f, khung.y + khung.height * 0.54f,
-        khung.height * 0.14f, mau);
+    const float coDongHo = std::clamp(khung.height * 0.14f, 13.0f, 23.0f);
+    veChuVien(font, dongHo, thongTin.x + (thongTin.width - Ui::rongChu(font, dongHo, coDongHo)) * 0.5f,
+        khung.y + khung.height * 0.57f, coDongHo, mau);
 }
 }
 
@@ -51,23 +63,48 @@ void ManHinhVanDau::veBangNguoiChoi(const BoDieuKhienVan& van, Font font, const 
     const int w = GetScreenWidth(), h = GetScreenHeight();
     const Rectangle doPanel = BoCucVanDau::bangNguoiChoiDo(w, h);
     const Rectangle xanhPanel = BoCucVanDau::bangNguoiChoiXanh(w, h);
-    veTexture(taiNguyen_.thanhPhanVanDau(), BoCucVanDau::nguonNguoiChoiDo(), doPanel);
-    veTexture(taiNguyen_.thanhPhanVanDau(), BoCucVanDau::nguonNguoiChoiXanh(), xanhPanel);
-    veDongHo(font, doPanel, van.thoiGianDo(), d.ngonNgu() == NgonNgu::TiengViet ? "NGƯỜI CHƠI ĐỎ" : "RED PLAYER", mauPhe(Phe::Do));
-    veDongHo(font, xanhPanel, van.thoiGianXanh(), d.ngonNgu() == NgonNgu::TiengViet ? "NGƯỜI CHƠI XANH" : "TEAL PLAYER", mauPhe(Phe::Xanh));
+    const Rectangle nguonDo = BoCucVanDau::nguonNguoiChoiDo();
+    const Rectangle nguonXanh = BoCucVanDau::nguonNguoiChoiXanh();
+    const float rongAvatarDo = doPanel.height * nguonDo.width / nguonDo.height;
+    const float rongAvatarXanh = xanhPanel.height * nguonXanh.width / nguonXanh.height;
+    veTexture(taiNguyen_.thanhPhanVanDau(), nguonDo,
+        { doPanel.x, doPanel.y, rongAvatarDo, doPanel.height });
+    veTexture(taiNguyen_.thanhPhanVanDau(), nguonXanh,
+        { xanhPanel.x, xanhPanel.y, rongAvatarXanh, xanhPanel.height });
+    veDongHo(font, doPanel, rongAvatarDo, van.thoiGianDo(), van.tenDo().c_str(), mauPhe(Phe::Do));
+    veDongHo(font, xanhPanel, rongAvatarXanh, van.thoiGianXanh(), van.tenXanh().c_str(), mauPhe(Phe::Xanh));
 }
 
-bool ManHinhVanDau::veNutAnh(Font font, const char* nhan, Rectangle nguon, Rectangle dich) const
+bool ManHinhVanDau::veNutAnh(Font font, const char* nhan, Rectangle nguon, Rectangle dich, Color mauChu) const
 {
     const bool hover = CheckCollisionPointRec(GetMousePosition(), dich);
     veTexture(taiNguyen_.thanhPhanVanDau(), nguon, dich);
     if (hover) DrawRectangleRounded(dich, 0.12f, 7, Color{ 255, 255, 255, 26 });
-    const Rectangle nenChu{ dich.x + dich.width * 0.27f, dich.y + dich.height * 0.13f,
-        dich.width * 0.69f, dich.height * 0.74f };
-    DrawRectangleRounded(nenChu, 0.18f, 6, Color{ 13, 13, 15, 247 });
-    const float co = std::clamp(dich.height * 0.24f, 17.0f, 25.0f);
+    const Rectangle nenChu{ dich.x + dich.width * 0.30f, dich.y + dich.height * 0.13f,
+        dich.width * 0.64f, dich.height * 0.74f };
+    float co = std::clamp(dich.height * 0.24f, 13.0f, 25.0f);
+    const float rongNhan = Ui::rongChu(font, nhan, co);
+    if (rongNhan > nenChu.width - 8.0f) co *= (nenChu.width - 8.0f) / rongNhan;
+    co = std::max(co, 10.0f);
     Ui::veChu(font, nhan, nenChu.x + (nenChu.width - Ui::rongChu(font, nhan, co)) * 0.5f,
-        nenChu.y + (nenChu.height - co) * 0.44f, co, RAYWHITE);
+        nenChu.y + (nenChu.height - co) * 0.44f, co, mauChu);
+    return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+}
+
+bool ManHinhVanDau::veNutTexture(Font font, const Texture2D& texture, const char* nhan,
+    Rectangle dich, Color mauChu) const
+{
+    const bool hover = CheckCollisionPointRec(GetMousePosition(), dich);
+    veTexture(texture, { 0, 0, static_cast<float>(texture.width), static_cast<float>(texture.height) }, dich);
+    if (hover) DrawRectangleRoundedLinesEx(dich, 0.1f, 7, 3.0f, Color{ 255, 238, 135, 245 });
+    const Rectangle vungChu{ dich.x + dich.width * 0.30f, dich.y + dich.height * 0.1f,
+        dich.width * 0.64f, dich.height * 0.8f };
+    float co = std::clamp(dich.height * 0.24f, 13.0f, 25.0f);
+    const float rongNhan = Ui::rongChu(font, nhan, co);
+    if (rongNhan > vungChu.width - 8.0f) co *= (vungChu.width - 8.0f) / rongNhan;
+    co = std::max(co, 10.0f);
+    veChuVien(font, nhan, vungChu.x + (vungChu.width - Ui::rongChu(font, nhan, co)) * 0.5f,
+        vungChu.y + (vungChu.height - co) * 0.43f, co, mauChu);
     return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 
@@ -92,17 +129,24 @@ TuongTacVanDau ManHinhVanDau::veModal(Font font, const BanDich& d)
     return tt;
 }
 
-TuongTacVanDau ManHinhVanDau::ve(const BoDieuKhienVan& van, Font font, const BanDich& d, bool hienLichSu)
+TuongTacVanDau ManHinhVanDau::ve(const BoDieuKhienVan& van, Font font, Font fontQuan,
+    const BanDich& d, bool hienLichSu)
 {
-    renderer_.ve(van, font, d);
+    renderer_.ve(van, fontQuan, d);
     veBangNguoiChoi(van, font, d);
     TuongTacVanDau tt;
     const int w = GetScreenWidth(), h = GetScreenHeight();
 
     const bool khoaNen = modal_ != Modal::Khong || menuPhu_;
-    const bool bamXinThua = veNutAnh(font, d.lay(KhoaChu::XinThua), BoCucVanDau::nguonNutXinThua(), BoCucVanDau::nutXinThua(w, h));
-    const bool bamCauHoa = veNutAnh(font, d.lay(KhoaChu::CauHoa), BoCucVanDau::nguonNutCauHoa(), BoCucVanDau::nutCauHoa(w, h));
-    const bool bamHoan = veNutAnh(font, d.lay(KhoaChu::HoanNuoc), BoCucVanDau::nguonNutHoanNuoc(), BoCucVanDau::nutHoanNuoc(w, h));
+    const bool bamLuu = veNutTexture(font, taiNguyen_.nutLuuVan(), d.lay(KhoaChu::LuuVan),
+        BoCucVanDau::nutLuuVan(w, h), RAYWHITE);
+    const bool bamXinThua = veNutAnh(font, d.lay(KhoaChu::XinThua), BoCucVanDau::nguonNutXinThua(),
+        BoCucVanDau::nutXinThua(w, h), RAYWHITE);
+    const bool bamCauHoa = veNutAnh(font, d.lay(KhoaChu::CauHoa), BoCucVanDau::nguonNutCauHoa(),
+        BoCucVanDau::nutCauHoa(w, h), RAYWHITE);
+    const bool bamHoan = veNutAnh(font, d.lay(KhoaChu::HoanNuoc), BoCucVanDau::nguonNutHoanNuoc(),
+        BoCucVanDau::nutHoanNuoc(w, h), Color{ 18, 18, 20, 255 });
+    if (!khoaNen && bamLuu) tt.luuVan = true;
     if (!khoaNen && bamXinThua) modal_ = Modal::XinThua;
     if (!khoaNen && bamCauHoa) modal_ = Modal::CauHoa;
     if (!khoaNen && bamHoan) tt.hoanNuoc = true;

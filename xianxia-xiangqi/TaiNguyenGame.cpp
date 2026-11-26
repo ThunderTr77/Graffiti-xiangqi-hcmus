@@ -86,13 +86,14 @@ bool TaiNguyenGame::tai()
     ok = taiTexture(asset / L"Generated Runtime" / L"hud-player-frame.png", khungHud_) && ok;
     ok = taiTexture(asset / L"Generated Runtime" / L"settings-guide-panel.png", bangGiay_) && ok;
     ok = taiTexture(asset / L"Clean Runtime" / L"menu-scene-clean.png", canhMenu_) && ok;
-    ok = taiTexture(asset / L"Clean Runtime" / L"guide-clean.png", anhHuongDanSach_) && ok;
+    ok = taiTexture(asset / L"Clean Runtime" / L"guide-text-only-clean.png", anhHuongDanSach_) && ok;
     ok = taiTexture(asset / L"Clean Runtime" / L"back-arrow-clean.png", muiTenQuayLai_) && ok;
-    ok = taiTexture(asset / L"Asset c\u00e1c n\u00fat" / L"N\u00fat Play.png", nutMenuPlay_) && ok;
-    ok = taiTexture(asset / L"Asset c\u00e1c n\u00fat" / L"N\u00fat Match History.png", nutMenuLoad_) && ok;
-    ok = taiTexture(asset / L"Asset c\u00e1c n\u00fat" / L"N\u00fat Guide.png", nutMenuGuide_) && ok;
-    ok = taiTexture(asset / L"Asset c\u00e1c n\u00fat" / L"N\u00fat Setting.png", nutMenuSetting_) && ok;
-    ok = taiTexture(asset / L"Asset c\u00e1c n\u00fat" / L"N\u00fat Exit.png", nutMenuExit_) && ok;
+    ok = taiTexture(asset / L"Clean Runtime" / L"menu-play-clean.png", nutMenuPlay_) && ok;
+    ok = taiTexture(asset / L"Clean Runtime" / L"menu-load-clean.png", nutMenuLoad_) && ok;
+    ok = taiTexture(asset / L"Clean Runtime" / L"menu-guide-clean.png", nutMenuGuide_) && ok;
+    ok = taiTexture(asset / L"Clean Runtime" / L"menu-settings-clean.png", nutMenuSetting_) && ok;
+    ok = taiTexture(asset / L"Clean Runtime" / L"menu-exit-clean.png", nutMenuExit_) && ok;
+    ok = taiTexture(asset / L"Clean Runtime" / L"match-save-button-clean.png", nutLuuVan_) && ok;
     sanSang_ = ok;
     return sanSang_;
 }
@@ -102,7 +103,7 @@ void TaiNguyenGame::giaiPhong()
     Texture2D* textures[] = { &banCo_, &nenGiaoDien_, &avatarDo_, &avatarXanh_, &quanDo_, &quanXanh_,
         &tuongDoThuNghiem_, &tuongXanhThuNghiem_, &thanhPhanVanDau_, &khungHud_, &bangGiay_,
         &canhMenu_, &anhHuongDanSach_, &muiTenQuayLai_, &nutMenuPlay_, &nutMenuLoad_, &nutMenuGuide_,
-        &nutMenuSetting_, &nutMenuExit_ };
+        &nutMenuSetting_, &nutMenuExit_, &nutLuuVan_ };
     for (Texture2D* texture : textures)
     {
         if (hopLe(*texture)) UnloadTexture(*texture);
@@ -134,3 +135,4 @@ const Texture2D& TaiNguyenGame::nutMenuLoad() const { return nutMenuLoad_; }
 const Texture2D& TaiNguyenGame::nutMenuGuide() const { return nutMenuGuide_; }
 const Texture2D& TaiNguyenGame::nutMenuSetting() const { return nutMenuSetting_; }
 const Texture2D& TaiNguyenGame::nutMenuExit() const { return nutMenuExit_; }
+const Texture2D& TaiNguyenGame::nutLuuVan() const { return nutLuuVan_; }

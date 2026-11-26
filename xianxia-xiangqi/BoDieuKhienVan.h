@@ -57,6 +57,9 @@ public:
     float thoiGianXanh() const;
     bool daKetThuc() const;
     bool denLuotMay() const;
+    const std::string& tenDo() const;
+    const std::string& tenXanh() const;
+    void datTenNguoiChoi(std::string tenDo, std::string tenXanh);
 
     void diChuyenConTro(int deltaHang, int deltaCot);
     void datConTro(ViTri viTri);
@@ -98,5 +101,7 @@ private:
     std::string thongBao_ = "Red to move";
     float thoiGianDo_ = 300.0f;
     float thoiGianXanh_ = 300.0f;
+    std::string tenDo_ = "NGƯỜI CHƠI ĐỎ";
+    std::string tenXanh_ = "NGƯỜI CHƠI XANH";
     std::vector<AnhTrangThai> cacAnhTrangThai_;
 };

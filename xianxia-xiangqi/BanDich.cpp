@@ -21,6 +21,8 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::NgonNgu: return "Ngôn ngữ";
         case KhoaChu::TiengViet: return "Tiếng Việt";
         case KhoaChu::English: return "English";
+        case KhoaChu::TenNguoiChoiDo: return "Tên người chơi Đỏ";
+        case KhoaChu::TenNguoiChoiXanh: return "Tên người chơi Xanh";
         case KhoaChu::LuuVan: return "Lưu ván";
         case KhoaChu::DaLuu: return "Đã lưu ván";
         case KhoaChu::LoiLuu: return "Không thể lưu ván";
@@ -115,6 +117,8 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::NgonNgu: return "Language";
     case KhoaChu::TiengViet: return "Tiếng Việt";
     case KhoaChu::English: return "English";
+    case KhoaChu::TenNguoiChoiDo: return "Red player name";
+    case KhoaChu::TenNguoiChoiXanh: return "Teal player name";
     case KhoaChu::LuuVan: return "Save Game";
     case KhoaChu::DaLuu: return "Game saved";
     case KhoaChu::LoiLuu: return "Could not save game";

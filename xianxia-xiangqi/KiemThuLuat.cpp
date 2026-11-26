@@ -208,6 +208,7 @@ int chayKiemThuLuat()
 
     const std::filesystem::path tepLuu = std::filesystem::temp_directory_path() / "xianxia-xiangqi-test.save";
     BoDieuKhienVan truocKhiLuu(CheDoChoi::DauMay, CauHinhCo::TieuChuan);
+    truocKhiLuu.datTenNguoiChoi("Trang", "Máy");
     truocKhiLuu.banCo().xoaTatCa();
     truocKhiLuu.banCo().themQuan(std::make_unique<Tuong>(Phe::Do, 9, 4));
     truocKhiLuu.banCo().themQuan(std::make_unique<Tuong>(Phe::Xanh, 0, 4));
@@ -225,8 +226,9 @@ int chayKiemThuLuat()
         sauKhiTai.cheDo() == CheDoChoi::DauMay && sauKhiTai.luot() == Phe::Xanh &&
         sauKhiTai.lichSu().size() == 1 && sauKhiTai.banCo().quanTai(5, 3) != nullptr &&
         !sauKhiTai.lichSu().front().quanBiAn.empty() &&
+        sauKhiTai.tenDo() == "Trang" && sauKhiTai.tenXanh() == "Máy" &&
         std::abs(sauKhiTai.thoiGianXanh() - 297.75f) < 0.01f,
-        "Load restores board, turn, mode, clocks, and history");
+        "Load restores board, turn, mode, clocks, names, and history");
 
     {
         std::ofstream hong(tepLuu, std::ios::trunc);

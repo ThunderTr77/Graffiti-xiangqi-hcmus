@@ -38,6 +38,7 @@ public:
     const Texture2D& nutMenuGuide() const;
     const Texture2D& nutMenuSetting() const;
     const Texture2D& nutMenuExit() const;
+    const Texture2D& nutLuuVan() const;
 
 private:
     bool taiTexture(const std::filesystem::path& tep, Texture2D& dich, Rectangle* khungAlpha = nullptr);
@@ -63,5 +64,6 @@ private:
     Texture2D nutMenuGuide_{};
     Texture2D nutMenuSetting_{};
     Texture2D nutMenuExit_{};
+    Texture2D nutLuuVan_{};
     bool sanSang_ = false;
 };

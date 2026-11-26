@@ -17,7 +17,8 @@ class ManHinhVanDau
 {
 public:
     explicit ManHinhVanDau(const TaiNguyenGame& taiNguyen);
-    TuongTacVanDau ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich, bool hienLichSu);
+    TuongTacVanDau ve(const BoDieuKhienVan& van, Font font, Font fontQuan,
+        const BanDich& banDich, bool hienLichSu);
     bool oDuoiChuot(Vector2 chuot, ViTri& ketQua) const;
     bool tuKiemTraPicking() const;
     bool dangMoModal() const;
@@ -27,7 +28,9 @@ public:
 private:
     enum class Modal { Khong, XinThua, CauHoa };
     void veBangNguoiChoi(const BoDieuKhienVan& van, Font font, const BanDich& d) const;
-    bool veNutAnh(Font font, const char* nhan, Rectangle nguon, Rectangle dich) const;
+    bool veNutAnh(Font font, const char* nhan, Rectangle nguon, Rectangle dich, Color mauChu) const;
+    bool veNutTexture(Font font, const Texture2D& texture, const char* nhan,
+        Rectangle dich, Color mauChu) const;
     TuongTacVanDau veModal(Font font, const BanDich& d);
 
     const TaiNguyenGame& taiNguyen_;

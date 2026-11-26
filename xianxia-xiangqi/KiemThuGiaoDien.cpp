@@ -360,14 +360,19 @@ void kiemTraDoPhanGiai(int w, int h)
     kiemTra(trenTrai.x < duoiPhai.x && trenTrai.y < duoiPhai.y && songTren.y < songDuoi.y,
         "corners, center and river ordering" + tag);
 
-    const std::array<Rectangle, 3> nut{
-        BoCucVanDau::nutXinThua(w, h), BoCucVanDau::nutCauHoa(w, h), BoCucVanDau::nutHoanNuoc(w, h)
+    const std::array<Rectangle, 4> nut{
+        BoCucVanDau::nutLuuVan(w, h), BoCucVanDau::nutXinThua(w, h),
+        BoCucVanDau::nutCauHoa(w, h), BoCucVanDau::nutHoanNuoc(w, h)
     };
-    for (int i = 0; i < 3; ++i) kiemTraNut(nut[i], "match action " + std::to_string(i) + tag);
-    for (int i = 0; i < 2; ++i)
+    for (int i = 0; i < 4; ++i) kiemTraNut(nut[i], "match action " + std::to_string(i) + tag);
+    for (int i = 0; i < 3; ++i)
     {
-        const Vector2 khe{ nut[i].x + nut[i].width * 0.5f,
-            (nut[i].y + nut[i].height + nut[i + 1].y) * 0.5f };
+        const bool cungHang = std::abs(nut[i].y - nut[i + 1].y) < 1.0f;
+        const Vector2 khe = cungHang
+            ? Vector2{ (nut[i].x + nut[i].width + nut[i + 1].x) * 0.5f,
+                nut[i].y + nut[i].height * 0.5f }
+            : Vector2{ nut[i].x + nut[i].width * 0.5f,
+                (nut[i].y + nut[i].height + nut[i + 1].y) * 0.5f };
         kiemTra(!hit(nut[i], khe) && !hit(nut[i + 1], khe), "action gap misses" + tag);
     }
 
@@ -396,6 +401,8 @@ int chayKiemThuGiaoDien()
 
     kiemTraDoPhanGiai(1280, 800);
     kiemTraDoPhanGiai(1600, 900);
+    kiemTraDoPhanGiai(1082, 523);
+    kiemTraDoPhanGiai(420, 800);
     kiemTraDieuHuong();
     kiemTraModalGuard();
 

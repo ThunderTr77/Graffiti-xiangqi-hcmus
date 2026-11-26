@@ -17,17 +17,28 @@ constexpr std::array<float, 10> Hang{
 
 Rectangle bangNguoiChoi(int rongManHinh, int caoManHinh, bool duoi)
 {
-    const float rong = std::clamp(rongManHinh * 0.235f, 250.0f, 350.0f);
+    const float rong = rongManHinh < 900 ? std::clamp(rongManHinh * 0.42f, 140.0f, 220.0f) :
+        std::clamp(rongManHinh * 0.235f, 250.0f, 350.0f);
     const float cao = rong * 0.515f;
-    return { 14.0f, duoi ? caoManHinh - cao - 14.0f : 14.0f, rong, cao };
+    const float le = rongManHinh < 900 ? 8.0f : 14.0f;
+    return { le, duoi ? caoManHinh - cao - le : le, rong, cao };
 }
 
 Rectangle nutHanhDong(int rongManHinh, int caoManHinh, int chiSo)
 {
+    if (rongManHinh < 900)
+    {
+        const float hudRong = std::clamp(rongManHinh * 0.42f, 140.0f, 220.0f);
+        const float hudCao = hudRong * 0.515f;
+        const float khoang = 6.0f;
+        const float rong = (rongManHinh - 16.0f - khoang * 3.0f) / 4.0f;
+        const float cao = std::min(rong * 0.36f, 52.0f);
+        return { 8.0f + chiSo * (rong + khoang), 8.0f + hudCao + 6.0f, rong, cao };
+    }
     const float rong = std::clamp(rongManHinh * 0.195f, 220.0f, 310.0f);
     const float cao = rong * 0.36f;
     const float khoang = 14.0f;
-    const float tong = cao * 3.0f + khoang * 2.0f;
+    const float tong = cao * 4.0f + khoang * 3.0f;
     return { rongManHinh - rong - 14.0f,
         (caoManHinh - tong) * 0.5f + chiSo * (cao + khoang), rong, cao };
 }
@@ -56,6 +67,18 @@ float nuaKhoangGan(const std::array<float, N>& mang, int i)
 
 Rectangle BoCucVanDau::vungBanCo(int rongManHinh, int caoManHinh)
 {
+    if (rongManHinh < 900)
+    {
+        const float hudRong = std::clamp(rongManHinh * 0.42f, 140.0f, 220.0f);
+        const float hudCao = hudRong * 0.515f;
+        const float nutRong = (rongManHinh - 34.0f) / 4.0f;
+        const float nutCao = std::min(nutRong * 0.36f, 52.0f);
+        const float tren = 8.0f + hudCao + 6.0f + nutCao + 8.0f;
+        const float duoi = caoManHinh - hudCao - 16.0f;
+        const float cao = std::max(160.0f, std::min(duoi - tren, (rongManHinh - 20.0f) * (2400.0f / 1792.0f)));
+        const float rong = cao * (1792.0f / 2400.0f);
+        return { (rongManHinh - rong) * 0.5f, tren + (duoi - tren - cao) * 0.5f, rong, cao };
+    }
     const float cao = std::min(caoManHinh - 24.0f, 870.0f);
     const float rong = cao * (1792.0f / 2400.0f);
     return { (rongManHinh - rong) * 0.5f, (caoManHinh - cao) * 0.5f, rong, cao };
@@ -80,13 +103,14 @@ bool BoCucVanDau::oDuoiChuot(Rectangle banCo, Vector2 chuot, ViTri& ketQua)
 
 Rectangle BoCucVanDau::bangNguoiChoiDo(int w, int h) { return bangNguoiChoi(w, h, true); }
 Rectangle BoCucVanDau::bangNguoiChoiXanh(int w, int h) { return bangNguoiChoi(w, h, false); }
-Rectangle BoCucVanDau::nutXinThua(int w, int h) { return nutHanhDong(w, h, 0); }
-Rectangle BoCucVanDau::nutCauHoa(int w, int h) { return nutHanhDong(w, h, 1); }
-Rectangle BoCucVanDau::nutHoanNuoc(int w, int h) { return nutHanhDong(w, h, 2); }
+Rectangle BoCucVanDau::nutLuuVan(int w, int h) { return nutHanhDong(w, h, 0); }
+Rectangle BoCucVanDau::nutXinThua(int w, int h) { return nutHanhDong(w, h, 1); }
+Rectangle BoCucVanDau::nutCauHoa(int w, int h) { return nutHanhDong(w, h, 2); }
+Rectangle BoCucVanDau::nutHoanNuoc(int w, int h) { return nutHanhDong(w, h, 3); }
 Rectangle BoCucVanDau::nutMenuPhu(int w, int) { return { static_cast<float>(w - 58), 14, 44, 36 }; }
 
-Rectangle BoCucVanDau::nguonNguoiChoiDo() { return { 44, 1078, 718, 424 }; }
-Rectangle BoCucVanDau::nguonNguoiChoiXanh() { return { 44, 36, 718, 410 }; }
+Rectangle BoCucVanDau::nguonNguoiChoiDo() { return { 44, 1078, 360, 424 }; }
+Rectangle BoCucVanDau::nguonNguoiChoiXanh() { return { 44, 36, 360, 410 }; }
 Rectangle BoCucVanDau::nguonNutXinThua() { return { 1626, 54, 1100, 420 }; }
 Rectangle BoCucVanDau::nguonNutCauHoa() { return { 1626, 530, 1100, 430 }; }
 Rectangle BoCucVanDau::nguonNutHoanNuoc() { return { 1626, 1014, 1100, 430 }; }

@@ -25,7 +25,8 @@ class Game3D
 public:
     int chay(bool tuChupAnhKiemThu = false, bool kiemThuTiengAnh = false,
         bool kiemThuMenu = false, bool kiemThuKetQua = false, bool kiemThuCaiDat = false,
-        bool kiemThuHuongDan = false, int trangHuongDanKiemThu = 0);
+        bool kiemThuHuongDan = false, int trangHuongDanKiemThu = 0,
+        int rongKiemThu = 0, int caoKiemThu = 0);
 
 private:
     struct KetQuaMay
@@ -41,6 +42,9 @@ private:
     ManHinh manHinhTruocHuongDan_ = ManHinh::MenuChinh;
     CheDoChoi cheDoChon_ = CheDoChoi::HaiNguoi;
     CauHinhCo cauHinhChon_ = CauHinhCo::TieuChuan;
+    std::string tenDoChon_;
+    std::string tenXanhChon_;
+    int oNhapTen_ = -1;
     std::future<KetQuaMay> nuocMay_;
     int theHeVan_ = 0;
     bool mayDangTinh_ = false;

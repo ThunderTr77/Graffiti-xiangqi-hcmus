@@ -23,6 +23,8 @@ enum class KhoaChu
     NgonNgu,
     TiengViet,
     English,
+    TenNguoiChoiDo,
+    TenNguoiChoiXanh,
     LuuVan,
     DaLuu,
     LoiLuu,

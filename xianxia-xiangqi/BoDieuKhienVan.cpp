@@ -78,6 +78,15 @@ float BoDieuKhienVan::thoiGianDo() const { return thoiGianDo_; }
 float BoDieuKhienVan::thoiGianXanh() const { return thoiGianXanh_; }
 bool BoDieuKhienVan::daKetThuc() const { return ketQua_ != KetQuaVan::DangChoi; }
 bool BoDieuKhienVan::denLuotMay() const { return cheDo_ == CheDoChoi::DauMay && luot_ == Phe::Xanh && !daKetThuc(); }
+const std::string& BoDieuKhienVan::tenDo() const { return tenDo_; }
+const std::string& BoDieuKhienVan::tenXanh() const { return tenXanh_; }
+void BoDieuKhienVan::datTenNguoiChoi(std::string tenDo, std::string tenXanh)
+{
+    tenDo_ = tenDo.empty() ? "NGƯỜI CHƠI ĐỎ" : std::move(tenDo);
+    tenXanh_ = tenXanh.empty() ? "NGƯỜI CHƠI XANH" : std::move(tenXanh);
+    if (tenDo_.size() > 48) tenDo_.resize(48);
+    if (tenXanh_.size() > 48) tenXanh_.resize(48);
+}
 
 void BoDieuKhienVan::diChuyenConTro(int deltaHang, int deltaCot)
 {
@@ -272,9 +281,10 @@ bool BoDieuKhienVan::luu(const std::string& duongDan, std::string& loi) const
         loi = "Cannot write save file";
         return false;
     }
-    out << "XIANGQI_SAVE 1\n";
+    out << "XIANGQI_SAVE 2\n";
     out << static_cast<int>(cheDo_) << ' ' << static_cast<int>(cauHinh_) << ' '
         << static_cast<int>(luot_) << ' ' << static_cast<int>(ketQua_) << '\n';
+    out << std::quoted(tenDo_) << ' ' << std::quoted(tenXanh_) << '\n';
     out << std::setprecision(9) << thoiGianDo_ << ' ' << thoiGianXanh_ << '\n';
     out << banCo_.cacQuan().size() << '\n';
     for (const auto& quan : banCo_.cacQuan())
@@ -315,18 +325,31 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
     std::ifstream in(duongDan);
     std::string nhan;
     int phienBan = 0;
-    if (!(in >> nhan >> phienBan) || nhan != "XIANGQI_SAVE" || phienBan != 1)
+    if (!(in >> nhan >> phienBan) || nhan != "XIANGQI_SAVE" || phienBan < 1 || phienBan > 2)
     {
         loi = "Invalid or unsupported save file";
         return false;
     }
 
     int cheDo = 0, cauHinh = 0, luot = 0, ketQua = 0;
+    std::string tenDo = "NGƯỜI CHƠI ĐỎ", tenXanh = "NGƯỜI CHƠI XANH";
     float thoiGianDo = 0.0f, thoiGianXanh = 0.0f;
     std::size_t soQuan = 0;
-    if (!(in >> cheDo >> cauHinh >> luot >> ketQua >> thoiGianDo >> thoiGianXanh >> soQuan) ||
+    if (!(in >> cheDo >> cauHinh >> luot >> ketQua) ||
         cheDo < 0 || cheDo > 1 || cauHinh < 0 || cauHinh > 1 || luot < 0 || luot > 1 ||
-        ketQua < 0 || ketQua > 3 || thoiGianDo < 0.0f || thoiGianXanh < 0.0f || soQuan > 32)
+        ketQua < 0 || ketQua > 3)
+    {
+        loi = "Corrupted save state";
+        return false;
+    }
+    if (phienBan >= 2 && (!(in >> std::quoted(tenDo) >> std::quoted(tenXanh)) ||
+        tenDo.empty() || tenXanh.empty() || tenDo.size() > 48 || tenXanh.size() > 48))
+    {
+        loi = "Corrupted player names";
+        return false;
+    }
+    if (!(in >> thoiGianDo >> thoiGianXanh >> soQuan) || thoiGianDo < 0.0f ||
+        thoiGianXanh < 0.0f || soQuan > 32)
     {
         loi = "Corrupted save state";
         return false;
@@ -382,6 +405,8 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
     ketQua_ = static_cast<KetQuaVan>(ketQua);
     thoiGianDo_ = thoiGianDo;
     thoiGianXanh_ = thoiGianXanh;
+    tenDo_ = std::move(tenDo);
+    tenXanh_ = std::move(tenXanh);
     lichSu_ = std::move(lichSuMoi);
     cacAnhTrangThai_.clear();
     dangChon_.reset();
