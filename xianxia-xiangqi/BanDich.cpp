@@ -6,10 +6,11 @@ const char* BanDich::lay(KhoaChu khoa) const
     {
         switch (khoa)
         {
-        case KhoaChu::TieuDe: return "CỜ TƯỚNG";
+        case KhoaChu::TieuDe: return "Cờ Tướng";
         case KhoaChu::VanMoi: return "Ván mới";
         case KhoaChu::TaiVan: return "Tải ván";
         case KhoaChu::CaiDat: return "Cài đặt";
+        case KhoaChu::GioiThieu: return "Giới thiệu";
         case KhoaChu::Thoat: return "Thoát";
         case KhoaChu::HaiNguoi: return "Hai người cùng máy";
         case KhoaChu::DauMay: return "Đấu với máy";
@@ -60,7 +61,7 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::MeoThanhTruot: return "Chuột: nhấp/kéo  |  Phím: Trái/Phải, Home/End";
         case KhoaChu::TrangTruoc: return "Trang trước";
         case KhoaChu::TrangSau: return "Trang sau";
-        case KhoaChu::MucTieu: return "Mục tiêu";
+        case KhoaChu::MucTieu: return "Cách chơi nhanh";
         case KhoaChu::MucTieuNoiDung: return "Chiếu hết Tướng đối phương, hoặc buộc đối phương không còn nước đi hợp lệ.";
         case KhoaChu::LuotVaBatQuan: return "Lượt đi và bắt quân";
         case KhoaChu::LuotVaBatQuanNoiDung: return "Hai phe luân phiên đi một quân. Đi vào ô có quân đối phương để bắt quân đó; không được để Tướng mình bị chiếu.";
@@ -92,24 +93,28 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::DaXinThua: return "Đầu hàng";
         case KhoaChu::CoVanLuu: return "Có ván đã lưu";
         case KhoaChu::ChuaCoVanLuu: return "Chưa có ván lưu";
-        case KhoaChu::TongQuan: return "Tổng quan";
+        case KhoaChu::TongQuan: return "Bắt đầu chơi";
         case KhoaChu::LuatTungQuan: return "Luật từng quân";
-        case KhoaChu::CachChoiNgan: return "Chọn quân của bạn, rồi chọn giao điểm muốn đi.\nChỉ nước đi đúng luật mới được thực hiện.\nĂn quân để mở đường tấn công.\nChiếu hết Tướng đối phương để thắng.";
-        case KhoaChu::DieuKhienNgan: return "Chuột: chọn quân, rồi chọn điểm đến\nWASD: di chuyển con trỏ | Enter: chọn/đi\nU: hoàn tác | R: xin thua | O: cầu hòa\nEsc: quay lại màn hình trước";
+        case KhoaChu::CachChoiNgan: return "1. Chọn quân thuộc phe đang đến lượt.\n2. Chấm xanh là điểm có thể đi; vòng đỏ là quân có thể bắt.\n3. Chọn giao điểm đích để thực hiện nước đi.\n4. Bảo vệ Tướng và chiếu hết Tướng đối phương để thắng.";
+        case KhoaChu::DieuKhienNgan: return "Chuột: chọn quân rồi chọn điểm đến; rê chuột để xem tên quân.\nWASD: di chuyển con trỏ | Enter: chọn hoặc xác nhận.\nGợi ý: bật/tắt dấu nước đi | U: hoàn tác | H: lịch sử.\nF5: lưu | R: xin thua | O: cầu hòa | Esc: quay lại.";
         case KhoaChu::ChonVanLuu: return "CHỌN VÁN ĐÃ LƯU";
         case KhoaChu::KhongCoTepLuu: return "Chưa có tệp lưu nào";
         case KhoaChu::DangTai: return "ĐANG TẢI...";
         case KhoaChu::GoiYNuocDi: return "GỢI Ý";
         case KhoaChu::Trang: return "Trang";
+        case KhoaChu::NhomThucHien: return "Nhóm thực hiện";
+        case KhoaChu::GiangVienHuongDan: return "Giảng viên hướng dẫn";
+        case KhoaChu::ThanhVien: return "Thành viên";
         }
     }
 
     switch (khoa)
     {
-    case KhoaChu::TieuDe: return "XIANGQI";
+    case KhoaChu::TieuDe: return "Xiangqi";
     case KhoaChu::VanMoi: return "New Game";
     case KhoaChu::TaiVan: return "Load Game";
     case KhoaChu::CaiDat: return "Settings";
+    case KhoaChu::GioiThieu: return "About";
     case KhoaChu::Thoat: return "Quit";
     case KhoaChu::HaiNguoi: return "Local Two Players";
     case KhoaChu::DauMay: return "Play vs Computer";
@@ -160,7 +165,7 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::MeoThanhTruot: return "Mouse: click/drag  |  Keys: Left/Right, Home/End";
     case KhoaChu::TrangTruoc: return "Previous";
     case KhoaChu::TrangSau: return "Next";
-    case KhoaChu::MucTieu: return "Objective";
+    case KhoaChu::MucTieu: return "Quick start";
     case KhoaChu::MucTieuNoiDung: return "Checkmate the opposing General, or leave the opponent with no legal move.";
     case KhoaChu::LuotVaBatQuan: return "Turns and captures";
     case KhoaChu::LuotVaBatQuanNoiDung: return "Players alternate one move. Move onto an enemy piece to capture it; your own General may never remain in check.";
@@ -192,15 +197,18 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::DaXinThua: return "Resignation";
     case KhoaChu::CoVanLuu: return "Saved game available";
     case KhoaChu::ChuaCoVanLuu: return "No saved game";
-    case KhoaChu::TongQuan: return "Overview";
+    case KhoaChu::TongQuan: return "Getting started";
     case KhoaChu::LuatTungQuan: return "Piece rules";
-    case KhoaChu::CachChoiNgan: return "Select your piece, then choose a destination intersection.\nOnly legal moves are accepted.\nCapture pieces to open an attack.\nCheckmate the opposing General to win.";
-    case KhoaChu::DieuKhienNgan: return "Mouse: select piece, then select destination\nWASD: move cursor | Enter: select/move\nU: undo | R: resign | O: offer draw\nEsc: return to the previous screen";
+    case KhoaChu::CachChoiNgan: return "1. Select a piece belonging to the side whose turn it is.\n2. Green dots are legal destinations; red rings are capturable pieces.\n3. Select a destination intersection to make the move.\n4. Protect your General and checkmate the opposing General to win.";
+    case KhoaChu::DieuKhienNgan: return "Mouse: select a piece, then a destination; hover to see its name.\nWASD: move cursor | Enter: select or confirm.\nMoves: toggle move hints | U: undo | H: history.\nF5: save | R: resign | O: offer draw | Esc: back.";
     case KhoaChu::ChonVanLuu: return "SELECT SAVED GAME";
     case KhoaChu::KhongCoTepLuu: return "No save files found";
     case KhoaChu::DangTai: return "LOADING...";
     case KhoaChu::GoiYNuocDi: return "MOVES";
     case KhoaChu::Trang: return "Page";
+    case KhoaChu::NhomThucHien: return "Development team";
+    case KhoaChu::GiangVienHuongDan: return "Supervisor";
+    case KhoaChu::ThanhVien: return "Members";
     }
     return "";
 }

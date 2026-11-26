@@ -72,17 +72,17 @@ int chayKiemThuLuat()
     theMaDoc.xoaTatCa();
     theMaDoc.themQuan(std::make_unique<Ma>(Phe::Do, 7, 1));
     kiemTra(theMaDoc.nuocDiHopLe(*theMaDoc.quanTai(7, 1), 5, 2),
-        "Horse moves when its vertical leg is clear (Antigravity case 1)");
+        "Horse moves when its vertical leg is clear");
     theMaDoc.themQuan(std::make_unique<Tot>(Phe::Do, 6, 1));
     kiemTra(!theMaDoc.nuocDiHopLe(*theMaDoc.quanTai(7, 1), 5, 2),
-        "Horse is blocked on its vertical leg (Antigravity case 2)");
+        "Horse is blocked on its vertical leg");
 
     BanCo theMaNgang;
     theMaNgang.xoaTatCa();
     theMaNgang.themQuan(std::make_unique<Ma>(Phe::Do, 4, 4));
     theMaNgang.themQuan(std::make_unique<Tot>(Phe::Do, 4, 5));
     kiemTra(!theMaNgang.nuocDiHopLe(*theMaNgang.quanTai(4, 4), 3, 6),
-        "Horse is blocked on its horizontal leg (Antigravity case 3)");
+        "Horse is blocked on its horizontal leg");
 
     BanCo thePhao;
     thePhao.xoaTatCa();

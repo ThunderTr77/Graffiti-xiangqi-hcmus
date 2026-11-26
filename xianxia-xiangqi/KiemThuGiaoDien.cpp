@@ -28,7 +28,7 @@
 //
 //    Root menu (ManHinhMenuUi::veMenuChinh) has NO Back button.
 //
-// 3. NAVIGATION semantics (Game3D.cpp):
+// 3. NAVIGATION semantics (UngDung.cpp):
 //    Guide opened from MenuChinh : manHinhTruocHuongDan_ = MenuChinh
 //    Guide opened from TrongVan  : manHinhTruocHuongDan_ = TrongVan
 //    Settings opened from MenuChinh : manHinhTruocCaiDat_ = MenuChinh
@@ -199,9 +199,9 @@ void kiemTraBackHiddenOnRootMenu(int sw, int sh)
 }
 
 // ── Navigation helper: ManHinh state machine (pure logic) ────────────────
-// Models the navigation semantics of Game3D without calling any game code.
+// Models the navigation semantics of UngDung without calling any game code.
 
-enum class ManHinh { MenuChinh, ChonVan, TrongVan, CaiDat, HuongDan, KetQua };
+enum class ManHinh { MenuChinh, ChonVan, TrongVan, CaiDat, HuongDan, GioiThieu, KetQua };
 
 struct TrangThaiDieuHuong
 {
@@ -210,7 +210,7 @@ struct TrangThaiDieuHuong
     ManHinh truocCaiDat   = ManHinh::MenuChinh;
 };
 
-// Simulate "open Guide" from a given screen (matches Game3D kichHoatMenu /
+// Simulate "open Guide" from a given screen (matches UngDung menu routing /
 // keyboard handlers that set manHinhTruocHuongDan_).
 void moHuongDan(TrangThaiDieuHuong& tt)
 {
@@ -225,13 +225,13 @@ void moCaiDat(TrangThaiDieuHuong& tt)
     tt.hienTai = ManHinh::CaiDat;
 }
 
-// Simulate pressing Back on the Guide screen (matches Game3D line 332).
+// Simulate pressing Back on the Guide screen (matches UngDung navigation).
 void quayLaiHuongDan(TrangThaiDieuHuong& tt)
 {
     tt.hienTai = tt.truocHuongDan;
 }
 
-// Simulate pressing Back on the Settings screen (matches Game3D line 328).
+// Simulate pressing Back on the Settings screen (matches UngDung navigation).
 void quayLaiCaiDat(TrangThaiDieuHuong& tt)
 {
     tt.hienTai = tt.truocCaiDat;
@@ -408,6 +408,7 @@ int chayKiemThuGiaoDien()
     kiemTraDoPhanGiai(1600, 900);
     kiemTraDoPhanGiai(1082, 523);
     kiemTraDoPhanGiai(420, 800);
+    kiemTraDoPhanGiai(213, 800);
     kiemTraDieuHuong();
     kiemTraModalGuard();
 

@@ -12,6 +12,7 @@ enum class KhoaChu
     VanMoi,
     TaiVan,
     CaiDat,
+    GioiThieu,
     Thoat,
     HaiNguoi,
     DauMay,
@@ -102,7 +103,10 @@ enum class KhoaChu
     KhongCoTepLuu,
     DangTai,
     GoiYNuocDi,
-    Trang
+    Trang,
+    NhomThucHien,
+    GiangVienHuongDan,
+    ThanhVien
 };
 
 class BanDich

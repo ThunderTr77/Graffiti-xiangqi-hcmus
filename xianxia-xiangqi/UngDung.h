@@ -6,6 +6,7 @@
 
 #include <raylib.h>
 
+#include <filesystem>
 #include <future>
 #include <optional>
 #include <string>
@@ -17,25 +18,64 @@ enum class ManHinh
     TrongVan,
     CaiDat,
     HuongDan,
+    GioiThieu,
     ChonVanLuu,
     KetQua
 };
 
-class Game3D
+enum class CheDoChay
+{
+    Choi,
+    KiemThuLuat,
+    KiemThuGiaoDien
+};
+
+enum class AnhKiemThu
+{
+    Khong,
+    VanDau,
+    Menu,
+    KetQua,
+    CaiDat,
+    HuongDan,
+    ChonVan,
+    ChonVanLuu,
+    GoiYNuocDi
+};
+
+struct TuyChonUngDung
+{
+    CheDoChay cheDo = CheDoChay::Choi;
+    AnhKiemThu anhKiemThu = AnhKiemThu::Khong;
+    bool tiengAnh = false;
+    int trangHuongDan = 0;
+    int rongCuaSo = 0;
+    int caoCuaSo = 0;
+
+    bool tuChupAnh() const { return anhKiemThu != AnhKiemThu::Khong; }
+};
+
+TuyChonUngDung phanTichTuyChon(int argc, char** argv);
+
+class UngDung
 {
 public:
-    int chay(bool tuChupAnhKiemThu = false, bool kiemThuTiengAnh = false,
-        bool kiemThuMenu = false, bool kiemThuKetQua = false, bool kiemThuCaiDat = false,
-        bool kiemThuHuongDan = false, int trangHuongDanKiemThu = 0,
-        int rongKiemThu = 0, int caoKiemThu = 0, bool kiemThuChonVan = false,
-        bool kiemThuChonVanLuu = false, bool kiemThuGoiY = false);
+    explicit UngDung(TuyChonUngDung tuyChon = {});
+    int chay();
 
 private:
+    void veManHinhDangTai(Font font, float tienDo) const;
+    void chupAnhDangTai(Font font) const;
+    std::filesystem::path duongDanAnhKiemThu(const char* tenTep) const;
+    const char* tenAnhKiemThu() const;
+    bool veGioiThieu(Font font, const Texture2D& nutQuayLai) const;
+
     struct KetQuaMay
     {
         int theHe = 0;
         std::optional<NuocDiCoBan> nuoc;
     };
+    TuyChonUngDung tuyChon_;
     BoDieuKhienVan van_;
     BanDich banDich_;
     CaiDatGame caiDat_;

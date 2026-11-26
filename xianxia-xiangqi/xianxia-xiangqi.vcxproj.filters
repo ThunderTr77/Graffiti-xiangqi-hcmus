@@ -23,7 +23,7 @@
     <ClCompile Include="BanCo.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="BoDieuKhienVan.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="DuongDanTaiNguyen.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="Game3D.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="LuuTruGame.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="GameTypes.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="KiemThuLuat.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhKetQua.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -42,6 +42,7 @@
     <ClCompile Include="Tot.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Tuong.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="UiDungChung.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="UngDung.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Voi.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Xe.cpp"><Filter>Source Files</Filter></ClCompile>
   </ItemGroup>
@@ -55,7 +56,7 @@
     <ClInclude Include="BoDieuKhienVan.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="CacQuanCo.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="DuongDanTaiNguyen.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="Game3D.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="LuuTruGame.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="GameTypes.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="KiemThuLuat.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhKetQua.h"><Filter>Header Files</Filter></ClInclude>
@@ -71,6 +72,7 @@
     <ClInclude Include="Tot.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Tuong.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="UiDungChung.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="UngDung.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Voi.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Xe.h"><Filter>Header Files</Filter></ClInclude>
   </ItemGroup>

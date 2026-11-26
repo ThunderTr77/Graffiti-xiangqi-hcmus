@@ -8,6 +8,17 @@
 #include <string>
 #include <vector>
 
+enum class MucMenuChinh
+{
+    VanMoi,
+    TaiVan,
+    HuongDan,
+    CaiDat,
+    GioiThieu,
+    Thoat,
+    SoLuong
+};
+
 struct MucVanLuu
 {
     std::string ten;

@@ -73,10 +73,12 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <IncludePath>$(SolutionDir)vendor\raylib\include;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)vendor\raylib\lib;$(LibraryPath)</LibraryPath>
+    <LocalDebuggerWorkingDirectory>$(SolutionDir)</LocalDebuggerWorkingDirectory>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <IncludePath>$(SolutionDir)vendor\raylib\include;$(IncludePath)</IncludePath>
     <LibraryPath>$(SolutionDir)vendor\raylib\lib;$(LibraryPath)</LibraryPath>
+    <LocalDebuggerWorkingDirectory>$(SolutionDir)</LocalDebuggerWorkingDirectory>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
@@ -148,7 +150,7 @@
     <ClCompile Include="BanCo.cpp" />
     <ClCompile Include="BoDieuKhienVan.cpp" />
     <ClCompile Include="DuongDanTaiNguyen.cpp" />
-    <ClCompile Include="Game3D.cpp" />
+    <ClCompile Include="LuuTruGame.cpp" />
     <ClCompile Include="GameTypes.cpp" />
     <ClCompile Include="KiemThuLuat.cpp" />
     <ClCompile Include="KiemThuGiaoDien.cpp" />
@@ -169,6 +171,7 @@
     <ClCompile Include="Tot.cpp" />
     <ClCompile Include="Tuong.cpp" />
     <ClCompile Include="UiDungChung.cpp" />
+    <ClCompile Include="UngDung.cpp" />
     <ClCompile Include="Voi.cpp" />
     <ClCompile Include="Xe.cpp" />
   </ItemGroup>
@@ -182,7 +185,7 @@
     <ClInclude Include="BoDieuKhienVan.h" />
     <ClInclude Include="CacQuanCo.h" />
     <ClInclude Include="DuongDanTaiNguyen.h" />
-    <ClInclude Include="Game3D.h" />
+    <ClInclude Include="LuuTruGame.h" />
     <ClInclude Include="GameTypes.h" />
     <ClInclude Include="KiemThuLuat.h" />
     <ClInclude Include="KiemThuGiaoDien.h" />
@@ -202,6 +205,7 @@
     <ClInclude Include="Tot.h" />
     <ClInclude Include="Tuong.h" />
     <ClInclude Include="UiDungChung.h" />
+    <ClInclude Include="UngDung.h" />
     <ClInclude Include="Voi.h" />
     <ClInclude Include="Xe.h" />
   </ItemGroup>

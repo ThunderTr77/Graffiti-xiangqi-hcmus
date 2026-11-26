@@ -22,3 +22,15 @@ work/
 *.log
 *.tmp
 *.obj
+
+# Local artwork and generated review artifacts
+/asset/
+/*.png
+/*.zip
+/DoAnOOP2.pdf
+/*prompt*.md
+/*Prompt*.md
+/*PROMPT*.md
+/*task*.md
+/*Task*.md
+/*TASK*.md
