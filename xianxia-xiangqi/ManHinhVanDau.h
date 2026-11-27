@@ -12,6 +12,7 @@ struct TuongTacVanDau
     bool xinThua = false;
     bool chapNhanHoa = false;
     bool hoanNuoc = false;
+    bool lamLai = false;
     bool veMenu = false;
 };
 
@@ -33,7 +34,7 @@ private:
     void veBangNguoiChoi(const BoDieuKhienVan& van, Font font, const BanDich& d) const;
     bool veNutAnh(Font font, const char* nhan, Rectangle nguon, Rectangle dich, Color mauChu) const;
     bool veNutTexture(Font font, const Texture2D& texture, const char* nhan,
-        Rectangle dich, Color mauChu) const;
+        Rectangle dich, Color mauChu, bool latNgang = false, Color mauAnh = WHITE) const;
     TuongTacVanDau veModal(const BoDieuKhienVan& van, Font font, const BanDich& d);
 
     const TaiNguyenGame& taiNguyen_;
@@ -41,6 +42,7 @@ private:
     Modal modal_ = Modal::Khong;
     bool menuPhu_ = false;
     bool hienNuocDi_ = true;
+    int cuonLichSu_ = 0;
     HieuUng hieuUng_;
     int theHeThongBao_ = -1;
 };

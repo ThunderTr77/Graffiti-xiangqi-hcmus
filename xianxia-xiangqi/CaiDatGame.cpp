@@ -42,14 +42,15 @@ bool CaiDatGame::tai(const std::filesystem::path& tep)
         int mucDo = static_cast<int>(mucDoMay);
         if (in >> skinSo >> lat >> giay >> mucDo)
         {
-            if (skinSo >= 0 && skinSo < static_cast<int>(SkinBanCo::SoLuong))
-                skin = static_cast<SkinBanCo>(skinSo);
+            skinSo = std::clamp(skinSo, 0, static_cast<int>(SkinBanCo::SoLuong) - 1);
+            skin = static_cast<SkinBanCo>(skinSo);
             latBanCo = lat != 0;
             giayMoiBen = std::clamp(giay, 0, 86400);
-            if (mucDo >= static_cast<int>(MucDoMay::De) && mucDo <= static_cast<int>(MucDoMay::Kho))
-                mucDoMay = static_cast<MucDoMay>(mucDo);
+            mucDo = std::clamp(mucDo, static_cast<int>(MucDoMay::De), static_cast<int>(MucDoMay::Kho));
+            mucDoMay = static_cast<MucDoMay>(mucDo);
         }
     }
+    ngonNguSo = std::clamp(ngonNguSo, 0, 1);
     ngonNgu = ngonNguSo == 1 ? NgonNgu::English : NgonNgu::TiengViet;
     return true;
 }

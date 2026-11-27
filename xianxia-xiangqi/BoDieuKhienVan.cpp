@@ -60,10 +60,19 @@ void BoDieuKhienVan::batDauMoi(CheDoChoi cheDo, CauHinhCo cauHinh)
 {
     banCo_.khoiTaoTieuChuan();
     cheDo_ = cheDo;
-    cauHinh_ = cauHinh;
+    cauHinh_ = laCauHinhChap(cauHinh) ? CauHinhCo::ChapXeDo : CauHinhCo::TieuChuan;
+    cauHinhChap_ = giaiMaCauHinhChap(cauHinh);
     if (cauHinh_ == CauHinhCo::ChapXeDo)
     {
-        banCo_.xoaQuanTai(9, 0);
+        const int hangSau = cauHinhChap_.phe == Phe::Do ? 9 : 0;
+        const int hangPhao = cauHinhChap_.phe == Phe::Do ? 7 : 2;
+        const struct { unsigned bit; int hang; int cot; } cacQuan[] = {
+            { QuanChap::XeTrai, hangSau, 0 }, { QuanChap::XePhai, hangSau, 8 },
+            { QuanChap::MaTrai, hangSau, 1 }, { QuanChap::MaPhai, hangSau, 7 },
+            { QuanChap::PhaoTrai, hangPhao, 1 }, { QuanChap::PhaoPhai, hangPhao, 7 }
+        };
+        for (const auto& quan : cacQuan)
+            if ((cauHinhChap_.matNa & quan.bit) != 0) banCo_.xoaQuanTai(quan.hang, quan.cot);
     }
     ketQua_ = KetQuaVan::DangChoi;
     luot_ = Phe::Do;
@@ -109,6 +118,7 @@ const std::vector<NuocDi>& BoDieuKhienVan::lichSu() const { return lichSu_; }
 const ThongBaoVan& BoDieuKhienVan::thongBaoVan() const { return thongBaoVan_; }
 CheDoChoi BoDieuKhienVan::cheDo() const { return cheDo_; }
 CauHinhCo BoDieuKhienVan::cauHinh() const { return cauHinh_; }
+const CauHinhChap& BoDieuKhienVan::cauHinhChap() const { return cauHinhChap_; }
 KetQuaVan BoDieuKhienVan::ketQua() const { return ketQua_; }
 float BoDieuKhienVan::thoiGianDo() const { return thoiGianDo_; }
 float BoDieuKhienVan::thoiGianXanh() const { return thoiGianXanh_; }
@@ -404,10 +414,11 @@ bool BoDieuKhienVan::luu(const std::string& duongDan, const std::string& tenVan,
         return false;
     }
     const std::string tenDaChuanHoa = tenVan.empty() ? dich.stem().string() : tenVan.substr(0, 64);
-    out << "XIANGQI_SAVE 3\n";
+    out << "XIANGQI_SAVE 4\n";
     out << std::quoted(tenDaChuanHoa) << ' ' << std::quoted(ngayGioHienTai()) << '\n';
     out << static_cast<int>(cheDo_) << ' ' << static_cast<int>(cauHinh_) << ' '
-        << static_cast<int>(luot_) << ' ' << static_cast<int>(ketQua_) << '\n';
+        << static_cast<int>(luot_) << ' ' << static_cast<int>(ketQua_) << ' '
+        << static_cast<int>(cauHinhChap_.phe) << ' ' << cauHinhChap_.matNa << '\n';
     out << std::quoted(tenDo_) << ' ' << std::quoted(tenXanh_) << '\n';
     out << std::setprecision(9) << thoiGianDo_ << ' ' << thoiGianXanh_ << '\n';
     out << banCo_.cacQuan().size() << '\n';
@@ -454,7 +465,7 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
     std::ifstream in(duongDan);
     std::string nhan;
     int phienBan = 0;
-    if (!(in >> nhan >> phienBan) || nhan != "XIANGQI_SAVE" || phienBan < 1 || phienBan > 3)
+    if (!(in >> nhan >> phienBan) || nhan != "XIANGQI_SAVE" || phienBan < 1 || phienBan > 4)
     {
         loi = "Invalid or unsupported save file";
         return false;
@@ -470,6 +481,8 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
     }
 
     int cheDo = 0, cauHinh = 0, luot = 0, ketQua = 0;
+    int pheChap = static_cast<int>(Phe::Do);
+    unsigned matNaChap = QuanChap::XeTrai;
     std::string tenDo = "NGƯỜI CHƠI ĐỎ", tenXanh = "NGƯỜI CHƠI XANH";
     float thoiGianDo = 0.0f, thoiGianXanh = 0.0f;
     std::size_t soQuan = 0;
@@ -478,6 +491,12 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
         ketQua < 0 || ketQua > 3)
     {
         loi = "Corrupted save state";
+        return false;
+    }
+    if (phienBan >= 4 && (!(in >> pheChap >> matNaChap) || pheChap < 0 || pheChap > 1 ||
+        matNaChap == 0 || (matNaChap & ~QuanChap::TatCa) != 0))
+    {
+        loi = "Corrupted handicap settings";
         return false;
     }
     if (phienBan >= 2 && (!(in >> std::quoted(tenDo) >> std::quoted(tenXanh)) ||
@@ -539,6 +558,7 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
     banCo_ = std::move(banMoi);
     cheDo_ = static_cast<CheDoChoi>(cheDo);
     cauHinh_ = static_cast<CauHinhCo>(cauHinh);
+    cauHinhChap_ = { static_cast<Phe>(pheChap), matNaChap };
     luot_ = static_cast<Phe>(luot);
     ketQua_ = static_cast<KetQuaVan>(ketQua);
     thoiGianDo_ = thoiGianDo;

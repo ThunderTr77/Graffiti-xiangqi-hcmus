@@ -1,6 +1,8 @@
 #include "ManHinhDangTai.h"
 
+#include "GiaoDienGraffiti.h"
 #include "UiDungChung.h"
+#include "DuongDanTaiNguyen.h"
 
 #include <algorithm>
 #include <array>
@@ -9,149 +11,152 @@
 
 namespace
 {
-void veHinhBinhHanh(Rectangle khung, float doNghieng, Color mau)
+const Texture2D* NenHero = nullptr;
+const Texture2D* NenHeroDoc = nullptr;
+const Texture2D* LogoXiangqi = nullptr;
+
+float gioiHan(float giaTri, float thap, float cao)
 {
-    const Vector2 a{ khung.x + doNghieng, khung.y };
-    const Vector2 b{ khung.x + khung.width, khung.y };
-    const Vector2 c{ khung.x + khung.width - doNghieng, khung.y + khung.height };
-    const Vector2 d{ khung.x, khung.y + khung.height };
-    DrawTriangle(a, d, b, mau);
-    DrawTriangle(b, d, c, mau);
+    return std::clamp(giaTri, thap, std::max(thap, cao));
 }
 
-void veVienHinhBinhHanh(Rectangle khung, float doNghieng, float doDay, Color mau)
+void veThanhSon(Rectangle khung, float tienDo, bool hep)
 {
-    const std::array<Vector2, 4> diem{ Vector2{ khung.x + doNghieng, khung.y },
-        Vector2{ khung.x + khung.width, khung.y },
-        Vector2{ khung.x + khung.width - doNghieng, khung.y + khung.height },
-        Vector2{ khung.x, khung.y + khung.height } };
-    for (int i = 0; i < 4; ++i) DrawLineEx(diem[i], diem[(i + 1) % 4], doDay, mau);
-}
-
-void veBieuTrung(Vector2 tam, float kichThuoc, float xuatHien)
-{
-    const Color den = Fade(Color{ 10, 12, 15, 255 }, xuatHien);
-    const Color vang = Fade(Color{ 200, 243, 29, 255 }, xuatHien);
-    DrawCircleV(tam, kichThuoc * 0.48f, Fade(Color{ 242, 239, 222, 255 }, xuatHien));
-    DrawCircleLinesV(tam, kichThuoc * 0.48f, den);
-    DrawCircleLinesV(tam, kichThuoc * 0.40f, den);
-    DrawLineEx({ tam.x - kichThuoc * 0.23f, tam.y }, { tam.x + kichThuoc * 0.23f, tam.y },
-        kichThuoc * 0.09f, den);
-    DrawLineEx({ tam.x, tam.y - kichThuoc * 0.23f }, { tam.x, tam.y + kichThuoc * 0.23f },
-        kichThuoc * 0.09f, den);
-    DrawCircleV({ tam.x + kichThuoc * 0.30f, tam.y - kichThuoc * 0.30f }, kichThuoc * 0.08f, vang);
-}
-
-void veBanVaQuan(float tienDo)
-{
-    const float w = static_cast<float>(GetScreenWidth());
-    const float h = static_cast<float>(GetScreenHeight());
-    const float rong = std::clamp(w * 0.42f, 260.0f, 520.0f);
-    const float cao = std::clamp(h * 0.19f, 112.0f, 165.0f);
-    const Rectangle ban{ (w - rong) * 0.5f, h * 0.36f, rong, cao };
-    const Vector2 a{ ban.x + ban.width * 0.11f, ban.y };
-    const Vector2 b{ ban.x + ban.width * 0.89f, ban.y };
-    const Vector2 c{ ban.x + ban.width, ban.y + ban.height };
-    const Vector2 d{ ban.x, ban.y + ban.height };
-    DrawTriangle(a, d, b, Color{ 13, 15, 18, 218 });
-    DrawTriangle(b, d, c, Color{ 13, 15, 18, 218 });
-    DrawLineEx(a, b, 3.0f, Color{ 236, 232, 215, 180 });
-    DrawLineEx(d, c, 3.0f, Color{ 236, 232, 215, 180 });
-    for (int i = 0; i < 5; ++i)
-    {
-        const float t = i / 4.0f;
-        DrawLineEx({ a.x + (d.x - a.x) * t, a.y + (d.y - a.y) * t },
-            { b.x + (c.x - b.x) * t, b.y + (c.y - b.y) * t }, 1.5f,
-            Color{ 129, 139, 137, 135 });
-    }
-    for (int i = 0; i < 7; ++i)
-    {
-        const float t = i / 6.0f;
-        DrawLineEx({ a.x + (b.x - a.x) * t, a.y }, { d.x + (c.x - d.x) * t, d.y },
-            1.5f, Color{ 129, 139, 137, 135 });
-    }
-
-    for (int i = 0; i < 10; ++i)
-    {
-        const float batDau = i / 12.0f;
-        const float cucBo = std::clamp((tienDo - batDau) * 6.0f, 0.0f, 1.0f);
-        if (cucBo <= 0.0f) continue;
-        const float mem = 1.0f - std::pow(1.0f - cucBo, 3.0f);
-        const bool doSide = i >= 5;
-        const int cot = doSide ? i - 5 : i;
-        const float x = ban.x + ban.width * (0.19f + cot * 0.155f);
-        const float yDich = ban.y + ban.height * (doSide ? 0.73f : 0.27f);
-        const float y = yDich - (1.0f - mem) * h * 0.42f;
-        const float banKinh = std::clamp(ban.height * 0.105f, 12.0f, 20.0f);
-        const Color mau = doSide ? Color{ 229, 55, 50, 255 } : Color{ 26, 204, 193, 255 };
-        DrawCircleV({ x, y }, banKinh + 3.0f, Color{ 7, 8, 10, 220 });
-        DrawCircleV({ x, y }, banKinh, Fade(mau, 0.94f));
-        DrawCircleLinesV({ x, y }, banKinh * 0.72f, Color{ 247, 240, 215, 230 });
-    }
-}
-
-void veThanhSon(Rectangle khung, float tienDo)
-{
-    const float nghieng = khung.height * 0.52f;
-    veHinhBinhHanh(khung, nghieng, Color{ 8, 10, 13, 245 });
-    const Rectangle longThanh{ khung.x + 7.0f, khung.y + 7.0f,
-        khung.width - 14.0f, khung.height - 14.0f };
-    const float rongMau = longThanh.width * tienDo;
-    if (rongMau > 1.0f)
-    {
-        const float nghiengMau = std::min(nghieng * 0.70f, rongMau * 0.42f);
-        veHinhBinhHanh({ longThanh.x, longThanh.y, rongMau, longThanh.height }, nghiengMau,
-            Color{ 200, 243, 29, 255 });
-        for (int i = 0; i < 8; ++i)
-        {
-            const float x = longThanh.x + rongMau - 3.0f - i * 4.0f;
-            const float y = longThanh.y + 2.0f + std::fmod(i * 7.0f, std::max(2.0f, longThanh.height - 4.0f));
-            DrawCircleV({ x, y }, 1.5f + (i % 3), Color{ 200, 243, 29, 180 });
+    const float p=gioiHan(tienDo,0.0f,1.0f);
+    const float height=hep ? 32.0f : 44.0f;
+    const float top=khung.y+(khung.height-height)*0.5f;
+    // Hand-cut paint strip matching the supplied sketch: slanted ends,
+    // a high left shoulder and a gently dipping, uneven top edge.
+    constexpr std::array<Vector2,14> outline{{
+        {0.00f,0.90f},{0.045f,0.28f},{0.085f,0.04f},
+        {0.20f,0.12f},{0.46f,0.12f},{0.57f,0.29f},
+        {0.75f,0.43f},{0.91f,0.43f},{1.00f,0.36f},
+        {0.965f,0.68f},{0.94f,0.93f},{0.43f,0.93f},
+        {0.39f,0.98f},{0.21f,0.98f}
+    }};
+    std::array<Vector2,14> points{};
+    for(std::size_t i=0;i<outline.size();++i)
+        points[i]={khung.x+outline[i].x*khung.width,top+outline[i].y*height};
+    auto paint=[&](Color color,Vector2 offset) {
+        const Vector2 center{khung.x+khung.width*0.5f+offset.x,top+height*0.63f+offset.y};
+        for(std::size_t i=0;i<points.size();++i) {
+            Vector2 left{points[i].x+offset.x,points[i].y+offset.y};
+            Vector2 right{points[(i+1)%points.size()].x+offset.x,
+                points[(i+1)%points.size()].y+offset.y};
+            if((left.x-center.x)*(right.y-center.y)-(left.y-center.y)*(right.x-center.x)>0)
+                std::swap(left,right);
+            DrawTriangle(center,left,right,color);
         }
+    };
+    paint(Color{0,0,0,105},{3,5});
+    paint(Color{26,27,29,245},{});
+    if(p>0) {
+        BeginScissorMode(static_cast<int>(khung.x-1),static_cast<int>(top-2),
+            std::max(1,static_cast<int>(khung.width*p)+1),static_cast<int>(height+4));
+        paint(Color{210,245,35,255},{});
+        // Moving highlights stay inside the filled polygon.
+        const float pulse=0.5f+0.5f*std::sin(static_cast<float>(GetTime())*4);
+        paint(Color{255,247,173,static_cast<unsigned char>(pulse*25)},{});
+        EndScissorMode();
     }
-    veVienHinhBinhHanh(khung, nghieng, 3.0f, Color{ 248, 248, 242, 255 });
+    for(std::size_t i=0;i<points.size();++i)
+        DrawLineEx(points[i],points[(i+1)%points.size()],hep ? 1.7f : 2.2f,
+            Color{245,236,207,255});
+
 }
 }
+
+void ManHinhDangTai::datLogo(const Texture2D* logo) { LogoXiangqi = logo; }
+void ManHinhDangTai::datNenHero(const Texture2D* nenHero) { NenHero = nenHero; }
+void ManHinhDangTai::datNenHeroDoc(const Texture2D* nenHeroDoc) { NenHeroDoc = nenHeroDoc; }
 
 void ManHinhDangTai::ve(Font fontTieuDe, Font fontNoiDung, const BanDich& d,
     const Texture2D* nen, float tienDo)
 {
     const int rong = GetScreenWidth();
     const int cao = GetScreenHeight();
-    const float tienDoHopLe = std::clamp(tienDo, 0.0f, 1.0f);
+    const bool hep = rong < 700;
+    const float tienDoHopLe = gioiHan(tienDo, 0.0f, 1.0f);
 
-    if (nen != nullptr && nen->id != 0 && nen->width > 0 && nen->height > 0)
-        Ui::veNenPhuKin(*nen, Color{ 4, 5, 8, 194 }, rong < 700 ? 0.22f : 0.5f, 0.5f);
+    const bool coHeroDoc = hep && NenHeroDoc && NenHeroDoc->id != 0;
+    const Texture2D* hero = coHeroDoc ? NenHeroDoc :
+        (NenHero && NenHero->id != 0 ? NenHero : nen);
+    if (hero && hero->id != 0 && hero->width > 0 && hero->height > 0)
+    {
+        Ui::veNenPhuKin(*hero, BLANK);
+        DrawRectangleGradientV(0, 0, rong, cao,
+            Color{ 5, 6, 8, 0 }, Color{ 5, 6, 8, 150 });
+    }
     else
-        DrawRectangleGradientV(0, 0, rong, cao, Color{ 29, 32, 39, 255 }, Color{ 4, 5, 8, 255 });
-
-    const float xuatHien = std::clamp(0.18f + tienDoHopLe * 3.2f, 0.0f, 1.0f);
-    const float coBieuTrung = std::clamp(std::min(rong, cao) * 0.115f, 54.0f, 90.0f);
-    const Vector2 tamLogo{ rong * 0.5f, cao * 0.145f };
-    veBieuTrung(tamLogo, coBieuTrung, xuatHien);
+        ClearBackground(GiaoDien::Than);
 
     const char* tieuDe = d.lay(KhoaChu::TieuDe);
-    const float coTieuDe = Ui::coChuVuaKhung(fontTieuDe, tieuDe,
-        std::clamp(rong * 0.060f, 43.0f, 82.0f), rong * 0.62f, 34.0f);
-    const float xTieuDe = (rong - Ui::rongChu(fontTieuDe, tieuDe, coTieuDe)) * 0.5f;
-    const float yTieuDe = tamLogo.y + coBieuTrung * 0.55f;
-    Ui::veChu(fontTieuDe, tieuDe, xTieuDe + 3.0f, yTieuDe + 4.0f, coTieuDe,
-        Fade(BLACK, 0.75f * xuatHien));
-    Ui::veChu(fontTieuDe, tieuDe, xTieuDe, yTieuDe, coTieuDe,
-        Fade(Color{ 247, 243, 224, 255 }, xuatHien));
+    float coTieuDe = Ui::coChuVuaKhung(fontTieuDe, tieuDe,
+        gioiHan(std::min(rong * (hep ? 0.145f : 0.064f), cao * 0.075f),
+            hep ? 29.0f : 38.0f, hep ? 48.0f : 66.0f),
+        rong - (hep ? 36.0f : 170.0f), hep ? 22.0f : 25.0f);
+    const float rongChu = Ui::rongChu(fontTieuDe, tieuDe, coTieuDe);
+    const float rongSticker = std::min(rong - (hep ? 30.0f : 100.0f),
+        std::max(rongChu + (hep ? 34.0f : 58.0f), hep ? 150.0f : 300.0f));
+    const float caoSticker = coTieuDe + (hep ? 24.0f : 34.0f);
 
-    veBanVaQuan(tienDoHopLe);
+    float rongLogo = 0.0f;
+    float caoLogo = 0.0f;
+    const bool coLogo = LogoXiangqi && LogoXiangqi->id != 0 &&
+        LogoXiangqi->width > 0 && LogoXiangqi->height > 0;
+    if (coLogo)
+    {
+        const float rongToiDa = std::min(rong * (hep ? 0.42f : 0.28f), hep ? 190.0f : 270.0f);
+        const float caoToiDa = std::min(cao * (hep ? 0.105f : 0.13f), hep ? 92.0f : 112.0f);
+        const float tyLeVe = std::min(rongToiDa / LogoXiangqi->width,
+            caoToiDa / LogoXiangqi->height);
+        rongLogo = LogoXiangqi->width * tyLeVe;
+        caoLogo = LogoXiangqi->height * tyLeVe;
+    }
 
-    const float rongThanh = std::clamp(rong * 0.61f, 280.0f, 780.0f);
-    const float caoThanh = std::clamp(cao * 0.058f, 30.0f, 48.0f);
-    const Rectangle khungThanh{ (rong - rongThanh) * 0.5f, cao * 0.66f, rongThanh, caoThanh };
-    veThanhSon(khungThanh, tienDoHopLe);
-
+    const float rongThanh = std::min(rong - (hep ? 16.0f : 150.0f),
+        rong * (hep ? 0.72f : 0.46f));
+    const float caoThanh = hep ? 14.0f : 16.0f;
     char dongTrangThai[96]{};
     std::snprintf(dongTrangThai, sizeof(dongTrangThai), "%s %d%%", d.lay(KhoaChu::DangTai),
         static_cast<int>(tienDoHopLe * 100.0f + 0.5f));
-    const float coTrangThai = std::clamp(cao * 0.038f, 22.0f, 32.0f);
-    Ui::veChu(fontNoiDung, dongTrangThai,
-        (rong - Ui::rongChu(fontNoiDung, dongTrangThai, coTrangThai)) * 0.5f,
-        khungThanh.y + khungThanh.height + 20.0f, coTrangThai, Color{ 246, 246, 239, 255 });
+    const float coTrangThai = Ui::coChuVuaKhung(fontNoiDung, dongTrangThai,
+        gioiHan(cao * 0.038f, 20.0f, 31.0f), rong - 32.0f, 16.0f);
+
+    const float khoangLogo = coLogo ? gioiHan(cao * 0.025f, 12.0f, 24.0f) : 0.0f;
+    const float khoangThanh = gioiHan(cao * (hep ? 0.045f : 0.050f),
+        hep ? 32.0f : 40.0f, hep ? 42.0f : 50.0f);
+    const float khoangTrangThai = hep ? 25.0f : 32.0f;
+    const float tongCao = caoLogo + khoangLogo + caoSticker + khoangThanh +
+        caoThanh + khoangTrangThai + coTrangThai;
+    float yKhoi = std::max(22.0f, (cao - tongCao) * 0.5f);
+
+    if (coLogo)
+    {
+        DrawTexturePro(*LogoXiangqi,
+            { 0, 0, static_cast<float>(LogoXiangqi->width), static_cast<float>(LogoXiangqi->height) },
+            { (rong - rongLogo) * 0.5f, yKhoi, rongLogo, caoLogo }, {}, 0.0f, WHITE);
+        yKhoi += caoLogo + khoangLogo;
+    }
+    const Rectangle sticker{ (rong - rongSticker) * 0.5f, yKhoi, rongSticker, caoSticker };
+
+    const Rectangle vetChanh{ sticker.x + 8.0f, sticker.y + caoSticker * 0.19f,
+        sticker.width - 16.0f, caoSticker * 0.69f };
+    GiaoDien::veVetSon(vetChanh, GiaoDien::Chanh, -4.0f, 0.82f);
+
+    GiaoDien::veToGiay(sticker, GiaoDien::Kem, true, -1.1f);
+    GiaoDien::veChuStencil(fontTieuDe, tieuDe,
+        { sticker.x + (sticker.width - rongChu) * 0.5f,
+            sticker.y + (sticker.height - coTieuDe) * 0.43f },
+        coTieuDe, GiaoDien::Muc, GiaoDien::Kem, hep ? 2.2f : 3.5f);
+
+    const Rectangle khungThanh{ (rong - rongThanh) * 0.5f,
+        sticker.y + sticker.height + khoangThanh,
+        rongThanh, caoThanh };
+    veThanhSon(khungThanh, tienDoHopLe, hep);
+
+    const float rongTrangThai = Ui::rongChu(fontNoiDung, dongTrangThai, coTrangThai);
+    GiaoDien::veChuStencil(fontNoiDung, dongTrangThai,
+        { (rong - rongTrangThai) * 0.5f, khungThanh.y + khungThanh.height + khoangTrangThai },
+        coTrangThai, GiaoDien::Kem, GiaoDien::Muc, hep ? 1.4f : 2.0f);
 }

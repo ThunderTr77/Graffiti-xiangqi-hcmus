@@ -2,6 +2,8 @@
 
 #include "BanDich.h"
 #include "DuongDanTaiNguyen.h"
+#include "HopThoai.h"
+#include "ManHinhDangTai.h"
 
 #include <algorithm>
 #include <cstdlib>
@@ -13,8 +15,8 @@
 
 namespace
 {
-constexpr const char* FontTieuDe = "candidates/ChakraPetch-Bold.ttf";
-constexpr const char* FontTieuDeDuPhong = "Anton-Regular.ttf";
+constexpr const char* FontTieuDe = "PaytoneOne-Regular.ttf";
+constexpr const char* FontTieuDeDuPhong = "candidates/ChakraPetch-Bold.ttf";
 constexpr const char* FontNoiDung = "BeVietnamPro-Regular.ttf";
 constexpr const char* FontNoiDungDam = "BeVietnamPro-Bold.ttf";
 
@@ -51,14 +53,15 @@ std::vector<int> maChuGiaoDien()
     for (const NgonNgu ngonNgu : { NgonNgu::TiengViet, NgonNgu::English })
     {
         banDich.datNgonNgu(ngonNgu);
-        for (int i = 0; i <= static_cast<int>(KhoaChu::ThanhVien); ++i)
+        for (int i = 0; i <= static_cast<int>(KhoaChu::LichSuVan); ++i)
         {
             vanBan += banDich.lay(static_cast<KhoaChu>(i));
             vanBan.push_back(' ');
         }
     }
     vanBan += u8"Trương Toàn Thịnh Trần Gia Sang Trương Hoài Đức Cao Thanh Danh "
-        "NGƯỜI CHƠI ĐỎ NGƯỜI CHƠI XANH MÁY Xe Tượng Mã Pháo Tướng Sĩ Tốt Quân cờ •••";
+        "NGƯỜI CHƠI ĐỎ NGƯỜI CHƠI XANH MÁY Xe Tượng Mã Pháo Tướng Sĩ Tốt Quân cờ "
+        "ẮẰẲẴẶ ắằẳẵặ Ơơ Ưư Đđ";
 
     int soMa = 0;
     int* maRaylib = LoadCodepoints(vanBan.c_str(), &soMa);
@@ -197,16 +200,27 @@ bool TaiNguyenGame::batDauTai()
     cacBuocTaiThanhCong_ = goc.has_value();
     if (!goc)
     {
-        buocTai_ = 33;
+        buocTai_ = 51;
         return false;
     }
     thuMucGoc_ = *goc;
+    const auto thuMucBrand = thuMucGoc_ / L"asset" / L"Brand";
+    const auto taiBrandNeuCo = [this, &thuMucBrand](const wchar_t* tenTep, Texture2D& dich)
+    {
+        const auto tep = thuMucBrand / tenTep;
+        return !std::filesystem::exists(tep) || taiTexture(tep, dich);
+    };
+    taiBrandNeuCo(L"menu-hero-bg.png", nenMenuHero_);
+    taiBrandNeuCo(L"menu-hero-bg-narrow.png", nenMenuHeroDoc_);
+    taiBrandNeuCo(L"logo-xiangqi.png", logoXiangqi_);
+    ManHinhDangTai::datNenHero(hopLe(nenMenuHero_) ? &nenMenuHero_ : nullptr);
+    ManHinhDangTai::datNenHeroDoc(hopLe(nenMenuHeroDoc_) ? &nenMenuHeroDoc_ : nullptr);
     return true;
 }
 
 bool TaiNguyenGame::taiBuocTiepTheo()
 {
-    constexpr int TongBuoc = 33;
+    constexpr int TongBuoc = 51;
     if (buocTai_ >= TongBuoc) return false;
 
     const auto asset = thuMucGoc_ / L"asset";
@@ -237,9 +251,11 @@ bool TaiNguyenGame::taiBuocTiepTheo()
     {
         const auto tep = asset / L"Brand" / L"logo-emblem.png";
         ok = !std::filesystem::exists(tep) || taiTexture(tep, logo_);
+        ManHinhDangTai::datLogo(hopLe(logo_) ? &logo_ : nullptr);
         break;
     }
-    default:
+    case 21: case 22: case 23: case 24: case 25: case 26:
+    case 27: case 28: case 29: case 30: case 31: case 32:
     {
         static const std::array<const wchar_t*, 4> ThuMucSkin{
             L"graffiti", L"go-co-dien", L"dem-neon", L"giay-muc"
@@ -256,22 +272,67 @@ bool TaiNguyenGame::taiBuocTiepTheo()
         ok = !std::filesystem::exists(tep) || taiTexture(tep, dich);
         break;
     }
+    case 33: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-resign.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-resign.png", nutXinThuaConcept_); break;
+    case 34: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-draw.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-draw.png", nutCauHoaConcept_); break;
+    case 35: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-undo.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-undo.png", nutHoanNuocConcept_); break;
+    case 36: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"player-plate.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"player-plate.png", khungNguoiChoiConcept_); break;
+    case 37: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-save.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-save.png", nutLuuConcept_); break;
+    case 38: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-default.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-default.png", nutMacDinhConcept_); break;
+    case 39: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"toggle-onoff.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"toggle-onoff.png", congTacConcept_); break;
+    case 40: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"label-sound.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"label-sound.png", nhanAmThanhConcept_); break;
+    case 41: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"card-pvp.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"card-pvp.png", thePvpConcept_); break;
+    case 42: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"card-ai.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"card-ai.png", theMayConcept_); break;
+    case 43: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"difficulty-panel.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"difficulty-panel.png", bangDoKhoConcept_); break;
+    case 44: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-history.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-history.png", nutLichSuConcept_); break;
+    case 45: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"panel-concrete.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"panel-concrete.png", tamBeTongConcept_); break;
+    case 46: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"paper-card.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"paper-card.png", theGiayConcept_); break;
+    case 47: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"tape-strip.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"tape-strip.png", bangKeoConcept_); break;
+    case 48: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-redo.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-redo.png", nutLamLaiConcept_); break;
+    case 49: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-hint.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-hint.png", nutGoiYConcept_); break;
+    case 50: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-menu.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"btn-menu.png", nutMenuPhuConcept_); break;
+    default: ok = true; break;
     }
     if (buocTai_ < 20) cacBuocTaiThanhCong_ = cacBuocTaiThanhCong_ && ok;
     ++buocTai_;
-    if (buocTai_ == TongBuoc) sanSang_ = cacBuocTaiThanhCong_;
+    if (buocTai_ == TongBuoc)
+    {
+        sanSang_ = cacBuocTaiThanhCong_;
+        HopThoai::datTaiNguyen(this);
+    }
     return ok;
 }
 
-bool TaiNguyenGame::daTaiXong() const { return buocTai_ >= 33; }
-float TaiNguyenGame::tienDoTai() const { return std::clamp(buocTai_ / 33.0f, 0.0f, 1.0f); }
+bool TaiNguyenGame::daTaiXong() const { return buocTai_ >= 51; }
+float TaiNguyenGame::tienDoTai() const { return std::clamp(buocTai_ / 51.0f, 0.0f, 1.0f); }
 
 void TaiNguyenGame::giaiPhongAnh()
 {
     Texture2D* textures[] = { &banCo_, &nenGiaoDien_, &avatarDo_, &avatarXanh_, &quanDo_, &quanXanh_,
         &tuongDoThuNghiem_, &tuongXanhThuNghiem_, &thanhPhanVanDau_, &khungHud_, &bangGiay_,
-        &canhMenu_, &anhHuongDanSach_, &muiTenQuayLai_, &nutMenuPlay_, &nutMenuLoad_, &nutMenuGuide_,
-        &nutMenuSetting_, &nutMenuExit_, &nutLuuVan_ };
+        &canhMenu_, &nenMenuHero_, &nenMenuHeroDoc_, &logoXiangqi_, &anhHuongDanSach_, &muiTenQuayLai_, &nutMenuPlay_, &nutMenuLoad_, &nutMenuGuide_,
+        &nutMenuSetting_, &nutMenuExit_, &nutLuuVan_, &nutXinThuaConcept_, &nutCauHoaConcept_,
+        &nutHoanNuocConcept_, &nutLamLaiConcept_, &nutGoiYConcept_, &nutMenuPhuConcept_,
+        &khungNguoiChoiConcept_, &nutLuuConcept_, &nutMacDinhConcept_,
+        &congTacConcept_, &nhanAmThanhConcept_, &thePvpConcept_, &theMayConcept_, &bangDoKhoConcept_,
+        &nutLichSuConcept_, &tamBeTongConcept_, &theGiayConcept_, &bangKeoConcept_ };
     for (Texture2D* texture : textures)
     {
         if (hopLe(*texture)) UnloadTexture(*texture);
@@ -285,6 +346,9 @@ void TaiNguyenGame::giaiPhongAnh()
             texture = {};
         }
     }
+    ManHinhDangTai::datLogo(nullptr);
+    ManHinhDangTai::datNenHero(nullptr);
+    ManHinhDangTai::datNenHeroDoc(nullptr);
     if (hopLe(logo_)) UnloadTexture(logo_);
     logo_ = {};
     khungAnhBanCo_ = {};
@@ -295,6 +359,7 @@ void TaiNguyenGame::giaiPhongAnh()
 
 void TaiNguyenGame::giaiPhong()
 {
+    HopThoai::datTaiNguyen(nullptr);
     giaiPhongAnh();
     if (soHuuFontQuanCo_) UnloadFont(fontQuanCo_);
     if (soHuuFontNoiDungDam_) UnloadFont(fontNoiDungDam_);
@@ -328,7 +393,14 @@ const Texture2D& TaiNguyenGame::quanSkin(SkinBanCo skin, Phe phe) const
     if (i < bo.size() && hopLe(bo[i])) return bo[i];
     return phe == Phe::Do ? quanDo_ : quanXanh_;
 }
+bool TaiNguyenGame::coQuanSkin(SkinBanCo skin, Phe phe) const
+{
+    const std::size_t i = static_cast<std::size_t>(skin);
+    const auto& bo = phe == Phe::Do ? quanDoTheoSkin_ : quanXanhTheoSkin_;
+    return i < bo.size() && hopLe(bo[i]);
+}
 const Texture2D& TaiNguyenGame::logo() const { return logo_; }
+const Texture2D& TaiNguyenGame::logoXiangqi() const { return logoXiangqi_; }
 const Texture2D& TaiNguyenGame::banCo() const { return banCo_; }
 Rectangle TaiNguyenGame::khungAnhBanCo() const { return khungAnhBanCo_; }
 const Texture2D& TaiNguyenGame::nenGiaoDien() const { return nenGiaoDien_; }
@@ -342,6 +414,8 @@ const Texture2D& TaiNguyenGame::thanhPhanVanDau() const { return thanhPhanVanDau
 const Texture2D& TaiNguyenGame::khungHud() const { return khungHud_; }
 const Texture2D& TaiNguyenGame::bangGiay() const { return bangGiay_; }
 const Texture2D& TaiNguyenGame::canhMenu() const { return canhMenu_; }
+const Texture2D& TaiNguyenGame::nenMenuHero() const { return nenMenuHero_; }
+const Texture2D& TaiNguyenGame::nenMenuHeroDoc() const { return nenMenuHeroDoc_; }
 const Texture2D& TaiNguyenGame::anhHuongDanSach() const { return anhHuongDanSach_; }
 const Texture2D& TaiNguyenGame::muiTenQuayLai() const { return muiTenQuayLai_; }
 const Texture2D& TaiNguyenGame::nutMenuPlay() const { return nutMenuPlay_; }
@@ -350,3 +424,33 @@ const Texture2D& TaiNguyenGame::nutMenuGuide() const { return nutMenuGuide_; }
 const Texture2D& TaiNguyenGame::nutMenuSetting() const { return nutMenuSetting_; }
 const Texture2D& TaiNguyenGame::nutMenuExit() const { return nutMenuExit_; }
 const Texture2D& TaiNguyenGame::nutLuuVan() const { return nutLuuVan_; }
+const Texture2D& TaiNguyenGame::nutXinThuaConcept() const { return nutXinThuaConcept_; }
+const Texture2D& TaiNguyenGame::nutCauHoaConcept() const { return nutCauHoaConcept_; }
+const Texture2D& TaiNguyenGame::nutHoanNuocConcept() const { return nutHoanNuocConcept_; }
+const Texture2D& TaiNguyenGame::nutLamLaiConcept() const { return nutLamLaiConcept_; }
+const Texture2D& TaiNguyenGame::nutGoiYConcept() const { return nutGoiYConcept_; }
+const Texture2D& TaiNguyenGame::nutMenuPhuConcept() const { return nutMenuPhuConcept_; }
+const Texture2D& TaiNguyenGame::khungNguoiChoiConcept() const { return khungNguoiChoiConcept_; }
+const Texture2D& TaiNguyenGame::nutLuuConcept() const
+{
+    return hopLe(nutLuuConcept_) ? nutLuuConcept_ : nutLuuVan_;
+}
+const Texture2D& TaiNguyenGame::nutMacDinhConcept() const { return nutMacDinhConcept_; }
+const Texture2D& TaiNguyenGame::congTacConcept() const { return congTacConcept_; }
+const Texture2D& TaiNguyenGame::nhanAmThanhConcept() const { return nhanAmThanhConcept_; }
+const Texture2D& TaiNguyenGame::thePvpConcept() const { return thePvpConcept_; }
+const Texture2D& TaiNguyenGame::theMayConcept() const { return theMayConcept_; }
+const Texture2D& TaiNguyenGame::bangDoKhoConcept() const { return bangDoKhoConcept_; }
+const Texture2D& TaiNguyenGame::nutLichSuConcept() const
+{
+    return hopLe(nutLichSuConcept_) ? nutLichSuConcept_ : nutMenuLoad_;
+}
+const Texture2D& TaiNguyenGame::tamBeTongConcept() const
+{
+    return hopLe(tamBeTongConcept_) ? tamBeTongConcept_ : bangGiay_;
+}
+const Texture2D& TaiNguyenGame::theGiayConcept() const
+{
+    return hopLe(theGiayConcept_) ? theGiayConcept_ : bangGiay_;
+}
+const Texture2D& TaiNguyenGame::bangKeoConcept() const { return bangKeoConcept_; }

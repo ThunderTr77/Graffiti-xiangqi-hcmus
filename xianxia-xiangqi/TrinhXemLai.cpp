@@ -18,7 +18,9 @@ TrinhXemLai::TrinhXemLai(const std::filesystem::path& tep, std::string& loi)
 
 void TrinhXemLai::taoTuVan(const BoDieuKhienVan& van)
 {
-    BoDieuKhienVan phatLai(van.cheDo(), van.cauHinh());
+    const CauHinhCo cauHinhPhatLai = van.cauHinh() == CauHinhCo::TieuChuan
+        ? CauHinhCo::TieuChuan : maHoaCauHinhChap(van.cauHinhChap());
+    BoDieuKhienVan phatLai(van.cheDo(), cauHinhPhatLai);
     cacBan_.clear();
     cacNuoc_.clear();
     cacBan_.push_back(phatLai.banCo());

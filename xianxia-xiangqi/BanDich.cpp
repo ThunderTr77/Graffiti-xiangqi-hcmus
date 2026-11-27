@@ -12,11 +12,11 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::CaiDat: return "Cài đặt";
         case KhoaChu::GioiThieu: return "Giới thiệu";
         case KhoaChu::Thoat: return "Thoát";
-        case KhoaChu::HaiNguoi: return "Hai người cùng máy";
+        case KhoaChu::HaiNguoi: return "Hai người";
         case KhoaChu::DauMay: return "Đấu với máy";
         case KhoaChu::CoTieuChuan: return "Cờ tiêu chuẩn";
         case KhoaChu::CoChap: return "Cờ chấp";
-        case KhoaChu::MoTaCoChap: return "Phe Đỏ chấp Xe tại (9, 0)";
+        case KhoaChu::MoTaCoChap: return "Chọn bên chấp và các quân bị bỏ";
         case KhoaChu::BatDau: return "Bắt đầu";
         case KhoaChu::QuayLai: return "Quay lại";
         case KhoaChu::NgonNgu: return "Ngôn ngữ";
@@ -44,9 +44,9 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::XanhThang: return "Phe Xanh thắng";
         case KhoaChu::ChoiLai: return "Chơi lại";
         case KhoaChu::VeMenu: return "Về menu chính";
-        case KhoaChu::HuongDan: return "WASD: con trỏ  Enter: chọn/đi  Esc: bỏ chọn  Q: thoát";
+        case KhoaChu::HuongDan: return "WASD: con trỏ  Enter: chọn/đi  Esc: bỏ chọn";
         case KhoaChu::MoCaiDat: return "F2: cài đặt  F5: lưu  H: lịch sử";
-        case KhoaChu::PheChap: return "Bên chấp: Phe Đỏ | Quân chấp: Xe trái";
+        case KhoaChu::PheChap: return "Bên chấp";
         case KhoaChu::KhongTheTai: return "Không thể tải ván; ván hiện tại được giữ nguyên";
         case KhoaChu::MoHuongDan: return "Hướng dẫn";
         case KhoaChu::TieuDeCaiDat: return "CÀI ĐẶT";
@@ -157,6 +157,16 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::NhomThucHien: return "Nhóm thực hiện";
         case KhoaChu::GiangVienHuongDan: return "Giảng viên hướng dẫn";
         case KhoaChu::ThanhVien: return "Thành viên";
+        case KhoaChu::LichSuVan: return "Lịch sử ván";
+        case KhoaChu::BenChap: return "Bên chấp";
+        case KhoaChu::XeTrai: return "Xe trái";
+        case KhoaChu::XePhai: return "Xe phải";
+        case KhoaChu::MaTrai: return "Mã trái";
+        case KhoaChu::MaPhai: return "Mã phải";
+        case KhoaChu::PhaoTrai: return "Pháo trái";
+        case KhoaChu::PhaoPhai: return "Pháo phải";
+        case KhoaChu::SoQuanChap: return "Chấp %d quân";
+        case KhoaChu::DaTaiVan: return "Đã tải ván: %s";
         }
     }
 
@@ -172,7 +182,7 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::DauMay: return "Play vs Computer";
     case KhoaChu::CoTieuChuan: return "Standard Setup";
     case KhoaChu::CoChap: return "Handicap Setup";
-    case KhoaChu::MoTaCoChap: return "Red starts without the rook at (9, 0)";
+    case KhoaChu::MoTaCoChap: return "Choose the handicapped side and removed pieces";
     case KhoaChu::BatDau: return "Start";
     case KhoaChu::QuayLai: return "Back";
     case KhoaChu::NgonNgu: return "Language";
@@ -200,9 +210,9 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::XanhThang: return "Teal wins";
     case KhoaChu::ChoiLai: return "Play Again";
     case KhoaChu::VeMenu: return "Main Menu";
-    case KhoaChu::HuongDan: return "WASD: cursor  Enter: select/move  Esc: cancel  Q: quit";
+    case KhoaChu::HuongDan: return "WASD: cursor  Enter: select/move  Esc: cancel";
     case KhoaChu::MoCaiDat: return "F2: settings  F5: save  H: history";
-    case KhoaChu::PheChap: return "Handicapped side: Red | Missing piece: left rook";
+    case KhoaChu::PheChap: return "Handicapped side";
     case KhoaChu::KhongTheTai: return "Could not load; the current game is unchanged";
     case KhoaChu::MoHuongDan: return "Guide";
     case KhoaChu::TieuDeCaiDat: return "SETTINGS";
@@ -313,6 +323,16 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::NhomThucHien: return "Development team";
     case KhoaChu::GiangVienHuongDan: return "Supervisor";
     case KhoaChu::ThanhVien: return "Members";
+    case KhoaChu::LichSuVan: return "Match History";
+    case KhoaChu::BenChap: return "Handicapped side";
+    case KhoaChu::XeTrai: return "Left rook";
+    case KhoaChu::XePhai: return "Right rook";
+    case KhoaChu::MaTrai: return "Left horse";
+    case KhoaChu::MaPhai: return "Right horse";
+    case KhoaChu::PhaoTrai: return "Left cannon";
+    case KhoaChu::PhaoPhai: return "Right cannon";
+    case KhoaChu::SoQuanChap: return "%d pieces removed";
+    case KhoaChu::DaTaiVan: return "Loaded game: %s";
     }
     return "";
 }

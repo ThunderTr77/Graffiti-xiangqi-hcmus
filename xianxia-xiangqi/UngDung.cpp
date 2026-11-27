@@ -12,6 +12,7 @@
 #include "ManHinhKetQua.h"
 #include "ManHinhMenu.h"
 #include "ManHinhVanDau.h"
+#include "ManHinhXemLai.h"
 #include "MayTinh.h"
 #include "QuanCo.h"
 #include "TaiNguyenGame.h"
@@ -19,6 +20,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <ctime>
 #include <cstring>
@@ -31,6 +33,12 @@
 
 namespace
 {
+std::filesystem::path thuMucAnhKiemThuTuyChon;
+enum class HopThoaiKiemThu { Khong, Thoat, Hoa, LuuTen };
+enum class KetQuaKiemThu { ThangChap, ThuaMay, Hoa };
+HopThoaiKiemThu hopThoaiKiemThu = HopThoaiKiemThu::Khong;
+KetQuaKiemThu ketQuaKiemThu = KetQuaKiemThu::ThangChap;
+
 std::string tenVanMacDinh(const BoDieuKhienVan& van)
 {
     const std::time_t luc = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
@@ -47,34 +55,86 @@ std::string noiDungDeNghiHoa(const BanDich& d, const std::string& tenNguoiDeNghi
     std::snprintf(vanBan, sizeof(vanBan), d.lay(KhoaChu::DeNghiHoaTu), tenNguoiDeNghi.c_str());
     return vanBan;
 }
+
+std::uint64_t dauTrangThaiVan(const BoDieuKhienVan& van)
+{
+    std::uint64_t hash = 1469598103934665603ull;
+    const auto tron = [&hash](std::uint64_t giaTri)
+    {
+        hash ^= giaTri;
+        hash *= 1099511628211ull;
+    };
+    tron(static_cast<std::uint64_t>(van.cheDo()));
+    tron(static_cast<std::uint64_t>(van.cauHinh()));
+    tron(static_cast<std::uint64_t>(van.cauHinhChap().phe));
+    tron(static_cast<std::uint64_t>(van.cauHinhChap().matNa));
+    tron(static_cast<std::uint64_t>(van.luot()));
+    tron(static_cast<std::uint64_t>(van.ketQua()));
+    for (const auto& quan : van.banCo().cacQuan())
+    {
+        tron(static_cast<std::uint64_t>(quan->loai()));
+        tron(static_cast<std::uint64_t>(quan->phe()));
+        tron(static_cast<std::uint64_t>(quan->hang()));
+        tron(static_cast<std::uint64_t>(quan->cot()));
+    }
+    for (const NuocDi& nuoc : van.lichSu())
+    {
+        tron(static_cast<std::uint64_t>(nuoc.loaiQuan));
+        tron(static_cast<std::uint64_t>(nuoc.phe));
+        tron(static_cast<std::uint64_t>(nuoc.tu.hang));
+        tron(static_cast<std::uint64_t>(nuoc.tu.cot));
+        tron(static_cast<std::uint64_t>(nuoc.den.hang));
+        tron(static_cast<std::uint64_t>(nuoc.den.cot));
+        for (const unsigned char kyTu : nuoc.quanBiAn) tron(kyTu);
+    }
+    return hash;
+}
 }
 
 TuyChonUngDung phanTichTuyChon(int argc, char** argv)
 {
     TuyChonUngDung kq;
-    if (argc <= 1) return kq;
-    const char* lenh = argv[1];
-    if (std::strcmp(lenh, "--test") == 0) kq.cheDo = CheDoChay::KiemThuLuat;
-    else if (std::strcmp(lenh, "--ui-test") == 0) kq.cheDo = CheDoChay::KiemThuGiaoDien;
-    else if (std::strcmp(lenh, "--visual-test") == 0) kq.anhKiemThu = AnhKiemThu::VanDau;
-    else if (std::strcmp(lenh, "--visual-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; kq.tiengAnh = true; }
-    else if (std::strcmp(lenh, "--narrow-visual-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; kq.rongCuaSo = 420; kq.caoCuaSo = 800; }
-    else if (std::strcmp(lenh, "--mode-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::ChonVan; kq.rongCuaSo = 420; kq.caoCuaSo = 800; }
-    else if (std::strcmp(lenh, "--save-browser-test") == 0) kq.anhKiemThu = AnhKiemThu::ChonVanLuu;
-    else if (std::strcmp(lenh, "--moves-test") == 0) kq.anhKiemThu = AnhKiemThu::GoiYNuocDi;
-    else if (std::strcmp(lenh, "--menu-test") == 0) kq.anhKiemThu = AnhKiemThu::Menu;
-    else if (std::strcmp(lenh, "--menu-ultranarrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::Menu; kq.rongCuaSo = 213; kq.caoCuaSo = 800; }
-    else if (std::strcmp(lenh, "--menu-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::Menu; kq.tiengAnh = true; }
-    else if (std::strcmp(lenh, "--result-test") == 0) kq.anhKiemThu = AnhKiemThu::KetQua;
-    else if (std::strcmp(lenh, "--result-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::KetQua; kq.tiengAnh = true; }
-    else if (std::strcmp(lenh, "--settings-test") == 0) kq.anhKiemThu = AnhKiemThu::CaiDat;
-    else if (std::strcmp(lenh, "--settings-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::CaiDat; kq.tiengAnh = true; }
-    else if (std::strcmp(lenh, "--guide-test") == 0) kq.anhKiemThu = AnhKiemThu::HuongDan;
-    else if (std::strcmp(lenh, "--guide-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.tiengAnh = true; }
-    else if (std::strcmp(lenh, "--guide-compact-test") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.rongCuaSo = 1082; kq.caoCuaSo = 523; }
-    else if (std::strcmp(lenh, "--guide-pieces-test") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.trangHuongDan = 1; }
-    else if (std::strcmp(lenh, "--guide-end-test") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.trangHuongDan = 2; }
-    else if (std::strcmp(lenh, "--guide-controls-test") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.trangHuongDan = 3; }
+    for (int i = 1; i < argc; ++i)
+    {
+        const char* lenh = argv[i];
+        if (std::strcmp(lenh, "--shot-dir") == 0 && i + 1 < argc)
+        {
+            thuMucAnhKiemThuTuyChon = argv[++i];
+            continue;
+        }
+        if (std::strcmp(lenh, "--test") == 0) kq.cheDo = CheDoChay::KiemThuLuat;
+        else if (std::strcmp(lenh, "--ui-test") == 0) kq.cheDo = CheDoChay::KiemThuGiaoDien;
+        else if (std::strcmp(lenh, "--style-test") == 0) kq.cheDo = CheDoChay::KiemThuPhongCach;
+        else if (std::strcmp(lenh, "--visual-test") == 0) kq.anhKiemThu = AnhKiemThu::VanDau;
+        else if (std::strcmp(lenh, "--visual-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; kq.tiengAnh = true; }
+        else if (std::strcmp(lenh, "--narrow-visual-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; kq.rongCuaSo = 420; kq.caoCuaSo = 800; }
+        else if (std::strcmp(lenh, "--mode-handicap-test") == 0) { kq.anhKiemThu = AnhKiemThu::ChonVan; kq.coChapKiemThu = true; }
+        else if (std::strcmp(lenh, "--mode-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::ChonVan; kq.coChapKiemThu = true; kq.rongCuaSo = 420; kq.caoCuaSo = 800; }
+        else if (std::strcmp(lenh, "--save-browser-test") == 0) kq.anhKiemThu = AnhKiemThu::ChonVanLuu;
+        else if (std::strcmp(lenh, "--save-browser-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::ChonVanLuu; kq.rongCuaSo = 420; kq.caoCuaSo = 800; }
+        else if (std::strcmp(lenh, "--moves-test") == 0) kq.anhKiemThu = AnhKiemThu::GoiYNuocDi;
+        else if (std::strcmp(lenh, "--menu-test") == 0) kq.anhKiemThu = AnhKiemThu::Menu;
+        else if (std::strcmp(lenh, "--menu-ultranarrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::Menu; kq.rongCuaSo = 213; kq.caoCuaSo = 800; }
+        else if (std::strcmp(lenh, "--menu-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::Menu; kq.tiengAnh = true; }
+        else if (std::strcmp(lenh, "--result-test") == 0) { kq.anhKiemThu = AnhKiemThu::KetQua; ketQuaKiemThu = KetQuaKiemThu::ThangChap; }
+        else if (std::strcmp(lenh, "--result-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::KetQua; kq.rongCuaSo = 420; kq.caoCuaSo = 800; ketQuaKiemThu = KetQuaKiemThu::ThuaMay; }
+        else if (std::strcmp(lenh, "--result-draw-test") == 0) { kq.anhKiemThu = AnhKiemThu::KetQua; ketQuaKiemThu = KetQuaKiemThu::Hoa; }
+        else if (std::strcmp(lenh, "--result-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::KetQua; kq.tiengAnh = true; }
+        else if (std::strcmp(lenh, "--dialog-exit-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; hopThoaiKiemThu = HopThoaiKiemThu::Thoat; }
+        else if (std::strcmp(lenh, "--dialog-exit-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; kq.rongCuaSo = 420; kq.caoCuaSo = 800; hopThoaiKiemThu = HopThoaiKiemThu::Thoat; }
+        else if (std::strcmp(lenh, "--dialog-draw-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; hopThoaiKiemThu = HopThoaiKiemThu::Hoa; }
+        else if (std::strcmp(lenh, "--dialog-draw-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; kq.rongCuaSo = 420; kq.caoCuaSo = 800; hopThoaiKiemThu = HopThoaiKiemThu::Hoa; }
+        else if (std::strcmp(lenh, "--dialog-save-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; hopThoaiKiemThu = HopThoaiKiemThu::LuuTen; }
+        else if (std::strcmp(lenh, "--dialog-save-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; kq.rongCuaSo = 420; kq.caoCuaSo = 800; hopThoaiKiemThu = HopThoaiKiemThu::LuuTen; }
+        else if (std::strcmp(lenh, "--settings-test") == 0) kq.anhKiemThu = AnhKiemThu::CaiDat;
+        else if (std::strcmp(lenh, "--settings-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::CaiDat; kq.tiengAnh = true; }
+        else if (std::strcmp(lenh, "--guide-test") == 0) kq.anhKiemThu = AnhKiemThu::HuongDan;
+        else if (std::strcmp(lenh, "--guide-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.tiengAnh = true; }
+        else if (std::strcmp(lenh, "--guide-compact-test") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.rongCuaSo = 1082; kq.caoCuaSo = 523; }
+        else if (std::strcmp(lenh, "--guide-pieces-test") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.trangHuongDan = 1; }
+        else if (std::strcmp(lenh, "--guide-end-test") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.trangHuongDan = 2; }
+        else if (std::strcmp(lenh, "--guide-controls-test") == 0) { kq.anhKiemThu = AnhKiemThu::HuongDan; kq.trangHuongDan = 3; }
+    }
     return kq;
 }
 
@@ -82,8 +142,9 @@ UngDung::UngDung(TuyChonUngDung tuyChon) : tuyChon_(tuyChon) {}
 
 std::filesystem::path UngDung::duongDanAnhKiemThu(const char* tenTep) const
 {
-    std::filesystem::path thuMuc = DuongDanTaiNguyen::layThuMucTaiNguyen() /
-        "work" / "shots" / "c1" / "m3";
+    std::filesystem::path thuMuc = thuMucAnhKiemThuTuyChon.empty()
+        ? DuongDanTaiNguyen::layThuMucTaiNguyen() / "work" / "shots" / "c1" / "m5"
+        : thuMucAnhKiemThuTuyChon;
     std::error_code loi;
     std::filesystem::create_directories(thuMuc, loi);
     const std::filesystem::path tep = thuMuc / tenTep;
@@ -106,10 +167,18 @@ void UngDung::chupAnhDangTai(Font fontTieuDe, Font fontNoiDung, const Texture2D*
 
 const char* UngDung::tenAnhKiemThu() const
 {
+    const bool hep = tuyChon_.rongCuaSo > 0;
+    if (hopThoaiKiemThu == HopThoaiKiemThu::Thoat)
+        return hep ? "dialog-exit-420x800.png" : "dialog-exit-1280x800.png";
+    if (hopThoaiKiemThu == HopThoaiKiemThu::Hoa)
+        return hep ? "dialog-draw-420x800.png" : "dialog-draw-1280x800.png";
+    if (hopThoaiKiemThu == HopThoaiKiemThu::LuuTen)
+        return hep ? "dialog-save-420x800.png" : "dialog-save-1280x800.png";
     switch (tuyChon_.anhKiemThu)
     {
-    case AnhKiemThu::ChonVan: return "mode-narrow-smoke-vi.png";
-    case AnhKiemThu::ChonVanLuu: return "save-browser-smoke-vi.png";
+    case AnhKiemThu::ChonVan:
+        return tuyChon_.rongCuaSo > 0 ? "mode-handicap-420x800.png" : "mode-handicap-1280x800.png";
+    case AnhKiemThu::ChonVanLuu: return hep ? "save-browser-420x800.png" : "save-browser-1280x800.png";
     case AnhKiemThu::GoiYNuocDi: return "moves-smoke-vi.png";
     case AnhKiemThu::HuongDan:
         if (tuyChon_.rongCuaSo > 0) return "guide-compact-smoke-vi.png";
@@ -118,7 +187,10 @@ const char* UngDung::tenAnhKiemThu() const
         if (tuyChon_.trangHuongDan == 3) return "guide-controls-smoke-vi.png";
         return tuyChon_.tiengAnh ? "guide-smoke-en.png" : "guide-smoke-vi.png";
     case AnhKiemThu::CaiDat: return tuyChon_.tiengAnh ? "settings-smoke-en.png" : "settings-smoke-vi.png";
-    case AnhKiemThu::KetQua: return tuyChon_.tiengAnh ? "result-smoke-en.png" : "result-smoke-vi.png";
+    case AnhKiemThu::KetQua:
+        if (hep) return "result-ai-loss-420x800.png";
+        if (ketQuaKiemThu == KetQuaKiemThu::Hoa) return "result-draw-1280x800.png";
+        return tuyChon_.tiengAnh ? "result-smoke-en.png" : "result-handicap-win-1280x800.png";
     case AnhKiemThu::Menu:
         return tuyChon_.rongCuaSo > 0 ? "menu-ultranarrow-smoke-vi.png" :
             (tuyChon_.tiengAnh ? "menu-smoke-en.png" : "menu-smoke-vi.png");
@@ -132,6 +204,7 @@ const char* UngDung::tenAnhKiemThu() const
 
 int UngDung::chay()
 {
+
     const bool tuChupAnhKiemThu = tuyChon_.tuChupAnh();
     const bool kiemThuTiengAnh = tuyChon_.tiengAnh;
     const bool kiemThuMenu = tuyChon_.anhKiemThu == AnhKiemThu::Menu;
@@ -152,8 +225,20 @@ int UngDung::chay()
     // GLFW can briefly reuse the last test window size on Windows. Force the
     // requested dimensions so the loading frame is never drawn with stale bounds.
     SetWindowSize(rongMucTieu, caoMucTieu);
-    SetExitKey(KEY_Q);
+    SetExitKey(KEY_NULL);
     SetTargetFPS(60);
+
+    const std::filesystem::path logoPath = DuongDanTaiNguyen::layThuMucTaiNguyen() / "asset" / "Brand" / "logo-emblem.png";
+    if (std::filesystem::exists(logoPath))
+    {
+        Image logoImg = LoadImage(logoPath.string().c_str());
+        if (logoImg.data != nullptr)
+        {
+            ImageResize(&logoImg, 64, 64);
+            SetWindowIcon(logoImg);
+            UnloadImage(logoImg);
+        }
+    }
 
     caiDat_.tai(LuuTruGame::tepCaiDat());
     if (tuChupAnhKiemThu)
@@ -169,6 +254,8 @@ int UngDung::chay()
         tenXanhChon_ = caiDat_.ngonNgu == NgonNgu::TiengViet ? "NGƯỜI CHƠI XANH" : "TEAL PLAYER";
     if (tuChupAnhKiemThu && kiemThuChonVan)
     {
+        if (tuyChon_.coChapKiemThu)
+            cauHinhChon_ = maHoaCauHinhChap({ Phe::Xanh, QuanChap::XeTrai | QuanChap::MaPhai });
         manHinh_ = ManHinh::ChonVan;
     }
     else if (tuChupAnhKiemThu && kiemThuChonVanLuu)
@@ -187,8 +274,25 @@ int UngDung::chay()
     }
     else if (tuChupAnhKiemThu && kiemThuKetQua)
     {
-        van_.batDauMoi(CheDoChoi::HaiNguoi, CauHinhCo::TieuChuan);
-        van_.capNhatDongHo(301.0f);
+        if (ketQuaKiemThu == KetQuaKiemThu::Hoa)
+        {
+            van_.batDauMoi(CheDoChoi::HaiNguoi, CauHinhCo::TieuChuan);
+            van_.deNghiHoa(Phe::Do);
+            van_.chapNhanHoa();
+        }
+        else if (ketQuaKiemThu == KetQuaKiemThu::ThuaMay)
+        {
+            van_.batDauMoi(CheDoChoi::DauMay,
+                maHoaCauHinhChap({ Phe::Do, QuanChap::XeTrai | QuanChap::MaPhai }));
+            van_.capNhatDongHo(301.0f);
+        }
+        else
+        {
+            van_.batDauMoi(CheDoChoi::HaiNguoi,
+                maHoaCauHinhChap({ Phe::Xanh, QuanChap::XeTrai | QuanChap::MaPhai }));
+            van_.thucHienNuocDi({ 6, 0 }, { 5, 0 });
+            van_.capNhatDongHo(301.0f);
+        }
         manHinh_ = ManHinh::KetQua;
     }
     else if (tuChupAnhKiemThu && !kiemThuMenu && !kiemThuChonVan && !kiemThuChonVanLuu)
@@ -231,7 +335,7 @@ int UngDung::chay()
         taiNguyen.taiBuocTiepTheo();
         if (GetKeyPressed() != 0 || IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
             IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) boQuaDangTai = true;
-        const Texture2D& canhTai = taiNguyen.canhMenu();
+        const Texture2D& canhTai = taiNguyen.nenGiaoDien();
         const Texture2D* nenTai = canhTai.id != 0 ? &canhTai : nullptr;
         veDangTai(nenTai, taiNguyen.tienDoTai());
         if (tuChupAnhKiemThu && kiemThuMenu && !daChupDangTai && nenTai)
@@ -243,7 +347,7 @@ int UngDung::chay()
     while (coThuMucTaiNguyen && !boQuaDangTai && !WindowShouldClose() &&
         GetTime() - batDauDangTai < 1.2)
     {
-        const Texture2D& canhTai = taiNguyen.canhMenu();
+        const Texture2D& canhTai = taiNguyen.nenGiaoDien();
         veDangTai(canhTai.id != 0 ? &canhTai : nullptr, 1.0f);
         if (GetKeyPressed() != 0 || IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
             IsMouseButtonPressed(MOUSE_BUTTON_RIGHT)) boQuaDangTai = true;
@@ -251,12 +355,14 @@ int UngDung::chay()
     const bool coTaiNguyen = taiNguyen.sanSang();
     if (!coThuMucTaiNguyen) veDangTai(nullptr, 0.0f);
     ManHinhMenuUi menuUi(taiNguyen);
+    menuUi.datSkinBanCo(caiDat_.skin);
     ManHinhGioiThieu gioiThieuUi(taiNguyen);
     ManHinhVanDau vanDauUi(taiNguyen);
     vanDauUi.datSkinBanCo(caiDat_.skin, caiDat_.latBanCo);
     ManHinhKetQua ketQuaUi(taiNguyen);
     ManHinhCaiDat caiDatUi(taiNguyen);
     ManHinhHuongDan huongDanUi(taiNguyen);
+    ManHinhXemLai xemLaiUi(taiNguyen);
     caiDatUi.dongBo(caiDat_);
     huongDanUi.mo();
     if (tuChupAnhKiemThu && kiemThuHuongDan) huongDanUi.datTrang(trangHuongDanKiemThu);
@@ -284,16 +390,30 @@ int UngDung::chay()
         thongBaoUi_ = text;
         hetHanThongBao_ = GetTime() + 3.5;
     };
-    auto apDungCaiDat = [this, &amThanh, &vanDauUi]()
+    auto veNutBangKeo = [&taiNguyen](Font font, Rectangle khung, const char* text)
+    {
+        const bool hover = CheckCollisionPointRec(GetMousePosition(), khung);
+        Ui::veBangKeo(taiNguyen.bangKeoConcept(), khung,
+            hover ? Color{ 255, 244, 174, 255 } : WHITE, -1.0f);
+        const float co = Ui::coChuVuaKhung(font, text, 20.0f, khung.width - 24.0f, 12.0f);
+        Ui::veChuVien(font, text,
+            khung.x + (khung.width - Ui::rongChu(font, text, co)) * 0.5f,
+            khung.y + (khung.height - co) * 0.43f, co, Color{ 24, 24, 26, 255 },
+            Color{ 248, 242, 218, 130 }, 1.0f);
+        return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+    };
+    auto apDungCaiDat = [this, &amThanh, &menuUi, &vanDauUi]()
     {
         banDich_.datNgonNgu(caiDat_.ngonNgu);
         amThanh.datAmLuongNhac(caiDat_.amLuongNhac, caiDat_.batNhac);
         amThanh.datAmLuongHieuUng(caiDat_.amLuongHieuUng, caiDat_.batHieuUng);
+        menuUi.datSkinBanCo(caiDat_.skin);
         vanDauUi.datSkinBanCo(caiDat_.skin, caiDat_.latBanCo);
     };
 
     std::vector<ThongTinVanLuu> mucVanLuu;
     int mucVanLuuChon = 0;
+    std::uint64_t dauVanDaLuu = dauTrangThaiVan(van_);
     bool coVanLuu = !LuuTruGame::docDanhSachVanLuu().empty();
     auto lamMoiDanhSachLuu = [&mucVanLuu, &mucVanLuuChon, &coVanLuu]()
     {
@@ -301,17 +421,55 @@ int UngDung::chay()
         coVanLuu = !mucVanLuu.empty();
         mucVanLuuChon = std::clamp(mucVanLuuChon, 0, std::max(0, static_cast<int>(mucVanLuu.size()) - 1));
     };
-    auto taiVan = [this, &thongBaoTam](const std::filesystem::path& tep)
+    auto taiVan = [this, &thongBaoTam, &dauVanDaLuu, &xemLaiUi, &amThanh](const std::filesystem::path& tep)
     {
         std::string loi;
         if (van_.tai(tep.string(), loi))
         {
+            amThanh.dungKetQua();
             ++theHeVan_;
             soNuocDaPhat_ = van_.lichSu().size();
-            manHinh_ = van_.daKetThuc() ? ManHinh::KetQua : ManHinh::TrongVan;
+            dauVanDaLuu = dauTrangThaiVan(van_);
+            if (van_.daKetThuc())
+            {
+                if (xemLaiUi.mo(tep, banDich_.ngonNgu() == NgonNgu::TiengViet, loi))
+                {
+                    manHinhTruocXemLai_ = ManHinh::ChonVanLuu;
+                    manHinh_ = ManHinh::XemLai;
+                }
+                else
+                {
+                    manHinh_ = ManHinh::KetQua;
+                }
+            }
+            else
+            {
+                manHinh_ = ManHinh::TrongVan;
+            }
             hienLichSu_ = false;
+            char thongBao[256]{};
+            std::snprintf(thongBao, sizeof(thongBao), banDich_.lay(KhoaChu::DaTaiVan), van_.tenVan().c_str());
+            thongBaoTam(thongBao);
+        }
+        else thongBaoTam(banDich_.lay(KhoaChu::LoiTai));
+    };
+    auto moXemLaiTep = [this, &xemLaiUi, &thongBaoTam, &amThanh](const std::filesystem::path& tep)
+    {
+        std::string loi;
+        if (xemLaiUi.mo(tep, banDich_.ngonNgu() == NgonNgu::TiengViet, loi))
+        {
+            amThanh.dungKetQua();
+            manHinhTruocXemLai_ = ManHinh::ChonVanLuu;
+            manHinh_ = ManHinh::XemLai;
         }
         else thongBaoTam(banDich_.lay(KhoaChu::KhongTheTai));
+    };
+    auto moXemLaiKetQua = [this, &xemLaiUi, &amThanh]()
+    {
+        if (!xemLaiUi.mo(van_, banDich_.ngonNgu() == NgonNgu::TiengViet)) return;
+        amThanh.dungKetQua();
+        manHinhTruocXemLai_ = ManHinh::KetQua;
+        manHinh_ = ManHinh::XemLai;
     };
     enum class LoaiHopThoai { Khong, XacNhanThoatVan, NhapTenLuu, DeNghiHoa };
     LoaiHopThoai loaiHopThoai = LoaiHopThoai::Khong;
@@ -323,12 +481,16 @@ int UngDung::chay()
     int theHeThongBaoDaXuLy = van_.thongBaoVan().theHe;
     bool daPhatAmKetQua = false;
 
-    auto luuVanVoiTen = [this, &thongBaoTam, &coVanLuu](const std::string& tenVan)
+    auto luuVanVoiTen = [this, &thongBaoTam, &coVanLuu, &dauVanDaLuu](const std::string& tenVan)
     {
         std::string loi;
         const std::filesystem::path tep = LuuTruGame::taoTepVanLuuMoi();
         const bool daLuu = van_.luu(tep.string(), tenVan, loi);
-        if (daLuu) coVanLuu = true;
+        if (daLuu)
+        {
+            coVanLuu = true;
+            dauVanDaLuu = dauTrangThaiVan(van_);
+        }
         thongBaoTam(banDich_.lay(daLuu ? KhoaChu::DaLuu : KhoaChu::LoiLuu));
         return daLuu;
     };
@@ -340,6 +502,23 @@ int UngDung::chay()
         thoatSauKhiLuu = thoatSau;
         loaiHopThoai = LoaiHopThoai::NhapTenLuu;
     };
+    if (tuChupAnhKiemThu)
+    {
+        if (hopThoaiKiemThu == HopThoaiKiemThu::Thoat)
+        {
+            mucHopThoai = 2;
+            loaiHopThoai = LoaiHopThoai::XacNhanThoatVan;
+        }
+        else if (hopThoaiKiemThu == HopThoaiKiemThu::Hoa)
+        {
+            van_.deNghiHoa(Phe::Do);
+            noiDungHopThoai = noiDungDeNghiHoa(banDich_, van_.tenDo());
+            mucHopThoai = 1;
+            loaiHopThoai = LoaiHopThoai::DeNghiHoa;
+        }
+        else if (hopThoaiKiemThu == HopThoaiKiemThu::LuuTen)
+            moNhapTenLuu(false);
+    }
     auto kichHoatMenu = [this, &lamMoiDanhSachLuu]()
     {
         switch (static_cast<MucMenuChinh>(mucChon_))
@@ -353,14 +532,15 @@ int UngDung::chay()
         case MucMenuChinh::SoLuong: break;
         }
     };
-    auto kichHoatChonVan = [this, &daPhatAmKetQua, &theHeThongBaoDaXuLy]()
+    auto kichHoatChonVan = [this, &daPhatAmKetQua, &theHeThongBaoDaXuLy, &amThanh]()
     {
         if (mucChon_ == 0)
             cheDoChon_ = cheDoChon_ == CheDoChoi::HaiNguoi ? CheDoChoi::DauMay : CheDoChoi::HaiNguoi;
         else if (mucChon_ == 1)
-            cauHinhChon_ = cauHinhChon_ == CauHinhCo::TieuChuan ? CauHinhCo::ChapXeDo : CauHinhCo::TieuChuan;
+            cauHinhChon_ = laCauHinhChap(cauHinhChon_) ? CauHinhCo::TieuChuan : CauHinhCo::ChapXeDo;
         else if (mucChon_ == 2)
         {
+            amThanh.dungKetQua();
             van_.batDauMoi(cheDoChon_, cauHinhChon_);
             van_.datThoiGianMoiBen(caiDat_.giayMoiBen);
             van_.datTenNguoiChoi(tenDoChon_, cheDoChon_ == CheDoChoi::DauMay ?
@@ -372,12 +552,28 @@ int UngDung::chay()
             hienLichSu_ = false;
             manHinh_ = ManHinh::TrongVan;
         }
-        else { manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
+        else if (mucChon_ == 3) { manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
+        else if (mucChon_ == 4)
+        {
+            CauHinhChap chap = giaiMaCauHinhChap(cauHinhChon_);
+            chap.phe = chap.phe == Phe::Do ? Phe::Xanh : Phe::Do;
+            cauHinhChon_ = maHoaCauHinhChap(chap);
+        }
+        else if (mucChon_ >= 5 && mucChon_ <= 10)
+        {
+            CauHinhChap chap = giaiMaCauHinhChap(cauHinhChon_);
+            const unsigned bit = 1u << static_cast<unsigned>(mucChon_ - 5);
+            const unsigned matNaMoi = chap.matNa ^ bit;
+            if (matNaMoi != 0) chap.matNa = matNaMoi;
+            cauHinhChon_ = maHoaCauHinhChap(chap);
+        }
     };
-    auto choiLai = [this, &daPhatAmKetQua, &theHeThongBaoDaXuLy]()
+    auto choiLai = [this, &daPhatAmKetQua, &theHeThongBaoDaXuLy, &amThanh]()
     {
+        amThanh.dungKetQua();
         const CheDoChoi cheDo = van_.cheDo();
-        const CauHinhCo cauHinh = van_.cauHinh();
+        const CauHinhCo cauHinh = van_.cauHinh() == CauHinhCo::TieuChuan
+            ? CauHinhCo::TieuChuan : maHoaCauHinhChap(van_.cauHinhChap());
         const std::string tenDo = van_.tenDo();
         const std::string tenXanh = van_.tenXanh();
         if (cheDo == CheDoChoi::TheCo)
@@ -396,11 +592,56 @@ int UngDung::chay()
         manHinh_ = ManHinh::TrongVan;
     };
 
-    if (tuChupAnhKiemThu && kiemThuChonVanLuu) lamMoiDanhSachLuu();
+    if (tuChupAnhKiemThu && kiemThuChonVanLuu)
+    {
+        lamMoiDanhSachLuu();
+        for (int i = static_cast<int>(mucVanLuu.size()); i < 7; ++i)
+        {
+            ThongTinVanLuu mau;
+            mau.tep = "shot-save-" + std::to_string(i + 1) + ".txt";
+            mau.ten = "Ván lưu " + std::to_string(i + 1);
+            mau.ngayLuu = "27/11/2026 20:" + std::to_string(10 + i);
+            mau.ketQua = i % 3 == 0 ? KetQuaVan::DoThang :
+                (i % 3 == 1 ? KetQuaVan::XanhThang : KetQuaVan::DangChoi);
+            mau.cheDo = i % 2 == 0 ? CheDoChoi::HaiNguoi : CheDoChoi::DauMay;
+            mau.tenDo = "Người chơi Đỏ";
+            mau.tenXanh = i % 2 == 0 ? "Người chơi Xanh" : "Máy";
+            mau.soNuoc = 12 + i * 7;
+            mucVanLuu.push_back(std::move(mau));
+        }
+        coVanLuu = true;
+    }
+
+    auto tuDongLuuKhiDongCuaSo = [this, &dauVanDaLuu]()
+    {
+        if (manHinh_ != ManHinh::TrongVan && manHinh_ != ManHinh::KetQua) return;
+        if (van_.lichSu().empty()) return;
+        const std::uint64_t dauHienTai = dauTrangThaiVan(van_);
+        if (dauHienTai == dauVanDaLuu) return;
+
+        const std::string tenVan = van_.tenVan().empty() ? tenVanMacDinh(van_) : van_.tenVan();
+        std::string loi;
+        const std::filesystem::path tepTuDong = LuuTruGame::taoTepVanLuuMoi();
+        if (van_.luu(tepTuDong.string(), tenVan, loi))
+        {
+            dauVanDaLuu = dauHienTai;
+            return;
+        }
+
+        loi.clear();
+        if (!van_.luu(LuuTruGame::tepLuuTuongThichCu().string(), tenVan, loi))
+            TraceLog(LOG_ERROR, "Khong the tu dong luu khi dong cua so: %s", loi.c_str());
+        else dauVanDaLuu = dauHienTai;
+    };
 
     int soKhungHinh = 0;
-    while (!thoat_ && !WindowShouldClose())
+    while (!thoat_)
     {
+        if (WindowShouldClose())
+        {
+            tuDongLuuKhiDongCuaSo();
+            break;
+        }
         amThanh.capNhat();
         bool daPhatBamNut = false;
         auto phatBamNut = [&amThanh, &daPhatBamNut]()
@@ -409,43 +650,15 @@ int UngDung::chay()
             amThanh.phatBamNut();
             daPhatBamNut = true;
         };
-        if (loaiHopThoai == LoaiHopThoai::NhapTenLuu &&
-            (IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_A))
+        bool vuaMoHopThoaiThoat = false;
+        bool daDongHopThoaiBangEsc = false;
+        if (loaiHopThoai == LoaiHopThoai::XacNhanThoatVan && IsKeyPressed(KEY_ESCAPE))
         {
-            tenVanDangNhap.clear();
-            dangChonTenVanMacDinh = false;
+            phatBamNut();
+            loaiHopThoai = LoaiHopThoai::Khong;
+            daDongHopThoaiBangEsc = true;
         }
-        if (loaiHopThoai == LoaiHopThoai::NhapTenLuu && IsKeyPressed(KEY_DELETE))
-        {
-            tenVanDangNhap.clear();
-            dangChonTenVanMacDinh = false;
-        }
-        if (loaiHopThoai == LoaiHopThoai::NhapTenLuu && dangChonTenVanMacDinh)
-        {
-            const int codepointDau = GetCharPressed();
-            if (codepointDau >= 32)
-            {
-                tenVanDangNhap.clear();
-                int codepoint = codepointDau;
-                while (codepoint > 0)
-                {
-                    if (codepoint >= 32 && GetCodepointCount(tenVanDangNhap.c_str()) < 32)
-                    {
-                        int soByte = 0;
-                        const char* utf8 = CodepointToUTF8(codepoint, &soByte);
-                        if (utf8 && soByte > 0) tenVanDangNhap.append(utf8, soByte);
-                    }
-                    codepoint = GetCharPressed();
-                }
-                dangChonTenVanMacDinh = false;
-            }
-            else if (IsKeyPressed(KEY_BACKSPACE))
-            {
-                tenVanDangNhap.clear();
-                dangChonTenVanMacDinh = false;
-            }
-        }
-        if (loaiHopThoai != LoaiHopThoai::Khong)
+        if (daDongHopThoaiBangEsc || loaiHopThoai != LoaiHopThoai::Khong)
         {
             // The dialog owns keyboard input until it resolves during drawing.
         }
@@ -466,6 +679,8 @@ int UngDung::chay()
                     mucVanLuuChon = (mucVanLuuChon + 1) % static_cast<int>(mucVanLuu.size());
                 if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
                 { phatBamNut(); taiVan(mucVanLuu[mucVanLuuChon].tep); }
+                if (IsKeyPressed(KEY_R))
+                { phatBamNut(); moXemLaiTep(mucVanLuu[mucVanLuuChon].tep); }
             }
             if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE))
             { phatBamNut(); manHinh_ = ManHinh::MenuChinh; mucChon_ = 1; }
@@ -474,8 +689,9 @@ int UngDung::chay()
         {
             if (oNhapTen_ < 0)
             {
-                if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + 3) % 4;
-                if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = (mucChon_ + 1) % 4;
+                const int soMuc = laCauHinhChap(cauHinhChon_) ? 11 : 4;
+                if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + soMuc - 1) % soMuc;
+                if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = (mucChon_ + 1) % soMuc;
                 if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) { phatBamNut(); kichHoatChonVan(); }
                 if (IsKeyPressed(KEY_ESCAPE) || IsKeyPressed(KEY_BACKSPACE))
                 { phatBamNut(); manHinh_ = ManHinh::MenuChinh; mucChon_ = 0; }
@@ -532,6 +748,7 @@ int UngDung::chay()
                     {
                         loaiHopThoai = LoaiHopThoai::XacNhanThoatVan;
                         mucHopThoai = 2;
+                        vuaMoHopThoaiThoat = true;
                     }
                 }
                 ViTri oChuot{};
@@ -573,6 +790,8 @@ int UngDung::chay()
                 if (!daPhatAmKetQua)
                 {
                     if (van_.ketQua() == KetQuaVan::Hoa) amThanh.phatHoa();
+                    else if (van_.cheDo() == CheDoChoi::DauMay &&
+                        van_.ketQua() == KetQuaVan::XanhThang) amThanh.phatThua();
                     else amThanh.phatThang();
                     daPhatAmKetQua = true;
                 }
@@ -582,12 +801,15 @@ int UngDung::chay()
         }
         else if (manHinh_ == ManHinh::KetQua)
         {
-            if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W) || IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = 1 - mucChon_;
+            if (IsKeyPressed(KEY_R)) { phatBamNut(); moXemLaiKetQua(); }
+            if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + 2) % 3;
+            if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = (mucChon_ + 1) % 3;
             if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
             {
                 phatBamNut();
                 if (mucChon_ == 0) choiLai();
-                else manHinh_ = ManHinh::MenuChinh;
+                else if (mucChon_ == 1) moXemLaiKetQua();
+                else { amThanh.dungKetQua(); manHinh_ = ManHinh::MenuChinh; }
                 mucChon_ = 0;
             }
         }
@@ -606,7 +828,7 @@ int UngDung::chay()
                         BoCucVanDau::nutGoiYNuocDi(GetScreenWidth(), GetScreenHeight()));
                 const auto tuongTac = vanDauUi.ve(van_, font, fontQuan, banDich_, hienLichSu_);
                 if (tuongTac.luuVan || tuongTac.doiLichSu || tuongTac.moHuongDan ||
-                    tuongTac.moCaiDat || tuongTac.hoanNuoc || tuongTac.xinThua ||
+                    tuongTac.moCaiDat || tuongTac.hoanNuoc || tuongTac.lamLai || tuongTac.xinThua ||
                     tuongTac.chapNhanHoa || tuongTac.veMenu || bamGoiYNuocDi ||
                     dangMoLopPhuTruoc != vanDauUi.dangMoModal()) phatBamNut();
                 const bool khoaBoiHopThoai = loaiHopThoai != LoaiHopThoai::Khong;
@@ -621,12 +843,18 @@ int UngDung::chay()
                 {
                     mucHopThoai = 2;
                     loaiHopThoai = LoaiHopThoai::XacNhanThoatVan;
+                    vuaMoHopThoaiThoat = true;
                 }
                 if (!khoaBoiHopThoai && manHinh_ == ManHinh::TrongVan && tuongTac.hoanNuoc)
                 {
                     ++theHeVan_;
                     if (van_.hoanNuoc()) { soNuocDaPhat_ = van_.lichSu().size(); thongBaoTam(banDich_.lay(KhoaChu::DaHoan)); }
                     else thongBaoTam(banDich_.lay(KhoaChu::KhongTheHoan));
+                }
+                if (!khoaBoiHopThoai && manHinh_ == ManHinh::TrongVan && tuongTac.lamLai)
+                {
+                    ++theHeVan_;
+                    if (van_.lamLai()) soNuocDaPhat_ = van_.lichSu().size();
                 }
                 if (!khoaBoiHopThoai && manHinh_ == ManHinh::TrongVan && tuongTac.xinThua)
                 { ++theHeVan_; van_.xinThua(); }
@@ -670,7 +898,7 @@ int UngDung::chay()
         else if (coTaiNguyen && manHinh_ == ManHinh::ChonVan)
         {
             if (const auto bam = menuUi.veChonVan(fontTieuDe, font, banDich_, mucChon_, cheDoChon_, cauHinhChon_,
-                tenDoChon_, tenXanhChon_, oNhapTen_))
+                tenDoChon_, tenXanhChon_, oNhapTen_, caiDat_.mucDoMay))
             { phatBamNut(); oNhapTen_ = -1; mucChon_ = *bam; kichHoatChonVan(); }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::CaiDat)
@@ -686,6 +914,11 @@ int UngDung::chay()
             if (tt.xemTruocHieuUng) amThanh.phatXemTruoc();
             if (tt.apDung) { phatBamNut(); caiDat_.luu(LuuTruGame::tepCaiDat()); thongBaoTam(banDich_.lay(KhoaChu::ApDung)); }
             if (tt.quayLai) { phatBamNut(); caiDat_.luu(LuuTruGame::tepCaiDat()); manHinh_ = manHinhTruocCaiDat_; }
+        }
+        else if (coTaiNguyen && manHinh_ == ManHinh::XemLai)
+        {
+            if (xemLaiUi.capNhatVaVe(fontTieuDe, font, fontQuan, banDich_, caiDat_.skin, caiDat_.latBanCo))
+            { phatBamNut(); manHinh_ = manHinhTruocXemLai_; }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::HuongDan)
         {
@@ -704,12 +937,13 @@ int UngDung::chay()
             {
                 phatBamNut();
                 if (*bam == 0) choiLai();
-                else manHinh_ = ManHinh::MenuChinh;
+                else if (*bam == 1) moXemLaiKetQua();
+                else { amThanh.dungKetQua(); manHinh_ = ManHinh::MenuChinh; }
                 mucChon_ = 0;
             }
         }
 
-        if (loaiHopThoai == LoaiHopThoai::XacNhanThoatVan)
+        if (loaiHopThoai == LoaiHopThoai::XacNhanThoatVan && !vuaMoHopThoaiThoat)
         {
             const std::vector<KhoaChu> nut{ KhoaChu::LuuVaThoat, KhoaChu::ThoatKhongLuu, KhoaChu::Huy };
             if (const auto chon = HopThoai::veXacNhan(fontTieuDe, font, banDich_,
@@ -721,6 +955,7 @@ int UngDung::chay()
                 {
                     ++theHeVan_;
                     loaiHopThoai = LoaiHopThoai::Khong;
+                    amThanh.dungKetQua();
                     manHinh_ = ManHinh::MenuChinh;
                     mucChon_ = 0;
                 }
@@ -730,7 +965,7 @@ int UngDung::chay()
         else if (loaiHopThoai == LoaiHopThoai::NhapTenLuu)
         {
             if (const auto xong = HopThoai::veNhapTen(fontTieuDe, font, banDich_,
-                KhoaChu::DatTenVanLuu, tenVanDangNhap))
+                KhoaChu::DatTenVanLuu, tenVanDangNhap, dangChonTenVanMacDinh))
             {
                 phatBamNut();
                 const bool canThoat = thoatSauKhiLuu;
@@ -740,6 +975,7 @@ int UngDung::chay()
                 if (canThoat && daLuu)
                 {
                     ++theHeVan_;
+                    amThanh.dungKetQua();
                     manHinh_ = ManHinh::MenuChinh;
                     mucChon_ = 0;
                 }
@@ -763,8 +999,9 @@ int UngDung::chay()
             const float co = 21;
             const float rong = Ui::rongChu(font, thongBaoUi_.c_str(), co) + 42;
             const Rectangle toast{ (GetScreenWidth() - rong) * 0.5f, GetScreenHeight() - 105.0f, rong, 48 };
-            DrawRectangleRounded(toast, 0.2f, 8, Color{ 20, 20, 24, 245 });
-            Ui::veChu(font, thongBaoUi_.c_str(), toast.x + 21, toast.y + 12, co, RAYWHITE);
+            Ui::veBangKeo(taiNguyen.bangKeoConcept(), toast, Color{ 244, 236, 202, 248 }, -1.0f);
+            Ui::veChuVien(font, thongBaoUi_.c_str(), toast.x + 21, toast.y + 12, co,
+                Color{ 24, 24, 26, 255 }, Color{ 250, 246, 226, 130 }, 1.0f);
         }
         else if (GetTime() >= hetHanThongBao_) thongBaoUi_.clear();
 

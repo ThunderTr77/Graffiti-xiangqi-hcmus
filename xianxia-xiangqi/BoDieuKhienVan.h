@@ -19,6 +19,45 @@ enum class CauHinhCo
     ChapXeDo
 };
 
+namespace QuanChap
+{
+constexpr unsigned XeTrai = 1u << 0;
+constexpr unsigned XePhai = 1u << 1;
+constexpr unsigned MaTrai = 1u << 2;
+constexpr unsigned MaPhai = 1u << 3;
+constexpr unsigned PhaoTrai = 1u << 4;
+constexpr unsigned PhaoPhai = 1u << 5;
+constexpr unsigned TatCa = XeTrai | XePhai | MaTrai | MaPhai | PhaoTrai | PhaoPhai;
+}
+
+struct CauHinhChap
+{
+    Phe phe = Phe::Do;
+    unsigned matNa = QuanChap::XeTrai;
+};
+
+inline bool laCauHinhChap(CauHinhCo cauHinh)
+{
+    return cauHinh != CauHinhCo::TieuChuan;
+}
+
+inline CauHinhChap giaiMaCauHinhChap(CauHinhCo cauHinh)
+{
+    const int ma = static_cast<int>(cauHinh);
+    if (ma <= static_cast<int>(CauHinhCo::ChapXeDo)) return {};
+    const int giaTri = ma - 2;
+    return { giaTri >= 64 ? Phe::Xanh : Phe::Do,
+        static_cast<unsigned>(giaTri % 64) + 1u };
+}
+
+inline CauHinhCo maHoaCauHinhChap(CauHinhChap cauHinh)
+{
+    unsigned matNa = cauHinh.matNa & QuanChap::TatCa;
+    if (matNa == 0) matNa = QuanChap::XeTrai;
+    const int ma = 1 + static_cast<int>(matNa) + (cauHinh.phe == Phe::Xanh ? 64 : 0);
+    return static_cast<CauHinhCo>(ma);
+}
+
 enum class KetQuaVan
 {
     DangChoi,
@@ -55,6 +94,7 @@ public:
     const ThongBaoVan& thongBaoVan() const;
     CheDoChoi cheDo() const;
     CauHinhCo cauHinh() const;
+    const CauHinhChap& cauHinhChap() const;
     KetQuaVan ketQua() const;
     float thoiGianDo() const;
     float thoiGianXanh() const;
@@ -110,6 +150,7 @@ private:
     BanCo banCo_;
     CheDoChoi cheDo_ = CheDoChoi::HaiNguoi;
     CauHinhCo cauHinh_ = CauHinhCo::TieuChuan;
+    CauHinhChap cauHinhChap_{};
     KetQuaVan ketQua_ = KetQuaVan::DangChoi;
     Phe luot_ = Phe::Do;
     ViTri conTro_{ 9, 0 };

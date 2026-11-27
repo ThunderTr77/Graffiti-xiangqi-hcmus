@@ -20,6 +20,7 @@ enum class ManHinh
     HuongDan,
     GioiThieu,
     ChonVanLuu,
+    XemLai,
     KetQua
 };
 
@@ -27,7 +28,8 @@ enum class CheDoChay
 {
     Choi,
     KiemThuLuat,
-    KiemThuGiaoDien
+    KiemThuGiaoDien,
+    KiemThuPhongCach
 };
 
 enum class AnhKiemThu
@@ -48,6 +50,7 @@ struct TuyChonUngDung
     CheDoChay cheDo = CheDoChay::Choi;
     AnhKiemThu anhKiemThu = AnhKiemThu::Khong;
     bool tiengAnh = false;
+    bool coChapKiemThu = false;
     int trangHuongDan = 0;
     int rongCuaSo = 0;
     int caoCuaSo = 0;
@@ -80,6 +83,7 @@ private:
     ManHinh manHinh_ = ManHinh::MenuChinh;
     ManHinh manHinhTruocCaiDat_ = ManHinh::MenuChinh;
     ManHinh manHinhTruocHuongDan_ = ManHinh::MenuChinh;
+    ManHinh manHinhTruocXemLai_ = ManHinh::MenuChinh;
     CheDoChoi cheDoChon_ = CheDoChoi::HaiNguoi;
     CauHinhCo cauHinhChon_ = CauHinhCo::TieuChuan;
     std::string tenDoChon_;

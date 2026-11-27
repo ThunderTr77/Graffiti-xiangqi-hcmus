@@ -32,7 +32,9 @@ public:
 
     const Texture2D& banCoSkin(SkinBanCo skin) const;
     const Texture2D& quanSkin(SkinBanCo skin, Phe phe) const;
+    bool coQuanSkin(SkinBanCo skin, Phe phe) const;
     const Texture2D& logo() const;
+    const Texture2D& logoXiangqi() const;
 
     const Texture2D& banCo() const;
     Rectangle khungAnhBanCo() const;
@@ -47,6 +49,8 @@ public:
     const Texture2D& khungHud() const;
     const Texture2D& bangGiay() const;
     const Texture2D& canhMenu() const;
+    const Texture2D& nenMenuHero() const;
+    const Texture2D& nenMenuHeroDoc() const;
     const Texture2D& anhHuongDanSach() const;
     const Texture2D& muiTenQuayLai() const;
     const Texture2D& nutMenuPlay() const;
@@ -55,6 +59,24 @@ public:
     const Texture2D& nutMenuSetting() const;
     const Texture2D& nutMenuExit() const;
     const Texture2D& nutLuuVan() const;
+    const Texture2D& nutXinThuaConcept() const;
+    const Texture2D& nutCauHoaConcept() const;
+    const Texture2D& nutHoanNuocConcept() const;
+    const Texture2D& nutLamLaiConcept() const;
+    const Texture2D& nutGoiYConcept() const;
+    const Texture2D& nutMenuPhuConcept() const;
+    const Texture2D& khungNguoiChoiConcept() const;
+    const Texture2D& nutLuuConcept() const;
+    const Texture2D& nutMacDinhConcept() const;
+    const Texture2D& congTacConcept() const;
+    const Texture2D& nhanAmThanhConcept() const;
+    const Texture2D& thePvpConcept() const;
+    const Texture2D& theMayConcept() const;
+    const Texture2D& bangDoKhoConcept() const;
+    const Texture2D& nutLichSuConcept() const;
+    const Texture2D& tamBeTongConcept() const;
+    const Texture2D& theGiayConcept() const;
+    const Texture2D& bangKeoConcept() const;
 
 private:
     bool taiTexture(const std::filesystem::path& tep, Texture2D& dich, Rectangle* khungAlpha = nullptr);
@@ -74,6 +96,8 @@ private:
     Texture2D khungHud_{};
     Texture2D bangGiay_{};
     Texture2D canhMenu_{};
+    Texture2D nenMenuHero_{};
+    Texture2D nenMenuHeroDoc_{};
     Texture2D anhHuongDanSach_{};
     Texture2D muiTenQuayLai_{};
     Texture2D nutMenuPlay_{};
@@ -82,6 +106,24 @@ private:
     Texture2D nutMenuSetting_{};
     Texture2D nutMenuExit_{};
     Texture2D nutLuuVan_{};
+    Texture2D nutXinThuaConcept_{};
+    Texture2D nutCauHoaConcept_{};
+    Texture2D nutHoanNuocConcept_{};
+    Texture2D nutLamLaiConcept_{};
+    Texture2D nutGoiYConcept_{};
+    Texture2D nutMenuPhuConcept_{};
+    Texture2D khungNguoiChoiConcept_{};
+    Texture2D nutLuuConcept_{};
+    Texture2D nutMacDinhConcept_{};
+    Texture2D congTacConcept_{};
+    Texture2D nhanAmThanhConcept_{};
+    Texture2D thePvpConcept_{};
+    Texture2D theMayConcept_{};
+    Texture2D bangDoKhoConcept_{};
+    Texture2D nutLichSuConcept_{};
+    Texture2D tamBeTongConcept_{};
+    Texture2D theGiayConcept_{};
+    Texture2D bangKeoConcept_{};
     Font fontTieuDe_{};
     Font fontNoiDung_{};
     Font fontNoiDungDam_{};
@@ -94,6 +136,7 @@ private:
     std::array<Texture2D, static_cast<std::size_t>(SkinBanCo::SoLuong)> quanDoTheoSkin_{};
     std::array<Texture2D, static_cast<std::size_t>(SkinBanCo::SoLuong)> quanXanhTheoSkin_{};
     Texture2D logo_{};
+    Texture2D logoXiangqi_{};
     int buocTai_ = 0;
     bool cacBuocTaiThanhCong_ = false;
     bool sanSang_ = false;

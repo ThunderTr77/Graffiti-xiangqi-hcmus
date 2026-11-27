@@ -45,29 +45,19 @@ Rectangle noiDungHuongDan(int w, int h)
     return { le, y, w - le * 2.0f, quayLai.y - y - 10.0f };
 }
 
-void vePanel(Rectangle r, Color vien)
+void vePanel(const TaiNguyenGame& taiNguyen, Rectangle r, Color nhan)
 {
-    DrawRectangleRounded({ r.x + 4.0f, r.y + 5.0f, r.width, r.height }, 0.06f, 8,
-        Color{ 0, 0, 0, 130 });
-    DrawRectangleRounded(r, 0.06f, 8, Color{ 17, 20, 24, 246 });
-    DrawRectangleRoundedLinesEx(r, 0.06f, 8, 2.0f, vien);
+    DrawRectangle(static_cast<int>(r.x + 5), static_cast<int>(r.y + 7),
+        static_cast<int>(r.width), static_cast<int>(r.height), Color{ 0, 0, 0, 90 });
+    if (!Ui::veKhung9(taiNguyen.theGiayConcept(), r, WHITE, 0.15f))
+        DrawRectangle(static_cast<int>(r.x), static_cast<int>(r.y),
+            static_cast<int>(r.width), static_cast<int>(r.height), Color{ 239, 235, 220, 250 });
+    const float leTrong = std::clamp(std::min(r.width, r.height) * 0.075f, 6.0f, 12.0f);
+    DrawRectangle(static_cast<int>(r.x + leTrong), static_cast<int>(r.y + 4.0f),
+        static_cast<int>(std::min(r.width * 0.33f, 220.0f)), 5, nhan);
 }
 
-void veTheNoiDung(Font fontTieuDe, Font fontNoiDung, const BanDich& d, Rectangle r,
-    KhoaChu tieuDe, KhoaChu noiDung, Color mau)
-{
-    vePanel(r, mau);
-    const float le = std::clamp(std::min(r.width * 0.045f, r.height * 0.12f), 8.0f, 22.0f);
-    const float coTieuDe = Ui::coChuVuaKhung(fontTieuDe, d.lay(tieuDe),
-        std::clamp(r.height * 0.18f, 16.0f, 30.0f), r.width - le * 2.0f, 14.0f);
-    Ui::veChu(fontTieuDe, d.lay(tieuDe), r.x + le, r.y + le, coTieuDe, mau);
-    const float khoang = std::clamp(r.height * 0.07f, 5.0f, 12.0f);
-    const float coNoiDung = std::clamp(std::min(r.width * 0.038f, r.height * 0.17f), 12.0f, 21.0f);
-    Ui::veDoanChu(fontNoiDung, d.lay(noiDung),
-        { r.x + le, r.y + le + coTieuDe + khoang, r.width - le * 2.0f,
-            r.height - le * 2.0f - coTieuDe - khoang }, coNoiDung, 1.30f,
-        Color{ 241, 241, 236, 255 });
-}
+
 
 void veQuanMinhHoa(const TaiNguyenGame& taiNguyen, LoaiQuan loai, Rectangle r)
 {
@@ -95,28 +85,97 @@ void veQuanMinhHoa(const TaiNguyenGame& taiNguyen, LoaiQuan loai, Rectangle r)
 void veDongQuan(const TaiNguyenGame& taiNguyen, Font font, const BanDich& d,
     Rectangle r, int i)
 {
-    const Color mau = i % 2 == 0 ? Color{ 244, 194, 61, 255 } : Color{ 54, 216, 205, 255 };
-    vePanel(r, Color{ mau.r, mau.g, mau.b, 210 });
+    const Color mau = i % 2 == 0 ? Ui::VangHoPhach : Ui::XanhNgoc;
+    vePanel(taiNguyen, r, mau);
     const float le = std::clamp(r.height * 0.11f, 6.0f, 10.0f);
-    const float kichQuan = std::min(r.height - le * 2.0f, std::clamp(r.width * 0.18f, 42.0f, 70.0f));
-    veQuanMinhHoa(taiNguyen, LoaiQuanTheoDong[i], { r.x + le, r.y + le, kichQuan, kichQuan });
-    const float co = std::clamp(r.height * 0.21f, 12.0f, 17.0f);
-    Ui::veDoanChu(font, d.lay(LuatQuan[i]),
-        { r.x + le + kichQuan + 10.0f, r.y + le,
-            r.width - kichQuan - le * 2.0f - 10.0f, r.height - le * 2.0f },
-        co, 1.28f, Color{ 247, 247, 241, 255 });
+    const float kichQuan = std::min(r.height - le * 2.0f, std::clamp(r.width * 0.16f, 40.0f, 68.0f));
+    veQuanMinhHoa(taiNguyen, LoaiQuanTheoDong[i], { r.x + le + 6.0f, r.y + (r.height - kichQuan) * 0.5f, kichQuan, kichQuan });
+    const float co = GetScreenWidth() >= 760 ? 22.5f : std::clamp(r.height * 0.22f, 13.0f, 16.0f);
+    const float xChu = r.x + le + kichQuan + 20.0f;
+    const float rongChu = r.width - (xChu - r.x) - 16.0f;
+    const Rectangle vungChu{ xChu, r.y + 4.0f, rongChu, r.height - 8.0f };
+    Ui::veDoanChuCanGiua(font, d.lay(LuatQuan[i]), vungChu, co, 1.35f, Ui::MucDen);
 }
 
-bool veTab(Font font, Rectangle r, const char* text, bool chon)
+void veTheHuongDan(const TaiNguyenGame& taiNguyen, Font fontTieuDe, Font fontNoiDung,
+    const BanDich& d, Rectangle r, KhoaChu tieuDe, KhoaChu noiDung, Color mauNhan)
+{
+    DrawRectangle(static_cast<int>(r.x + 6), static_cast<int>(r.y + 8),
+        static_cast<int>(r.width), static_cast<int>(r.height), Color{ 0, 0, 0, 110 });
+
+    const Texture2D& texPaper = taiNguyen.theGiayConcept();
+    if (texPaper.id != 0)
+    {
+        DrawTexturePro(texPaper,
+            { 0, 0, static_cast<float>(texPaper.width), static_cast<float>(texPaper.height) },
+            r, {}, 0.0f, WHITE);
+    }
+    else
+    {
+        DrawRectangleRec(r, Color{ 239, 235, 220, 250 });
+        DrawRectangleLinesEx(r, 2.0f, Color{ 60, 58, 52, 255 });
+    }
+
+    DrawRectangleRec({ r.x + r.width * 0.16f, r.y + 6.0f, r.width * 0.35f, 5.0f }, mauNhan);
+
+    // Header rect based on antigravity-art-m3b: [159, 138, 580, 90] out of 944x800
+    const Rectangle vungTieuDe{
+        r.x + r.width * (159.0f / 944.0f),
+        r.y + r.height * (138.0f / 800.0f),
+        r.width * (580.0f / 944.0f),
+        r.height * (90.0f / 800.0f)
+    };
+
+    const char* strTieuDe = d.lay(tieuDe);
+    const float coTieuDe = Ui::coChuVuaKhung(fontTieuDe, strTieuDe,
+        std::clamp(vungTieuDe.height * 0.75f, 16.0f, 28.0f), vungTieuDe.width - 12.0f, 14.0f);
+    Ui::veChuVien(fontTieuDe, strTieuDe,
+        vungTieuDe.x + (vungTieuDe.width - Ui::rongChu(fontTieuDe, strTieuDe, coTieuDe)) * 0.5f,
+        vungTieuDe.y + (vungTieuDe.height - coTieuDe) * 0.44f, coTieuDe,
+        Ui::TrangKem, Ui::DenBong, 2.0f);
+
+    // Label rect based on antigravity-art-m3b: [134, 234, 630, 506] out of 944x800
+    // Strictly bounds text to the right of left icons and left of doodles
+    const Rectangle vungNoiDung{
+        r.x + r.width * (134.0f / 944.0f) + 12.0f,
+        r.y + r.height * (234.0f / 800.0f) + 10.0f,
+        r.width * (630.0f / 944.0f) - 24.0f,
+        r.height * (506.0f / 800.0f) - 10.0f
+    };
+
+    const int w = GetScreenWidth();
+    const float coNoiDung = w < 700
+        ? std::clamp(vungNoiDung.height * 0.09f, 14.0f, 17.0f)
+        : std::clamp(vungNoiDung.width * 0.065f, 26.0f, 29.0f);
+
+    Ui::veDoanChuCanGiua(fontNoiDung, d.lay(noiDung), vungNoiDung, coNoiDung, 1.62f, Ui::MucDen);
+}
+
+bool veTab(const TaiNguyenGame& taiNguyen, Font font, Rectangle r, const char* text, bool chon)
 {
     const bool hover = CheckCollisionPointRec(GetMousePosition(), r);
-    DrawRectangleRounded(r, 0.13f, 7, chon ? Color{ 200, 243, 29, 255 } : Color{ 15, 17, 20, 238 });
-    DrawRectangleRoundedLinesEx(r, 0.13f, 7, chon ? 3.0f : 1.5f,
-        chon ? Color{ 250, 255, 220, 255 } : Color{ 120, 128, 132, 225 });
-    const float co = Ui::coChuVuaKhung(font, text, std::clamp(r.height * 0.42f, 14.0f, 20.0f),
-        r.width - 14.0f, 11.0f);
-    Ui::veChu(font, text, r.x + (r.width - Ui::rongChu(font, text, co)) * 0.5f,
-        r.y + (r.height - co) * 0.46f, co, chon ? Color{ 19, 21, 22, 255 } : RAYWHITE);
+    const Color mauBangKeo = chon
+        ? Ui::VangChanh
+        : (hover ? Color{ 245, 238, 205, 255 } : Color{ 220, 208, 175, 245 });
+
+    Ui::veBangKeo(taiNguyen.bangKeoConcept(), r, mauBangKeo, chon ? -1.0f : 0.8f);
+
+    const int w = GetScreenWidth();
+    const float coMongMuon = w < 700 ? 17.0f : 24.0f;
+    const float co = Ui::coChuVuaKhung(font, text, coMongMuon, r.width - 16.0f, w < 700 ? 12.0f : 22.0f);
+
+    const Color mauChu = chon ? Ui::MucDen : Color{ 38, 36, 32, 255 };
+    const Color mauVien = chon ? Color{ 255, 255, 255, 220 } : Color{ 250, 245, 225, 140 };
+
+    Ui::veChuVien(font, text,
+        r.x + (r.width - Ui::rongChu(font, text, co)) * 0.5f,
+        r.y + (r.height - co) * 0.46f, co, mauChu, mauVien, chon ? 1.5f : 1.0f);
+
+    if (chon)
+    {
+        DrawRectangleRec({ r.x + 10.0f, r.y + r.height - 4.5f, r.width - 20.0f, 4.5f }, Ui::VangChanh);
+        DrawRectangleLinesEx({ r.x + 9.0f, r.y + r.height - 5.5f, r.width - 18.0f, 6.5f }, 1.0f, Ui::DenBong);
+    }
     return hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
 }
 }
@@ -134,33 +193,54 @@ TuongTacHuongDan ManHinhHuongDan::capNhatVaVe(Font font, const BanDich& d)
     if (IsKeyPressed(KEY_LEFT) || IsKeyPressed(KEY_A) || IsKeyPressed(KEY_PAGE_UP)) trang_ = (trang_ + 2) % 3;
 
     const int w = GetScreenWidth(), h = GetScreenHeight();
-    Ui::veNenPhuKin(taiNguyen_.anhHuongDanSach(), Color{ 4, 6, 9, 185 }, 0.5f, 0.5f);
+    Ui::veNenPhuKin(taiNguyen_.nenGiaoDien(), Color{ 4, 6, 9, 118 }, 0.5f, 0.5f);
     const Font fontTieuDe = taiNguyen_.fontTieuDe();
     const char* title = d.lay(KhoaChu::TieuDeHuongDan);
     const float coTitle = Ui::coChuVuaKhung(fontTieuDe, title, w < 700 ? 35.0f : 50.0f,
         w - 24.0f, 26.0f);
-    Ui::veChu(fontTieuDe, title, (w - Ui::rongChu(fontTieuDe, title, coTitle)) * 0.5f,
-        w < 700 ? 13.0f : 18.0f, coTitle, Color{ 248, 245, 230, 255 });
+    Ui::veChuVien(fontTieuDe, title, (w - Ui::rongChu(fontTieuDe, title, coTitle)) * 0.5f,
+        w < 700 ? 13.0f : 18.0f, coTitle, Color{ 248, 245, 230, 255 }, BLACK, 3.0f);
 
-    const float leTab = w < 700 ? 8.0f : std::max(28.0f, w * 0.18f);
-    const float khoang = 7.0f;
+    const float leTab = w < 700 ? 8.0f : std::clamp(w * 0.08f, 24.0f, 80.0f);
+    const float khoang = 8.0f;
     const float yTab = w < 700 ? 67.0f : 76.0f;
-    const float caoTab = w < 700 ? 48.0f : 52.0f;
+    const float caoTab = w < 700 ? 46.0f : 56.0f;
     const float rongTab = (w - leTab * 2.0f - khoang * 2.0f) / 3.0f;
     for (int i = 0; i < 3; ++i)
-        if (veTab(fontTieuDe, { leTab + i * (rongTab + khoang), yTab, rongTab, caoTab },
+        if (veTab(taiNguyen_, fontTieuDe, { leTab + i * (rongTab + khoang), yTab, rongTab, caoTab },
             d.lay(TieuDeTrang[i]), trang_ == i)) trang_ = i;
 
     const Rectangle noiDung = noiDungHuongDan(w, h);
+    const Rectangle tamBeTong{ noiDung.x - 9.0f, noiDung.y - 9.0f,
+        noiDung.width + 18.0f, noiDung.height + 18.0f };
+    Ui::veKhung9(taiNguyen_.tamBeTongConcept(), tamBeTong, WHITE, 0.105f);
     if (trang_ == 0)
     {
-        const float khoangDoc = 10.0f;
-        const float caoThe = (noiDung.height - khoangDoc) * 0.5f;
-        veTheNoiDung(fontTieuDe, font, d, { noiDung.x, noiDung.y, noiDung.width, caoThe },
-            KhoaChu::MucTieu, KhoaChu::MucTieuNoiDung, Color{ 244, 194, 61, 255 });
-        veTheNoiDung(fontTieuDe, font, d,
-            { noiDung.x, noiDung.y + caoThe + khoangDoc, noiDung.width, caoThe },
-            KhoaChu::LuotVaBatQuan, KhoaChu::LuotVaBatQuanNoiDung, Color{ 54, 216, 205, 255 });
+        const bool haiCot = w >= 760;
+        if (haiCot)
+        {
+            const float khoangThe = 18.0f;
+            const float rongThe = (noiDung.width - khoangThe) * 0.5f;
+            const float caoThe = std::min(noiDung.height, std::max(250.0f, h * 0.48f));
+            const float yThe = noiDung.y + (noiDung.height - caoThe) * 0.5f;
+            veTheHuongDan(taiNguyen_, fontTieuDe, font, d,
+                { noiDung.x, yThe, rongThe, caoThe },
+                KhoaChu::MucTieu, KhoaChu::MucTieuNoiDung, Ui::VangHoPhach);
+            veTheHuongDan(taiNguyen_, fontTieuDe, font, d,
+                { noiDung.x + rongThe + khoangThe, yThe, rongThe, caoThe },
+                KhoaChu::LuotVaBatQuan, KhoaChu::LuotVaBatQuanNoiDung, Ui::XanhNgoc);
+        }
+        else
+        {
+            const float khoangDoc = 10.0f;
+            const float caoThe = (noiDung.height - khoangDoc) * 0.5f;
+            veTheHuongDan(taiNguyen_, fontTieuDe, font, d,
+                { noiDung.x, noiDung.y, noiDung.width, caoThe },
+                KhoaChu::MucTieu, KhoaChu::MucTieuNoiDung, Ui::VangHoPhach);
+            veTheHuongDan(taiNguyen_, fontTieuDe, font, d,
+                { noiDung.x, noiDung.y + caoThe + khoangDoc, noiDung.width, caoThe },
+                KhoaChu::LuotVaBatQuan, KhoaChu::LuotVaBatQuanNoiDung, Ui::XanhNgoc);
+        }
     }
     else if (trang_ == 1)
     {
@@ -174,9 +254,10 @@ TuongTacHuongDan ManHinhHuongDan::capNhatVaVe(Font font, const BanDich& d)
         {
             const int cot = haiCot ? i % 2 : 0;
             const int hang = haiCot ? i / 2 : i;
+            const float rongThe = haiCot && i == 6 ? noiDung.width : rongDong;
             veDongQuan(taiNguyen_, font, d,
                 { noiDung.x + cot * (rongDong + khoangDong), noiDung.y + hang * (caoDong + khoangDong),
-                    rongDong, caoDong }, i);
+                    rongThe, caoDong }, i);
         }
     }
     else
@@ -184,14 +265,29 @@ TuongTacHuongDan ManHinhHuongDan::capNhatVaVe(Font font, const BanDich& d)
         const std::array<KhoaChu, 3> tieuDe{ KhoaChu::DieuKhien, KhoaChu::LuuTaiLichSu, KhoaChu::PhimNhanh };
         const std::array<KhoaChu, 3> vanBan{ KhoaChu::DieuKhienNoiDung, KhoaChu::LuuTaiLichSuNoiDung,
             KhoaChu::DieuKhienNgan };
-        const std::array<Color, 3> mau{ Color{ 54, 216, 205, 255 }, Color{ 244, 194, 61, 255 },
-            Color{ 222, 91, 77, 255 } };
-        const float khoangThe = 8.0f;
-        const float caoThe = (noiDung.height - khoangThe * 2.0f) / 3.0f;
-        for (int i = 0; i < 3; ++i)
-            veTheNoiDung(fontTieuDe, font, d,
-                { noiDung.x, noiDung.y + i * (caoThe + khoangThe), noiDung.width, caoThe },
-                tieuDe[i], vanBan[i], mau[i]);
+        const std::array<Color, 3> mau{ Ui::XanhNgoc, Ui::VangHoPhach, Ui::DoSon };
+
+        const bool baCot = w >= 760;
+        if (baCot)
+        {
+            const float khoangThe = 14.0f;
+            const float rongThe = (noiDung.width - khoangThe * 2.0f) / 3.0f;
+            const float caoThe = std::min(noiDung.height, std::max(270.0f, h * 0.50f));
+            const float yThe = noiDung.y + (noiDung.height - caoThe) * 0.5f;
+            for (int i = 0; i < 3; ++i)
+                veTheHuongDan(taiNguyen_, fontTieuDe, font, d,
+                    { noiDung.x + i * (rongThe + khoangThe), yThe, rongThe, caoThe },
+                    tieuDe[i], vanBan[i], mau[i]);
+        }
+        else
+        {
+            const float khoangThe = 8.0f;
+            const float caoThe = (noiDung.height - khoangThe * 2.0f) / 3.0f;
+            for (int i = 0; i < 3; ++i)
+                veTheHuongDan(taiNguyen_, fontTieuDe, font, d,
+                    { noiDung.x, noiDung.y + i * (caoThe + khoangThe), noiDung.width, caoThe },
+                    tieuDe[i], vanBan[i], mau[i]);
+        }
     }
 
     if (NutQuayLai::ve(taiNguyen_.muiTenQuayLai(), font, d)) kq.quayLai = true;

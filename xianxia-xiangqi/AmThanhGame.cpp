@@ -3,8 +3,11 @@
 #include "DuongDanTaiNguyen.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <vector>
 
 namespace
@@ -12,7 +15,8 @@ namespace
 Sound taoTiengTongHop(int loai)
 {
     constexpr unsigned int tanSo = 44100;
-    const unsigned int soMau = loai == 1 ? 13230u : (loai == 2 ? 11025u : 6615u);
+    const unsigned int soMau = loai == 1 ? 13230u :
+        (loai == 2 ? 11025u : (loai == 4 ? 17640u : 6615u));
     std::vector<float> mau(soMau);
     unsigned int nhieu = 0x91e10da5u;
     for (unsigned int i = 0; i < soMau; ++i)
@@ -29,9 +33,13 @@ Sound taoTiengTongHop(int loai)
         else if (loai == 2)
             giaTri = std::exp(-7.0f * t) * (0.5f * std::sin(2.0f * PI * 392.0f * t) +
                 0.5f * std::sin(2.0f * PI * 440.0f * t));
-        else
+        else if (loai == 3)
             giaTri = std::exp(-12.0f * t) * (0.65f * std::sin(2.0f * PI * 880.0f * t) +
                 0.35f * std::sin(2.0f * PI * 1320.0f * t));
+        else
+            giaTri = std::exp(-4.8f * t) * (0.42f * std::sin(2.0f * PI * 523.25f * t) +
+                0.34f * std::sin(2.0f * PI * 659.25f * t) +
+                0.24f * std::sin(2.0f * PI * 783.99f * t));
         mau[i] = 0.72f * giaTri;
     }
     Wave wave{ soMau, tanSo, 32, 1, mau.data() };
@@ -41,6 +49,45 @@ Sound taoTiengTongHop(int loai)
 void phatNeuCo(const Sound& sound, bool coTieng, bool bat, float amLuong)
 {
     if (coTieng && bat && amLuong > 0.0f) PlaySound(sound);
+}
+
+void uuTienTepAmThanh(Sound& sound, bool& coTieng, const std::filesystem::path& tep)
+{
+    if (!std::filesystem::exists(tep)) return;
+    Sound tuTep = LoadSound(tep.string().c_str());
+    if (tuTep.frameCount == 0) return;
+    if (coTieng) UnloadSound(sound);
+    sound = tuTep;
+    coTieng = true;
+}
+
+void ghiNhatKyKetQua(const char* suKien, unsigned int soKhung, float amLuong,
+    bool yeuCauPhat, bool batNhac, bool batHieuUng, float amLuongNhac,
+    float amLuongHieuUng, bool coNhacNen)
+{
+    char* tep = nullptr;
+    std::size_t doDai = 0;
+    if (_dupenv_s(&tep, &doDai, "XQ_AUDIO_LOG") != 0 || !tep || doDai <= 1)
+    {
+        std::free(tep);
+        return;
+    }
+    std::ofstream out(tep, std::ios::app);
+    std::free(tep);
+    if (!out) return;
+    const auto luc = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    out << "time_ms=" << luc
+        << " event=" << suKien
+        << " frameCount=" << soKhung
+        << " volume=" << amLuong
+        << " play_requested=" << (yeuCauPhat ? 1 : 0)
+        << " music_enabled=" << (batNhac ? 1 : 0)
+        << " sfx_enabled=" << (batHieuUng ? 1 : 0)
+        << " music_volume=" << amLuongNhac
+        << " sfx_volume=" << amLuongHieuUng
+        << " background_loaded=" << (coNhacNen ? 1 : 0)
+        << '\n';
 }
 }
 
@@ -86,6 +133,8 @@ bool AmThanhGame::khoiTao()
     coTiengBamNut_ = tiengBamNut_.frameCount > 0;
     tiengAnQuan_ = taoTiengTongHop(0);
     coTiengAnQuan_ = tiengAnQuan_.frameCount > 0;
+    tiengThang_ = taoTiengTongHop(4);
+    coTiengThang_ = tiengThang_.frameCount > 0;
     tiengThua_ = taoTiengTongHop(1);
     coTiengThua_ = tiengThua_.frameCount > 0;
     tiengHoa_ = taoTiengTongHop(2);
@@ -106,25 +155,59 @@ bool AmThanhGame::khoiTao()
         const auto tepThang = *goc / "asset" / "Sound Effect" / "win sound.mp3";
         if (std::filesystem::exists(tepThang))
         {
-            tiengThang_ = LoadSound(tepThang.string().c_str());
-            coTiengThang_ = tiengThang_.frameCount > 0;
+            nhacThang_ = LoadMusicStream(tepThang.string().c_str());
+            coNhacThang_ = nhacThang_.frameCount > 0;
+            if (coNhacThang_)
+            {
+                nhacThang_.looping = true;
+                SetMusicVolume(nhacThang_, batNhac_ ? amLuongNhac_ : 0.0f);
+            }
         }
+        uuTienTepAmThanh(tiengThua_, coTiengThua_,
+            *goc / "asset" / "Sound Effect" / "lose sound.wav");
+        uuTienTepAmThanh(tiengHoa_, coTiengHoa_,
+            *goc / "asset" / "Sound Effect" / "draw sound.wav");
+        // Hai tep WAV thay the duoc nap sau am thanh du phong, nen phai dat lai
+        // volume tren chinh Sound moi ngay tai day.
+        if (coTiengThua_) SetSoundVolume(tiengThua_, amLuongKetQua());
+        if (coTiengHoa_) SetSoundVolume(tiengHoa_, amLuongKetQua());
     }
+    capNhatAmLuongKetQua();
     datAmLuongHieuUng(amLuongHieuUng_, batHieuUng_);
     return coTiengBamNut_ || coTiengDatQuan_ || coTiengAnQuan_ || coTiengThang_ ||
-        coTiengThua_ || coTiengHoa_ || coTiengChieu_ || coNhacNen_;
+        coTiengThua_ || coTiengHoa_ || coTiengChieu_ || coNhacNen_ || coNhacThang_;
 }
 
 void AmThanhGame::capNhat()
 {
-    if (coNhacNen_) UpdateMusicStream(nhacNen_);
+    if (coNhacNen_ && ketQuaDangPhat_ == 0) UpdateMusicStream(nhacNen_);
+    if (ketQuaDangPhat_ == 2 && coTiengThua_ && !IsSoundPlaying(tiengThua_)) PlaySound(tiengThua_);
+    if (ketQuaDangPhat_ == 3 && coTiengHoa_ && !IsSoundPlaying(tiengHoa_)) PlaySound(tiengHoa_);
+    if (ketQuaDangPhat_ == 1 && !coNhacThang_ && coTiengThang_ && !IsSoundPlaying(tiengThang_)) PlaySound(tiengThang_);
+    if (coNhacThang_ && dangPhatNhacThang_)
+    {
+        UpdateMusicStream(nhacThang_);
+        if (!IsMusicStreamPlaying(nhacThang_)) PlayMusicStream(nhacThang_);
+    }
+    if (thoiGianHaNhacConLai_ > 0.0f)
+    {
+        thoiGianHaNhacConLai_ = std::max(0.0f, thoiGianHaNhacConLai_ - GetFrameTime());
+        if (thoiGianHaNhacConLai_ <= 0.0f && coNhacNen_)
+        {
+            SetMusicVolume(nhacNen_, batNhac_ ? amLuongNhac_ : 0.0f);
+        }
+    }
 }
 
 void AmThanhGame::datAmLuongNhac(float amLuong, bool bat)
 {
     amLuongNhac_ = std::clamp(amLuong, 0.0f, 1.0f);
     batNhac_ = bat;
-    if (coNhacNen_) SetMusicVolume(nhacNen_, batNhac_ ? amLuongNhac_ : 0.0f);
+    if (coNhacNen_)
+        SetMusicVolume(nhacNen_, batNhac_ ? amLuongNhac_ *
+            (thoiGianHaNhacConLai_ > 0.0f ? 0.25f : 1.0f) : 0.0f);
+    if (coNhacThang_) SetMusicVolume(nhacThang_, batNhac_ ? amLuongNhac_ : 0.0f);
+    capNhatAmLuongKetQua();
 }
 
 void AmThanhGame::datAmLuongHieuUng(float amLuong, bool bat)
@@ -134,10 +217,30 @@ void AmThanhGame::datAmLuongHieuUng(float amLuong, bool bat)
     if (coTiengBamNut_) SetSoundVolume(tiengBamNut_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
     if (coTiengDatQuan_) SetSoundVolume(tiengDatQuan_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
     if (coTiengAnQuan_) SetSoundVolume(tiengAnQuan_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
-    if (coTiengThang_) SetSoundVolume(tiengThang_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
-    if (coTiengThua_) SetSoundVolume(tiengThua_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
-    if (coTiengHoa_) SetSoundVolume(tiengHoa_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
     if (coTiengChieu_) SetSoundVolume(tiengChieu_, batHieuUng_ ? amLuongHieuUng_ : 0.0f);
+    capNhatAmLuongKetQua();
+}
+
+float AmThanhGame::amLuongKetQua() const
+{
+    return batHieuUng_ ? amLuongHieuUng_ : 0.0f;
+}
+
+void AmThanhGame::capNhatAmLuongKetQua()
+{
+    const float amLuong = amLuongKetQua();
+    if (coNhacThang_) SetMusicVolume(nhacThang_, amLuong);
+    if (coTiengThang_) SetSoundVolume(tiengThang_, amLuong);
+    if (coTiengThua_) SetSoundVolume(tiengThua_, amLuong);
+    if (coTiengHoa_) SetSoundVolume(tiengHoa_, amLuong);
+}
+
+void AmThanhGame::batDauHaNhacNen()
+{
+    thoiGianHaNhacConLai_ = 0.0f;
+    if (coNhacNen_) PauseMusicStream(nhacNen_);
+    if (coNhacNen_)
+        SetMusicVolume(nhacNen_, batNhac_ ? amLuongNhac_ * 0.25f : 0.0f);
 }
 
 void AmThanhGame::phatBamNut() const
@@ -151,12 +254,83 @@ void AmThanhGame::phatDatQuan() const
 }
 
 void AmThanhGame::phatAnQuan() const { phatNeuCo(tiengAnQuan_, coTiengAnQuan_, batHieuUng_, amLuongHieuUng_); }
-void AmThanhGame::phatThang() const { phatNeuCo(tiengThang_, coTiengThang_, batHieuUng_, amLuongHieuUng_); }
-void AmThanhGame::phatThua() const { phatNeuCo(tiengThua_, coTiengThua_, batHieuUng_, amLuongHieuUng_); }
-void AmThanhGame::phatHoa() const { phatNeuCo(tiengHoa_, coTiengHoa_, batHieuUng_, amLuongHieuUng_); }
+void AmThanhGame::phatThang()
+{
+    dungKetQua();
+    ketQuaDangPhat_ = 1;
+    batDauHaNhacNen();
+    const float amLuong = amLuongKetQua();
+    if (amLuong <= 0.0f) return;
+    if (coNhacThang_)
+    {
+        SetMusicVolume(nhacThang_, amLuong);
+        PlayMusicStream(nhacThang_);
+        dangPhatNhacThang_ = true;
+        ghiNhatKyKetQua("win", nhacThang_.frameCount, amLuong, true,
+            batNhac_, batHieuUng_, amLuongNhac_, amLuongHieuUng_, coNhacNen_);
+        batDauHaNhacNen();
+    }
+    else if (coTiengThang_)
+    {
+        SetSoundVolume(tiengThang_, amLuong);
+        PlaySound(tiengThang_);
+        ghiNhatKyKetQua("win", tiengThang_.frameCount, amLuong, true,
+            batNhac_, batHieuUng_, amLuongNhac_, amLuongHieuUng_, coNhacNen_);
+        batDauHaNhacNen();
+    }
+}
+
+void AmThanhGame::phatThua()
+{
+    dungKetQua();
+    ketQuaDangPhat_ = 2;
+    batDauHaNhacNen();
+    const float amLuong = amLuongKetQua();
+    const bool phat = coTiengThua_ && amLuong > 0.0f;
+    if (!phat) return;
+    SetSoundVolume(tiengThua_, amLuong);
+    PlaySound(tiengThua_);
+    ghiNhatKyKetQua("loss", coTiengThua_ ? tiengThua_.frameCount : 0u,
+        amLuong, true, batNhac_, batHieuUng_, amLuongNhac_, amLuongHieuUng_, coNhacNen_);
+    batDauHaNhacNen();
+}
+
+void AmThanhGame::phatHoa()
+{
+    dungKetQua();
+    ketQuaDangPhat_ = 3;
+    batDauHaNhacNen();
+    const float amLuong = amLuongKetQua();
+    const bool phat = coTiengHoa_ && amLuong > 0.0f;
+    if (!phat) return;
+    SetSoundVolume(tiengHoa_, amLuong);
+    PlaySound(tiengHoa_);
+    ghiNhatKyKetQua("draw", coTiengHoa_ ? tiengHoa_.frameCount : 0u,
+        amLuong, true, batNhac_, batHieuUng_, amLuongNhac_, amLuongHieuUng_, coNhacNen_);
+    batDauHaNhacNen();
+}
 void AmThanhGame::phatChieu() const { phatNeuCo(tiengChieu_, coTiengChieu_, batHieuUng_, amLuongHieuUng_); }
 
 void AmThanhGame::phatXemTruoc() const { phatDatQuan(); }
+
+void AmThanhGame::dungKetQua()
+{
+    ketQuaDangPhat_ = 0;
+    thoiGianHaNhacConLai_ = 0.0f;
+    if (coNhacThang_)
+    {
+        StopMusicStream(nhacThang_);
+        dangPhatNhacThang_ = false;
+    }
+    if (coTiengThang_) StopSound(tiengThang_);
+    if (coTiengThua_) StopSound(tiengThua_);
+    if (coTiengHoa_) StopSound(tiengHoa_);
+    if (coNhacNen_)
+    {
+        SetMusicVolume(nhacNen_, batNhac_ ? amLuongNhac_ : 0.0f);
+        if (!IsMusicStreamPlaying(nhacNen_)) PlayMusicStream(nhacNen_);
+    }
+}
 
 void AmThanhGame::dong()
 {
@@ -184,6 +358,11 @@ void AmThanhGame::dong()
     if (coNhacNen_) UnloadMusicStream(nhacNen_);
     coNhacNen_ = false;
     nhacNen_ = {};
+    if (coNhacThang_) UnloadMusicStream(nhacThang_);
+    coNhacThang_ = false;
+    dangPhatNhacThang_ = false;
+    thoiGianHaNhacConLai_ = 0.0f;
+    nhacThang_ = {};
     if (daMoAudio_ && IsAudioDeviceReady()) CloseAudioDevice();
     daMoAudio_ = false;
 }

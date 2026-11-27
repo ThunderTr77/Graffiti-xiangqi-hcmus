@@ -4,7 +4,6 @@
     <ClCompile Include="AmThanhGame.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="BanCoRenderer.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="BoCucVanDau.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="KiemThuGiaoDien.cpp"><Filter>Source Files</Filter></ClCompile>
     <Filter Include="Source Files">
       <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
       <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
@@ -25,15 +24,16 @@
     <ClCompile Include="DuongDanTaiNguyen.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="LuuTruGame.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="GameTypes.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="GiaoDienGraffiti.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="HieuUng.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="HopThoai.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="KyHieuNuocDi.cpp"><Filter>Source Files</Filter></ClCompile>
-    <ClCompile Include="KiemThuLuat.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhKetQua.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhDangTai.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhGioiThieu.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhMenu.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="ManHinhVanDau.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="ManHinhXemLai.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="NutQuayLai.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="Ma.cpp"><Filter>Source Files</Filter></ClCompile>
     <ClCompile Include="MayTinh.cpp"><Filter>Source Files</Filter></ClCompile>
@@ -58,7 +58,6 @@
     <ClInclude Include="AmThanhGame.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BanCoRenderer.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BoCucVanDau.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="KiemThuGiaoDien.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BanDich.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BanCo.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="BoDieuKhienVan.h"><Filter>Header Files</Filter></ClInclude>
@@ -66,15 +65,16 @@
     <ClInclude Include="DuongDanTaiNguyen.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="LuuTruGame.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="GameTypes.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="GiaoDienGraffiti.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="HieuUng.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="HopThoai.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="KyHieuNuocDi.h"><Filter>Header Files</Filter></ClInclude>
-    <ClInclude Include="KiemThuLuat.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhKetQua.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhDangTai.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhGioiThieu.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhMenu.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="ManHinhVanDau.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="ManHinhXemLai.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="NutQuayLai.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="Ma.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="MayTinh.h"><Filter>Header Files</Filter></ClInclude>

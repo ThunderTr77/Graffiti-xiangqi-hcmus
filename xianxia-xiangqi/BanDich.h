@@ -158,7 +158,17 @@ enum class KhoaChu
     PheXanh,
     NhomThucHien,
     GiangVienHuongDan,
-    ThanhVien
+    ThanhVien,
+    BenChap,
+    XeTrai,
+    XePhai,
+    MaTrai,
+    MaPhai,
+    PhaoTrai,
+    PhaoPhai,
+    SoQuanChap,
+    DaTaiVan,
+    LichSuVan
 };
 
 class BanDich

@@ -1,12 +1,24 @@
 #include "UiDungChung.h"
 #include <algorithm>
+#include <array>
 #include <string>
+#include <vector>
 
 namespace Ui
 {
 void veChu(Font font, const char* text, float x, float y, float co, Color mau)
 {
     DrawTextEx(font, text, { x, y }, co, co * 0.035f, mau);
+}
+
+void veChuVien(Font font, const char* text, float x, float y, float co, Color mau,
+    Color vien, float doDay)
+{
+    const std::array<Vector2, 8> huong{ Vector2{ -1, -1 }, Vector2{ 0, -1 }, Vector2{ 1, -1 },
+        Vector2{ -1, 0 }, Vector2{ 1, 0 }, Vector2{ -1, 1 }, Vector2{ 0, 1 }, Vector2{ 1, 1 } };
+    for (const Vector2& v : huong)
+        veChu(font, text, x + v.x * doDay, y + v.y * doDay, co, vien);
+    veChu(font, text, x, y, co, mau);
 }
 
 float rongChu(Font font, const char* text, float co)
@@ -47,12 +59,12 @@ Rectangle nguonPhuKin(const Texture2D& texture, float rongDich, float caoDich,
     if (texture.width <= 0 || texture.height <= 0 || rongDich <= 0.0f || caoDich <= 0.0f)
         return {};
     const float tyLe = std::max(rongDich / texture.width, caoDich / texture.height);
-    const float rongNguon = rongDich / tyLe;
-    const float caoNguon = caoDich / tyLe;
+    const float rongNguon = std::min(rongDich / tyLe, static_cast<float>(texture.width));
+    const float caoNguon = std::min(caoDich / tyLe, static_cast<float>(texture.height));
     const float x = std::clamp(texture.width * tamX - rongNguon * 0.5f,
-        0.0f, texture.width - rongNguon);
+        0.0f, std::max(0.0f, texture.width - rongNguon));
     const float y = std::clamp(texture.height * tamY - caoNguon * 0.5f,
-        0.0f, texture.height - caoNguon);
+        0.0f, std::max(0.0f, texture.height - caoNguon));
     return { x, y, rongNguon, caoNguon };
 }
 
@@ -109,5 +121,129 @@ float veDoanChu(Font font, const std::string& text, Rectangle khung, float co,
         else tu.push_back(c);
     }
     return y;
+}
+
+float veDoanChuCanGiua(Font font, const std::string& text, Rectangle khung, float co,
+    float gianDong, Color mau)
+{
+    std::vector<std::string> dsDong;
+    std::string dong;
+    std::string tu;
+    const float buoc = co * gianDong;
+    for (std::size_t i = 0; i <= text.size(); ++i)
+    {
+        const char c = i < text.size() ? text[i] : '\n';
+        if (c == ' ' || c == '\n')
+        {
+            if (!tu.empty())
+            {
+                const std::string thu = dong.empty() ? tu : dong + " " + tu;
+                if (!dong.empty() && rongChu(font, thu.c_str(), co) > khung.width)
+                {
+                    dsDong.push_back(dong);
+                    dong.clear();
+                }
+                dong = dong.empty() ? tu : dong + " " + tu;
+                tu.clear();
+            }
+            if (c == '\n')
+            {
+                if (!dong.empty()) dsDong.push_back(dong);
+                dong.clear();
+            }
+        }
+        else tu.push_back(c);
+    }
+    if (!dong.empty()) dsDong.push_back(dong);
+
+    const float tongCao = dsDong.empty() ? 0.0f : ((dsDong.size() - 1) * buoc + co);
+    float y = khung.y + std::max(0.0f, (khung.height - tongCao) * 0.5f);
+    for (const auto& d : dsDong)
+    {
+        if (y + co > khung.y + khung.height) break;
+        veChu(font, d.c_str(), khung.x, y, co, mau);
+        y += buoc;
+    }
+    return y;
+}
+
+bool veKhung9(const Texture2D& texture, Rectangle dich, Color mau, float tyLeVien)
+{
+    if (texture.id == 0 || texture.width <= 0 || texture.height <= 0) return false;
+    const bool tamBeTong = texture.width == 2190 && texture.height == 1119;
+    const float vienNguonTrai = tamBeTong ? 238.0f : std::max(8.0f, texture.width * tyLeVien);
+    const float vienNguonTren = tamBeTong ? 233.0f : std::max(8.0f, texture.height * tyLeVien);
+    const float vienNguonPhai = tamBeTong ? 258.0f : vienNguonTrai;
+    const float vienNguonDuoi = tamBeTong ? 242.0f : vienNguonTren;
+
+    // DrawTextureNPatch keeps border pixels at source size.  These concept layers
+    // are large originals, so map their source cells to a target-relative border
+    // instead of letting 200+ pixel corners consume a compact dialog/card.
+    const float canhNgan = std::min(dich.width, dich.height);
+    float vienDichCoSo = tamBeTong
+        ? std::clamp(canhNgan * 0.12f, 40.0f, 84.0f)
+        : std::clamp(canhNgan * 0.18f, 8.0f, 60.0f);
+    float vienDichTrai = vienDichCoSo * vienNguonTrai /
+        ((vienNguonTrai + vienNguonPhai) * 0.5f);
+    float vienDichPhai = vienDichCoSo * vienNguonPhai /
+        ((vienNguonTrai + vienNguonPhai) * 0.5f);
+    float vienDichTren = vienDichCoSo * vienNguonTren /
+        ((vienNguonTren + vienNguonDuoi) * 0.5f);
+    float vienDichDuoi = vienDichCoSo * vienNguonDuoi /
+        ((vienNguonTren + vienNguonDuoi) * 0.5f);
+    const float heSoNgang = std::min(1.0f, dich.width / std::max(1.0f, vienDichTrai + vienDichPhai));
+    const float heSoDoc = std::min(1.0f, dich.height / std::max(1.0f, vienDichTren + vienDichDuoi));
+    vienDichTrai *= heSoNgang;
+    vienDichPhai *= heSoNgang;
+    vienDichTren *= heSoDoc;
+    vienDichDuoi *= heSoDoc;
+
+    const std::array<float, 4> xNguon{ 0.0f, vienNguonTrai,
+        texture.width - vienNguonPhai, static_cast<float>(texture.width) };
+    const std::array<float, 4> yNguon{ 0.0f, vienNguonTren,
+        texture.height - vienNguonDuoi, static_cast<float>(texture.height) };
+    const std::array<float, 4> xDich{ dich.x, dich.x + vienDichTrai,
+        dich.x + dich.width - vienDichPhai, dich.x + dich.width };
+    const std::array<float, 4> yDich{ dich.y, dich.y + vienDichTren,
+        dich.y + dich.height - vienDichDuoi, dich.y + dich.height };
+    for (int hang = 0; hang < 3; ++hang)
+    {
+        for (int cot = 0; cot < 3; ++cot)
+        {
+            const Rectangle nguon{ xNguon[cot], yNguon[hang],
+                xNguon[cot + 1] - xNguon[cot], yNguon[hang + 1] - yNguon[hang] };
+            const Rectangle oDich{ xDich[cot], yDich[hang],
+                xDich[cot + 1] - xDich[cot], yDich[hang + 1] - yDich[hang] };
+            if (nguon.width > 0.0f && nguon.height > 0.0f && oDich.width > 0.0f && oDich.height > 0.0f)
+                DrawTexturePro(texture, nguon, oDich, {}, 0.0f, mau);
+        }
+    }
+    return true;
+}
+
+void veBangKeo(const Texture2D& texture, Rectangle dich, Color mau, float xoay)
+{
+    if (texture.id == 0 || texture.width <= 0 || texture.height <= 0)
+    {
+        DrawRectanglePro(dich, { dich.width * 0.5f, dich.height * 0.5f }, xoay,
+            Color{ 193, 166, 112, 205 });
+        return;
+    }
+    const Rectangle nguon = nguonPhuKin(texture, dich.width, dich.height, 0.5f, 0.31f);
+    const Rectangle dichTam{ dich.x + dich.width * 0.5f, dich.y + dich.height * 0.5f,
+        dich.width, dich.height };
+    DrawTexturePro(texture, nguon, dichTam,
+        { dich.width * 0.5f, dich.height * 0.5f }, xoay, mau);
+}
+
+void veAnhVuaKhung(const Texture2D& texture, Rectangle dich, Color mau)
+{
+    if (texture.id == 0 || texture.width <= 0 || texture.height <= 0) return;
+    const float tyLe = std::min(dich.width / texture.width, dich.height / texture.height);
+    const Rectangle vua{ dich.x + (dich.width - texture.width * tyLe) * 0.5f,
+        dich.y + (dich.height - texture.height * tyLe) * 0.5f,
+        texture.width * tyLe, texture.height * tyLe };
+    DrawTexturePro(texture, { 0, 0, static_cast<float>(texture.width), static_cast<float>(texture.height) },
+        vua, {}, 0.0f, mau);
 }
 }

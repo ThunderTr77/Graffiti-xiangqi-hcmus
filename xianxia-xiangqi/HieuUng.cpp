@@ -18,6 +18,21 @@ float memRa(float t)
     t = std::clamp(t, 0.0f, 1.0f);
     return 1.0f - std::pow(1.0f - t, 3.0f);
 }
+
+void veTieuDeGraffiti(Font font, const char* text, Vector2 tam, float co, float xoay,
+    Color mau)
+{
+    const float khoangChu = co * 0.035f;
+    const Vector2 kichThuoc = MeasureTextEx(font, text, co, khoangChu);
+    const Vector2 goc{ kichThuoc.x * 0.5f, kichThuoc.y * 0.5f };
+    constexpr Vector2 huong[] = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 },
+        { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 } };
+    const float doDay = std::clamp(co * 0.065f, 3.0f, 6.0f);
+    for (const Vector2& v : huong)
+        DrawTextPro(font, text, { tam.x + v.x * doDay, tam.y + v.y * doDay },
+            goc, xoay, co, khoangChu, Color{ 7, 8, 10, 245 });
+    DrawTextPro(font, text, tam, goc, xoay, co, khoangChu, mau);
+}
 }
 
 void HieuUng::batDauAnQuan(Vector2 viTri, Phe phe)
@@ -119,14 +134,25 @@ void HieuUng::veKetQua(Font fontTieuDe, Font fontNoiDung) const
 
     const char* nhan = nhanKetQua_.c_str();
     const Color mau = kieuKetQua_ == KieuHieuUngKetQua::Thang ? Color{ 200, 243, 29, 255 } :
-        (kieuKetQua_ == KieuHieuUngKetQua::Thua ? Color{ 194, 198, 199, 255 } : Color{ 252, 192, 62, 255 });
+        (kieuKetQua_ == KieuHieuUngKetQua::Thua ? Color{ 238, 58, 54, 255 } : Color{ 28, 215, 202, 255 });
     const float co = Ui::coChuVuaKhung(fontTieuDe, nhan, std::clamp(w * 0.07f, 48.0f, 88.0f), w * 0.72f, 34.0f);
     float y = h * 0.11f;
     if (kieuKetQua_ == KieuHieuUngKetQua::Thang)
         y -= std::abs(std::sin(thoiGianKetQua_ * 6.0f)) * 12.0f * std::max(0.0f, 1.0f - thoiGianKetQua_ / 2.0f);
     else if (kieuKetQua_ == KieuHieuUngKetQua::Thua)
         y += (1.0f - vao) * -80.0f;
-    Ui::veChu(fontTieuDe, nhan, (w - Ui::rongChu(fontTieuDe, nhan, co)) * 0.5f, y, co, mau);
+    const float rongNhan = Ui::rongChu(fontTieuDe, nhan, co);
+    for (int i = 0; i < 18; ++i)
+    {
+        const float x = w * 0.5f + (bamBam(i, 6) - 0.5f) * (rongNhan + co * 0.85f);
+        const float yHat = y + co * (0.20f + bamBam(i, 7) * 0.68f);
+        const float banKinh = 2.0f + bamBam(i, 8) * 7.0f;
+        DrawCircleV({ x, yHat }, banKinh, Color{ mau.r, mau.g, mau.b,
+            static_cast<unsigned char>(55 + bamBam(i, 9) * 60.0f) });
+    }
+    const float xoay = kieuKetQua_ == KieuHieuUngKetQua::Thang ? -1.4f :
+        (kieuKetQua_ == KieuHieuUngKetQua::Thua ? 1.2f : -0.8f);
+    veTieuDeGraffiti(fontTieuDe, nhan, { w * 0.5f, y + co * 0.52f }, co, xoay, mau);
     const float coTen = Ui::coChuVuaKhung(fontNoiDung, tenNguoiChoi_.c_str(), 24.0f, w * 0.55f, 16.0f);
     Ui::veChu(fontNoiDung, tenNguoiChoi_.c_str(),
         (w - Ui::rongChu(fontNoiDung, tenNguoiChoi_.c_str(), coTen)) * 0.5f,
