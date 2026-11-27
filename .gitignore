@@ -23,6 +23,9 @@ work/
 *.tmp
 *.obj
 
+# Claude Code local config
+.claude/
+
 # Local artwork and generated review artifacts
 /asset/
 /*.png
