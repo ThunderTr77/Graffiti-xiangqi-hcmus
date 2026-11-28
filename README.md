@@ -4,9 +4,9 @@
 
 ## Tải về chơi trên Windows 10/11 (64-bit)
 
-1. Tải [Xianxia-Xiangqi-Windows-x64.zip](https://github.com/ThunderTr77/Xianxia-xiangqi-hcmus/releases/download/v1.0.0/Xianxia-Xiangqi-Windows-x64.zip).
+1. Trên GitHub, chọn nhánh **main**, rồi chọn **Code → Download ZIP**.
 2. Nhấp chuột phải vào ZIP, chọn **Extract All** để giải nén toàn bộ vào một thư mục bạn có quyền ghi.
-3. Mở **xianxia-xiangqi.exe** trong thư mục vừa giải nén. Giữ thư mục `asset` và các DLL bên cạnh EXE.
+3. Mở thư mục chứa `README.md` rồi chạy **xianxia-xiangqi.exe** ngay tại đó. Giữ các thư mục `asset`, `vendor` và các DLL bên cạnh EXE.
 
 ## Nhóm thực hiện
 
