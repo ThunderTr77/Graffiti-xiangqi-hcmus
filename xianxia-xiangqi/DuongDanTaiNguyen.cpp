@@ -25,7 +25,7 @@ namespace DuongDanTaiNguyen
 namespace
 {
 const std::filesystem::path TepChungThuc =
-    std::filesystem::path(L"asset") / L"\u1ea2nh b\u00e0n c\u1edd.png";
+    std::filesystem::path(L"asset") / L"Brand" / L"logo-emblem.png";
 
 std::filesystem::path duongDanExe()
 {
@@ -61,7 +61,7 @@ std::optional<std::filesystem::path> thuUngVien(const std::filesystem::path& ung
     loi.clear();
     // XIANGQI_ASSET_DIR cung co the tro thang vao asset/.
     if (tuyetDoi.filename() == L"asset" &&
-        std::filesystem::is_regular_file(tuyetDoi / TepChungThuc.filename(), loi) && !loi)
+        std::filesystem::is_regular_file(tuyetDoi / TepChungThuc.lexically_relative(L"asset"), loi) && !loi)
         return tuyetDoi.parent_path();
     return std::nullopt;
 }
