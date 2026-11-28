@@ -175,8 +175,10 @@ bool TaiNguyenGame::taiPhongChu()
             maGiaoDien, soHuuFontNoiDungDam_);
 
     const std::vector<int> maQuan = maChuQuanCo();
-    fontQuanCo_ = taiFontTuTep(fontWindows(L"ARIALUNI.ttf"), 42,
+    fontQuanCo_ = taiFontTuTep(thuMucGoc_ / "vendor" / "fonts" / "NotoSansTC-Xiangqi.ttf", 42,
         maQuan, soHuuFontQuanCo_);
+    if (!soHuuFontQuanCo_)
+        fontQuanCo_ = taiFontTuTep(fontWindows(L"ARIALUNI.ttf"), 42, maQuan, soHuuFontQuanCo_);
     if (!soHuuFontTieuDe_) fontTieuDe_ = GetFontDefault();
     if (!soHuuFontNoiDung_) fontNoiDung_ = GetFontDefault();
     if (!soHuuFontNoiDungDam_) fontNoiDungDam_ = fontNoiDung_;

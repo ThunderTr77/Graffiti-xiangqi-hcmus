@@ -338,7 +338,8 @@ int UngDung::chay()
         const Texture2D& canhTai = taiNguyen.nenGiaoDien();
         const Texture2D* nenTai = canhTai.id != 0 ? &canhTai : nullptr;
         veDangTai(nenTai, taiNguyen.tienDoTai());
-        if (tuChupAnhKiemThu && kiemThuMenu && !daChupDangTai && nenTai)
+        if (tuChupAnhKiemThu && kiemThuMenu && !daChupDangTai && nenTai &&
+            taiNguyen.tienDoTai() >= 0.5f)
         {
             chupAnhDangTai(fontTieuDe, font, nenTai, taiNguyen.tienDoTai());
             daChupDangTai = true;

@@ -20,49 +20,61 @@ float gioiHan(float giaTri, float thap, float cao)
     return std::clamp(giaTri, thap, std::max(thap, cao));
 }
 
+// Each band follows the same slant, from the printed track to the wet paint.
 void veThanhSon(Rectangle khung, float tienDo, bool hep)
 {
-    const float p=gioiHan(tienDo,0.0f,1.0f);
-    const float height=hep ? 32.0f : 44.0f;
-    const float top=khung.y+(khung.height-height)*0.5f;
-    // Hand-cut paint strip matching the supplied sketch: slanted ends,
-    // a high left shoulder and a gently dipping, uneven top edge.
-    constexpr std::array<Vector2,14> outline{{
-        {0.00f,0.90f},{0.045f,0.28f},{0.085f,0.04f},
-        {0.20f,0.12f},{0.46f,0.12f},{0.57f,0.29f},
-        {0.75f,0.43f},{0.91f,0.43f},{1.00f,0.36f},
-        {0.965f,0.68f},{0.94f,0.93f},{0.43f,0.93f},
-        {0.39f,0.98f},{0.21f,0.98f}
-    }};
-    std::array<Vector2,14> points{};
-    for(std::size_t i=0;i<outline.size();++i)
-        points[i]={khung.x+outline[i].x*khung.width,top+outline[i].y*height};
-    auto paint=[&](Color color,Vector2 offset) {
-        const Vector2 center{khung.x+khung.width*0.5f+offset.x,top+height*0.63f+offset.y};
-        for(std::size_t i=0;i<points.size();++i) {
-            Vector2 left{points[i].x+offset.x,points[i].y+offset.y};
-            Vector2 right{points[(i+1)%points.size()].x+offset.x,
-                points[(i+1)%points.size()].y+offset.y};
-            if((left.x-center.x)*(right.y-center.y)-(left.y-center.y)*(right.x-center.x)>0)
-                std::swap(left,right);
-            DrawTriangle(center,left,right,color);
-        }
-    };
-    paint(Color{0,0,0,105},{3,5});
-    paint(Color{26,27,29,245},{});
-    if(p>0) {
-        BeginScissorMode(static_cast<int>(khung.x-1),static_cast<int>(top-2),
-            std::max(1,static_cast<int>(khung.width*p)+1),static_cast<int>(height+4));
-        paint(Color{210,245,35,255},{});
-        // Moving highlights stay inside the filled polygon.
-        const float pulse=0.5f+0.5f*std::sin(static_cast<float>(GetTime())*4);
-        paint(Color{255,247,173,static_cast<unsigned char>(pulse*25)},{});
-        EndScissorMode();
-    }
-    for(std::size_t i=0;i<points.size();++i)
-        DrawLineEx(points[i],points[(i+1)%points.size()],hep ? 1.7f : 2.2f,
-            Color{245,236,207,255});
+    const float cao = hep ? 23.0f : 32.0f;
+    const float y = khung.y + (khung.height - cao) * 0.5f;
+    const float nghieng = cao * 0.42f;
+    const float dai = khung.width - nghieng;
+    if (dai <= 0.0f) return;
 
+    const auto diem = [&](float u, float v) -> Vector2 {
+        return { khung.x + dai * u + nghieng * (1.0f - v), y + cao * v };
+    };
+    const auto daiSon = [&](float dau, float cuoi, float tren, float duoi, Color mau) {
+        if (cuoi <= dau) return;
+        const Vector2 a = diem(dau, tren), b = diem(cuoi, tren);
+        const Vector2 c = diem(cuoi, duoi), d = diem(dau, duoi);
+        DrawTriangle(a, d, c, mau);
+        DrawTriangle(a, c, b, mau);
+    };
+
+    // Offset teal ink beneath the cream keyline, like a misregistered print.
+    daiSon(0.008f, 1.008f, 0.15f, 1.15f, GiaoDien::Teal);
+    daiSon(0, 1, 0, 1, GiaoDien::Kem);
+    const float le = 2.0f / dai;
+    daiSon(le, 1 - le, 0.07f, 0.93f, GiaoDien::Than);
+    const int soVach = hep ? 8 : 16;
+    for (int i = 1; i < soVach; ++i)
+    {
+        const float u = static_cast<float>(i) / soVach;
+        daiSon(u, u + 1.2f / dai, 0.19f, 0.81f, Color{ 85, 83, 77, 255 });
+    }
+
+    const float p = gioiHan(tienDo, 0.0f, 1.0f);
+    const float ngon = le + (1 - 2 * le) * p;
+    if (p <= 0) return;
+    // Unequal bristles meet at both endpoints, so 0% and 100% stay exact.
+    constexpr std::array<float, 7> vetCo{ 0.32f, 0.06f, 0.48f, 0, 0.24f, 0.10f, 0.42f };
+    const float tua = std::min({ cao / dai, ngon - le, 1 - le - ngon });
+    const float pha = static_cast<float>(std::fmod(GetTime() * 0.85, 1.0));
+    const float anh = le + (ngon - le) * (1.45f * pha - 0.25f);
+    for (size_t i = 0; i < vetCo.size(); ++i)
+    {
+        const float tren = 0.13f + 0.74f * static_cast<float>(i) / vetCo.size();
+        const float duoi = tren + 0.74f / vetCo.size();
+        const float cuoi = ngon - tua * vetCo[i];
+        const Color son = i == 0 ? Color{ 235, 255, 128, 255 } :
+            (i == vetCo.size() - 1 ? Color{ 161, 192, 28, 255 } : GiaoDien::Chanh);
+        daiSon(le, cuoi, tren, duoi, son);
+        if (p < 1)
+        {
+            daiSon(std::max(le, anh), std::min(cuoi, anh + cao * 0.46f / dai),
+                tren, duoi, Color{ 255, 255, 207, 90 });
+            daiSon(std::max(le, cuoi - 2.0f / dai), cuoi, tren, duoi, GiaoDien::Kem);
+        }
+    }
 }
 }
 

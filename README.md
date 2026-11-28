@@ -2,6 +2,12 @@
 
 Đồ án C++ với giao diện 2D phong cách graffiti, sử dụng raylib và Visual Studio. Game hỗ trợ tiếng Việt và tiếng Anh.
 
+## Tải về chơi trên Windows 10/11 (64-bit)
+
+1. Tải [Xianxia-Xiangqi-Windows-x64.zip](https://github.com/ThunderTr77/Xianxia-xiangqi-hcmus/releases/download/v1.0.0/Xianxia-Xiangqi-Windows-x64.zip).
+2. Nhấp chuột phải vào ZIP, chọn **Extract All** để giải nén toàn bộ vào một thư mục bạn có quyền ghi.
+3. Mở **xianxia-xiangqi.exe** trong thư mục vừa giải nén. Giữ thư mục `asset` và các DLL bên cạnh EXE.
+
 ## Nhóm thực hiện
 
 | Thành viên | MSSV |
