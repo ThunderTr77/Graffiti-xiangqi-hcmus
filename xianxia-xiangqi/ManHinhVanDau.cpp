@@ -293,7 +293,7 @@ TuongTacVanDau ManHinhVanDau::veModal(const BoDieuKhienVan& van, Font font, cons
 }
 
 TuongTacVanDau ManHinhVanDau::ve(const BoDieuKhienVan& van, Font font, Font fontQuan,
-    const BanDich& d, bool hienLichSu)
+    const BanDich& d, bool hienLichSu, bool khoaTuongTac)
 {
     BoCucVanDau::datLichSu(hienLichSu);
     hieuUng_.capNhat(GetFrameTime());
@@ -320,7 +320,7 @@ TuongTacVanDau ManHinhVanDau::ve(const BoDieuKhienVan& van, Font font, Font font
     veBangNguoiChoi(van, font, d);
     const int w = GetScreenWidth(), h = GetScreenHeight();
 
-    const bool khoaNen = modal_ != Modal::Khong || menuPhu_;
+    const bool khoaNen = modal_ != Modal::Khong || menuPhu_ || khoaTuongTac;
     const Font fontTieuDe = taiNguyen_.fontTieuDe();
     char nhanGoiY[96]{};
     std::snprintf(nhanGoiY, sizeof(nhanGoiY), "%s: %s", d.lay(KhoaChu::GoiY),
@@ -374,7 +374,7 @@ TuongTacVanDau ManHinhVanDau::ve(const BoDieuKhienVan& van, Font font, Font font
     }
     if (hoverMenu)
         DrawRectangleLinesEx(nutMenu, 3.0f, Color{ 255, 238, 135, 245 });
-    if (modal_ == Modal::Khong && hoverMenu && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+    if (!khoaNen && hoverMenu && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
         menuPhu_ = !menuPhu_;
     if (menuPhu_)
     {

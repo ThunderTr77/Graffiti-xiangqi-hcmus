@@ -443,7 +443,7 @@ void ManHinhKetQua::datTaiNguyen(const TaiNguyenGame& taiNguyen)
 }
 
 std::optional<int> ManHinhKetQua::ve(const BoDieuKhienVan& van, Font font,
-    const BanDich& d, int mucChon) const
+    const BanDich& d, int mucChon, bool xemTruoc) const
 {
     const int w = GetScreenWidth();
     const int h = GetScreenHeight();
@@ -610,6 +610,16 @@ std::optional<int> ManHinhKetQua::ve(const BoDieuKhienVan& van, Font font,
             { noiDung.x, receiptY + lineH * i, noiDung.width, lineH },
             nhanDong[i], giaTriDong[i], GiaoDien::DoSon, hep, i,
             i == 1 && thongTinThoiGian.voHan);
+
+    if (xemTruoc)
+    {
+        const float rong = std::min(noiDung.width, hep ? 280.0f : 300.0f);
+        const Rectangle nutQuayLai{ daiNut.x + (daiNut.width - rong) * 0.5f,
+            daiNut.y + (daiNut.height - 58.0f) * 0.5f, rong, 58.0f };
+        if (veNutKetQua(fontTieuDe, nutQuayLai, d.lay(KhoaChu::QuayLai),
+            true, false, -1.5f)) return 2;
+        return std::nullopt;
+    }
 
     Rectangle nutChoiLai{};
     Rectangle nutXemLai{};

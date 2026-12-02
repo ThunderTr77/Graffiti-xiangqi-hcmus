@@ -13,7 +13,8 @@ public:
     explicit ManHinhKetQua(const TaiNguyenGame& taiNguyen);
     ~ManHinhKetQua();
     void datTaiNguyen(const TaiNguyenGame& taiNguyen);
-    std::optional<int> ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich, int mucChon) const;
+    std::optional<int> ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich,
+        int mucChon, bool xemTruoc = false) const;
 
 private:
     const TaiNguyenGame* taiNguyen_ = nullptr;

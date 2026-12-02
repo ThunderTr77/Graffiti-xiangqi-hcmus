@@ -46,6 +46,8 @@ Không tách riêng file EXE khỏi cây thư mục khi chạy: game cần tìm 
 
 Chọn chế độ tại menu, nhấp vào quân của mình rồi chọn ô đích hợp lệ. Dùng các nút trên giao diện để lưu ván, xin thua, cầu hòa, hoàn tác hoặc làm lại. Mở lịch sử nước đi từ menu phụ; cuộn chuột trên danh sách để xem các nước cũ. Trang hướng dẫn trong game trình bày luật và cách di chuyển của từng quân.
 
+Nhấn **F6** ở menu chính hoặc trong ván để xem thử hiệu ứng Thắng, Thua hoặc Hòa. Nhấn **F6/Esc** để quay lại mà không thay đổi ván.
+
 ## Cấu trúc
 
 | Đường dẫn | Nội dung |

@@ -22,7 +22,7 @@ public:
     explicit ManHinhVanDau(const TaiNguyenGame& taiNguyen);
     void datSkinBanCo(SkinBanCo skin, bool latBanCo);
     TuongTacVanDau ve(const BoDieuKhienVan& van, Font font, Font fontQuan,
-        const BanDich& banDich, bool hienLichSu);
+        const BanDich& banDich, bool hienLichSu, bool khoaTuongTac = false);
     bool oDuoiChuot(Vector2 chuot, ViTri& ketQua) const;
     bool tuKiemTraPicking() const;
     bool dangMoModal() const;

@@ -157,6 +157,7 @@ const char* BanDich::lay(KhoaChu khoa) const
         case KhoaChu::NhomThucHien: return "Nhóm thực hiện";
         case KhoaChu::GiangVienHuongDan: return "Giảng viên hướng dẫn";
         case KhoaChu::ThanhVien: return "Thành viên";
+        case KhoaChu::ChonKetQua: return "CHỌN KẾT QUẢ";
         case KhoaChu::LichSuVan: return "Lịch sử ván";
         case KhoaChu::BenChap: return "Bên chấp";
         case KhoaChu::XeTrai: return "Xe trái";
@@ -323,6 +324,7 @@ const char* BanDich::lay(KhoaChu khoa) const
     case KhoaChu::NhomThucHien: return "Development team";
     case KhoaChu::GiangVienHuongDan: return "Supervisor";
     case KhoaChu::ThanhVien: return "Members";
+    case KhoaChu::ChonKetQua: return "CHOOSE RESULT";
     case KhoaChu::LichSuVan: return "Match History";
     case KhoaChu::BenChap: return "Handicapped side";
     case KhoaChu::XeTrai: return "Left rook";

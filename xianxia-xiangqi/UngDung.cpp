@@ -472,7 +472,7 @@ int UngDung::chay()
         manHinhTruocXemLai_ = ManHinh::KetQua;
         manHinh_ = ManHinh::XemLai;
     };
-    enum class LoaiHopThoai { Khong, XacNhanThoatVan, NhapTenLuu, DeNghiHoa };
+    enum class LoaiHopThoai { Khong, XacNhanThoatVan, NhapTenLuu, DeNghiHoa, ChonKetQua };
     LoaiHopThoai loaiHopThoai = LoaiHopThoai::Khong;
     int mucHopThoai = 0;
     std::string tenVanDangNhap;
@@ -481,6 +481,16 @@ int UngDung::chay()
     bool thoatSauKhiLuu = false;
     int theHeThongBaoDaXuLy = van_.thongBaoVan().theHe;
     bool daPhatAmKetQua = false;
+    BoDieuKhienVan vanXemTruoc;
+    ManHinh manHinhTruocXemTruoc = ManHinh::MenuChinh;
+    bool dangXemTruocKetQua = false;
+    auto dongXemTruocKetQua = [this, &amThanh, &dangXemTruocKetQua,
+        &manHinhTruocXemTruoc]()
+    {
+        amThanh.dungKetQua();
+        dangXemTruocKetQua = false;
+        manHinh_ = manHinhTruocXemTruoc;
+    };
 
     auto luuVanVoiTen = [this, &thongBaoTam, &coVanLuu, &dauVanDaLuu](const std::string& tenVan)
     {
@@ -653,6 +663,14 @@ int UngDung::chay()
         };
         bool vuaMoHopThoaiThoat = false;
         bool daDongHopThoaiBangEsc = false;
+        if (!tuChupAnhKiemThu && loaiHopThoai == LoaiHopThoai::Khong &&
+            (manHinh_ == ManHinh::MenuChinh || manHinh_ == ManHinh::TrongVan) &&
+            !vanDauUi.dangMoModal() && IsKeyPressed(KEY_F6))
+        {
+            phatBamNut();
+            mucHopThoai = 3;
+            loaiHopThoai = LoaiHopThoai::ChonKetQua;
+        }
         if (loaiHopThoai == LoaiHopThoai::XacNhanThoatVan && IsKeyPressed(KEY_ESCAPE))
         {
             phatBamNut();
@@ -802,16 +820,24 @@ int UngDung::chay()
         }
         else if (manHinh_ == ManHinh::KetQua)
         {
-            if (IsKeyPressed(KEY_R)) { phatBamNut(); moXemLaiKetQua(); }
-            if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + 2) % 3;
-            if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = (mucChon_ + 1) % 3;
-            if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
+            if (dangXemTruocKetQua)
             {
-                phatBamNut();
-                if (mucChon_ == 0) choiLai();
-                else if (mucChon_ == 1) moXemLaiKetQua();
-                else { amThanh.dungKetQua(); manHinh_ = ManHinh::MenuChinh; }
-                mucChon_ = 0;
+                if (IsKeyPressed(KEY_F6) || IsKeyPressed(KEY_ESCAPE))
+                { phatBamNut(); dongXemTruocKetQua(); }
+            }
+            else
+            {
+                if (IsKeyPressed(KEY_R)) { phatBamNut(); moXemLaiKetQua(); }
+                if (IsKeyPressed(KEY_UP) || IsKeyPressed(KEY_W)) mucChon_ = (mucChon_ + 2) % 3;
+                if (IsKeyPressed(KEY_DOWN) || IsKeyPressed(KEY_S)) mucChon_ = (mucChon_ + 1) % 3;
+                if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))
+                {
+                    phatBamNut();
+                    if (mucChon_ == 0) choiLai();
+                    else if (mucChon_ == 1) moXemLaiKetQua();
+                    else { amThanh.dungKetQua(); manHinh_ = ManHinh::MenuChinh; }
+                    mucChon_ = 0;
+                }
             }
         }
 
@@ -824,10 +850,12 @@ int UngDung::chay()
             {
                 const bool dangMoLopPhuTruoc = vanDauUi.dangMoModal();
                 const bool bamGoiYNuocDi = !dangMoLopPhuTruoc &&
+                    loaiHopThoai == LoaiHopThoai::Khong &&
                     IsMouseButtonPressed(MOUSE_BUTTON_LEFT) &&
                     CheckCollisionPointRec(GetMousePosition(),
                         BoCucVanDau::nutGoiYNuocDi(GetScreenWidth(), GetScreenHeight()));
-                const auto tuongTac = vanDauUi.ve(van_, font, fontQuan, banDich_, hienLichSu_);
+                const auto tuongTac = vanDauUi.ve(van_, font, fontQuan, banDich_,
+                    hienLichSu_, loaiHopThoai == LoaiHopThoai::ChonKetQua);
                 if (tuongTac.luuVan || tuongTac.doiLichSu || tuongTac.moHuongDan ||
                     tuongTac.moCaiDat || tuongTac.hoanNuoc || tuongTac.lamLai || tuongTac.xinThua ||
                     tuongTac.chapNhanHoa || tuongTac.veMenu || bamGoiYNuocDi ||
@@ -884,7 +912,8 @@ int UngDung::chay()
 
         if (coTaiNguyen && manHinh_ == ManHinh::MenuChinh)
         {
-            if (const auto bam = menuUi.veMenuChinh(fontTieuDe, font, banDich_, mucChon_, coVanLuu))
+            const auto bam = menuUi.veMenuChinh(fontTieuDe, font, banDich_, mucChon_, coVanLuu);
+            if (loaiHopThoai == LoaiHopThoai::Khong && bam)
             { phatBamNut(); mucChon_ = *bam; kichHoatMenu(); }
         }
         else if (coTaiNguyen && manHinh_ == ManHinh::ChonVanLuu)
@@ -934,10 +963,13 @@ int UngDung::chay()
 
         if (manHinh_ == ManHinh::KetQua)
         {
-            if (const auto bam = ketQuaUi.ve(van_, font, banDich_, mucChon_))
+            const auto bam = ketQuaUi.ve(dangXemTruocKetQua ? vanXemTruoc : van_,
+                font, banDich_, mucChon_, dangXemTruocKetQua);
+            if (bam)
             {
                 phatBamNut();
-                if (*bam == 0) choiLai();
+                if (dangXemTruocKetQua) dongXemTruocKetQua();
+                else if (*bam == 0) choiLai();
                 else if (*bam == 1) moXemLaiKetQua();
                 else { amThanh.dungKetQua(); manHinh_ = ManHinh::MenuChinh; }
                 mucChon_ = 0;
@@ -992,6 +1024,45 @@ int UngDung::chay()
                 if (*chon == 0) van_.chapNhanHoa();
                 else van_.tuChoiHoa();
                 loaiHopThoai = LoaiHopThoai::Khong;
+            }
+        }
+        else if (loaiHopThoai == LoaiHopThoai::ChonKetQua)
+        {
+            const std::vector<KhoaChu> nut{
+                KhoaChu::ChienThang, KhoaChu::ThatBai, KhoaChu::KetQuaHoa, KhoaChu::Huy };
+            if (const auto chon = HopThoai::veXacNhan(fontTieuDe, font, banDich_,
+                KhoaChu::ChonKetQua, banDich_.lay(KhoaChu::ChonKetQua), nut, mucHopThoai))
+            {
+                phatBamNut();
+                loaiHopThoai = LoaiHopThoai::Khong;
+                if (*chon < 3)
+                {
+                    amThanh.dungKetQua();
+                    manHinhTruocXemTruoc = manHinh_;
+                    vanXemTruoc.batDauMoi(CheDoChoi::DauMay, CauHinhCo::TieuChuan);
+                    vanXemTruoc.datTenNguoiChoi(van_.tenDo(),
+                        banDich_.ngonNgu() == NgonNgu::TiengViet ? "MÁY" : "COMPUTER");
+                    if (*chon == 0)
+                    {
+                        vanXemTruoc.thucHienNuocDi({ 6, 0 }, { 5, 0 });
+                        vanXemTruoc.xinThua(); // May xin thua: nguoi choi thang.
+                        amThanh.phatThang();
+                    }
+                    else if (*chon == 1)
+                    {
+                        vanXemTruoc.xinThua(); // Phe Do xin thua: hien canh that bai.
+                        amThanh.phatThua();
+                    }
+                    else
+                    {
+                        vanXemTruoc.deNghiHoa(Phe::Do);
+                        vanXemTruoc.chapNhanHoa();
+                        amThanh.phatHoa();
+                    }
+                    dangXemTruocKetQua = true;
+                    manHinh_ = ManHinh::KetQua;
+                    mucChon_ = 0;
+                }
             }
         }
 

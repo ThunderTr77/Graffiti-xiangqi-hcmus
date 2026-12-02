@@ -168,6 +168,7 @@ enum class KhoaChu
     PhaoPhai,
     SoQuanChap,
     DaTaiVan,
+    ChonKetQua,
     LichSuVan
 };
 
