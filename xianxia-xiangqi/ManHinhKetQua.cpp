@@ -122,33 +122,6 @@ void veEllipseXoay(Rectangle vung, float gocDeg, Color mau, bool vien = false, f
     DrawTriangleFan(quat.data(), static_cast<int>(quat.size()), mau);
 }
 
-std::string inHoaNhan(const char* text)
-{
-    std::string kq = text ? text : "";
-    // Font noi dung chi nap bo glyph Viet thuong; bo dau rieng cho nhan chu hoa
-    // nho de khong hien o vuong/"?" khi dung cac glyph Viet hoa hiem gap.
-    constexpr std::array<std::pair<const char*, const char*>, 7> DauTiengViet{
-        std::pair{"ố", "o"}, std::pair{"ư", "u"}, std::pair{"ớ", "o"},
-        std::pair{"ờ", "o"}, std::pair{"ế", "e"}, std::pair{"đ", "d"},
-        std::pair{"ộ", "o"}
-    };
-    for (const auto& [thuong, hoa] : DauTiengViet)
-    {
-        std::size_t viTri = 0;
-        while ((viTri = kq.find(thuong, viTri)) != std::string::npos)
-        {
-            kq.replace(viTri, std::char_traits<char>::length(thuong), hoa);
-            viTri += std::char_traits<char>::length(hoa);
-        }
-    }
-    for (char& kyTu : kq)
-    {
-        const unsigned char ma = static_cast<unsigned char>(kyTu);
-        if (ma < 128) kyTu = static_cast<char>(std::toupper(ma));
-    }
-    return kq;
-}
-
 KhoaChu khoaLyDo(const BoDieuKhienVan& van)
 {
     if (van.ketQua() == KetQuaVan::Hoa) return KhoaChu::Hoa;
@@ -262,11 +235,10 @@ void veMemo(Font fontNhan, Font fontGiaTri, Rectangle dong, const char* nhan,
 
     const float rongNhan = memo.width * (hep ? 0.36f : 0.31f);
     const float khe = hep ? 7.0f : 14.0f;
-    const std::string nhanHoa = inHoaNhan(nhan);
     GiaoDien::veVetSon({memo.x + 5, memo.y + 5, rongNhan, memo.height - 16}, GiaoDien::Chanh, -2, 1);
-    const float coNhan = hep ? 11.0f : std::clamp(memo.height * 0.34f, 10.0f, 21.0f);
+    const float coNhan = hep ? 16.0f : std::clamp(memo.height * 0.4f, 16.0f, 23.0f);
     const float coGiaTri = std::clamp(memo.height * 0.42f, 14.0f, 28.0f);
-    Ui::veChuCat(fontNhan, nhanHoa.c_str(),
+    Ui::veChuCat(fontNhan, nhan,
         { memo.x + 10.0f, memo.y + 5.0f, rongNhan - 10.0f, memo.height - 14.0f },
         coNhan, GiaoDien::Muc);
     const Rectangle khungGiaTri{ memo.x + rongNhan + khe, memo.y + 2.0f,

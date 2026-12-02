@@ -158,7 +158,7 @@ ManHinhGioiThieu::ManHinhGioiThieu(const TaiNguyenGame& tn)
     int* maChu = LoadCodepoints(ChuTieuDe, &soMa);
     if (maChu && soMa > 0)
     {
-        const std::filesystem::path tepFont = *goc / "asset" / "fonts" / "candidates" / "SairaCondensed-Black.ttf";
+        const std::filesystem::path tepFont = *goc / "asset" / "fonts" / "BeVietnamPro-Bold.ttf";
         fontGioiThieu_ = LoadFontEx(tepFont.string().c_str(), 64, maChu, soMa);
         soHuuFontGioiThieu_ = IsFontValid(fontGioiThieu_) &&
             fontGioiThieu_.texture.id != GetFontDefault().texture.id;

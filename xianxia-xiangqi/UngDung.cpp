@@ -34,7 +34,7 @@
 namespace
 {
 std::filesystem::path thuMucAnhKiemThuTuyChon;
-enum class HopThoaiKiemThu { Khong, Thoat, Hoa, LuuTen };
+enum class HopThoaiKiemThu { Khong, Thoat, Hoa, LuuTen, MenuPhu, LichSu };
 enum class KetQuaKiemThu { ThangChap, ThuaMay, Hoa };
 HopThoaiKiemThu hopThoaiKiemThu = HopThoaiKiemThu::Khong;
 KetQuaKiemThu ketQuaKiemThu = KetQuaKiemThu::ThangChap;
@@ -120,6 +120,8 @@ TuyChonUngDung phanTichTuyChon(int argc, char** argv)
         else if (std::strcmp(lenh, "--result-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::KetQua; kq.rongCuaSo = 420; kq.caoCuaSo = 800; ketQuaKiemThu = KetQuaKiemThu::ThuaMay; }
         else if (std::strcmp(lenh, "--result-draw-test") == 0) { kq.anhKiemThu = AnhKiemThu::KetQua; ketQuaKiemThu = KetQuaKiemThu::Hoa; }
         else if (std::strcmp(lenh, "--result-test-en") == 0) { kq.anhKiemThu = AnhKiemThu::KetQua; kq.tiengAnh = true; }
+        else if (std::strcmp(lenh, "--history-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; hopThoaiKiemThu = HopThoaiKiemThu::LichSu; }
+        else if (std::strcmp(lenh, "--match-menu-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; hopThoaiKiemThu = HopThoaiKiemThu::MenuPhu; }
         else if (std::strcmp(lenh, "--dialog-exit-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; hopThoaiKiemThu = HopThoaiKiemThu::Thoat; }
         else if (std::strcmp(lenh, "--dialog-exit-narrow-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; kq.rongCuaSo = 420; kq.caoCuaSo = 800; hopThoaiKiemThu = HopThoaiKiemThu::Thoat; }
         else if (std::strcmp(lenh, "--dialog-draw-test") == 0) { kq.anhKiemThu = AnhKiemThu::VanDau; hopThoaiKiemThu = HopThoaiKiemThu::Hoa; }
@@ -168,6 +170,8 @@ void UngDung::chupAnhDangTai(Font fontTieuDe, Font fontNoiDung, const Texture2D*
 const char* UngDung::tenAnhKiemThu() const
 {
     const bool hep = tuyChon_.rongCuaSo > 0;
+    if (hopThoaiKiemThu == HopThoaiKiemThu::LichSu) return "match-history.png";
+    if (hopThoaiKiemThu == HopThoaiKiemThu::MenuPhu) return "match-menu.png";
     if (hopThoaiKiemThu == HopThoaiKiemThu::Thoat)
         return hep ? "dialog-exit-420x800.png" : "dialog-exit-1280x800.png";
     if (hopThoaiKiemThu == HopThoaiKiemThu::Hoa)
@@ -527,6 +531,8 @@ int UngDung::chay()
             mucHopThoai = 1;
             loaiHopThoai = LoaiHopThoai::DeNghiHoa;
         }
+        else if (hopThoaiKiemThu == HopThoaiKiemThu::LichSu) hienLichSu_ = true;
+        else if (hopThoaiKiemThu == HopThoaiKiemThu::MenuPhu) vanDauUi.moMenuPhu();
         else if (hopThoaiKiemThu == HopThoaiKiemThu::LuuTen)
             moNhapTenLuu(false);
     }
@@ -645,6 +651,10 @@ int UngDung::chay()
         else dauVanDaLuu = dauHienTai;
     };
 
+    constexpr double ThoiGianChoMay = 2.5;
+    std::future<std::optional<NuocDiCoBan>> nuocMay;
+    int theHeMay = -1;
+    double lucMayDuocDi = 0;
     int soKhungHinh = 0;
     while (!thoat_)
     {
@@ -778,22 +788,23 @@ int UngDung::chay()
                 }
             }
 
-            if (van_.denLuotMay() && !mayDangTinh_)
+            const bool choMayDi = van_.denLuotMay() && manHinh_ == ManHinh::TrongVan &&
+                loaiHopThoai == LoaiHopThoai::Khong && !vanDauUi.dangMoModal();
+            if (choMayDi && !nuocMay.valid())
             {
-                BanCo banSao = van_.banCo();
-                const Phe pheMay = van_.luot();
-                const int theHe = theHeVan_;
-                const MucDoMay mucDo = caiDat_.mucDoMay;
-                nuocMay_ = std::async(std::launch::async, [ban = std::move(banSao), pheMay, theHe, mucDo]() mutable
-                    { return KetQuaMay{ theHe, MayTinh::chonNuocDi(std::move(ban), pheMay, mucDo) }; });
-                mayDangTinh_ = true;
+                theHeMay = theHeVan_;
+                lucMayDuocDi = GetTime() + ThoiGianChoMay;
+                nuocMay = std::async(std::launch::async,
+                    [ban = van_.banCo(), phe = van_.luot(), mucDo = caiDat_.mucDoMay]() mutable
+                    { return MayTinh::chonNuocDi(std::move(ban), phe, mucDo); });
             }
-            if (mayDangTinh_ && nuocMay_.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
+            const bool quaHanCho = choMayDi && GetTime() >= lucMayDuocDi;
+            if (nuocMay.valid() && (theHeMay != theHeVan_ || quaHanCho || !van_.denLuotMay()) &&
+                nuocMay.wait_for(std::chrono::seconds(0)) == std::future_status::ready)
             {
-                const auto ketQuaMay = nuocMay_.get();
-                mayDangTinh_ = false;
-                if (ketQuaMay.theHe == theHeVan_ && ketQuaMay.nuoc)
-                    van_.thucHienNuocDi(ketQuaMay.nuoc->tu, ketQuaMay.nuoc->den);
+                const auto nuoc = nuocMay.get();
+                if (theHeMay == theHeVan_ && quaHanCho && nuoc)
+                    van_.thucHienNuocDi(nuoc->tu, nuoc->den);
             }
             if (van_.lichSu().size() > soNuocDaPhat_)
             {
@@ -1088,7 +1099,7 @@ int UngDung::chay()
         }
     }
 
-    if (mayDangTinh_ && nuocMay_.valid()) nuocMay_.wait();
+    if (nuocMay.valid()) nuocMay.wait();
     amThanh.dong();
     taiNguyen.giaiPhong();
     CloseWindow();

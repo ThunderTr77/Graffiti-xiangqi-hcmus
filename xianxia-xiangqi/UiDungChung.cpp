@@ -26,6 +26,20 @@ float rongChu(Font font, const char* text, float co)
     return MeasureTextEx(font, text, co, co * 0.035f).x;
 }
 
+std::string catChuVuaKhung(Font font, const char* ten, float co, float rong)
+{
+    std::string ketQua = ten ? ten : "";
+    if (Ui::rongChu(font, ketQua.c_str(), co) <= rong) return ketQua;
+    if (Ui::rongChu(font, "...", co) > rong) return "";
+    while (!ketQua.empty() && Ui::rongChu(font, (ketQua + "...").c_str(), co) > rong)
+    {
+        auto i = ketQua.size() - 1;
+        while (i > 0 && (static_cast<unsigned char>(ketQua[i]) & 0xc0u) == 0x80u) --i;
+        ketQua.resize(i);
+    }
+    return ketQua + "...";
+}
+
 bool veNut(Font font, Rectangle khung, const char* text, bool dangChon, Color mauNhan)
 {
     const bool hover = CheckCollisionPointRec(GetMousePosition(), khung);
@@ -167,6 +181,27 @@ float veDoanChuCanGiua(Font font, const std::string& text, Rectangle khung, floa
     return y;
 }
 
+void veKhungLichSu(const Texture2D& anh, Rectangle khung, float caoDau)
+{
+    if (!anh.id)
+    {
+        DrawRectangleRec(khung, Color{ 230, 235, 232, 255 });
+        DrawRectangleLinesEx(khung, 2, MucDen);
+        return;
+    }
+    const float w = static_cast<float>(anh.width), h = static_cast<float>(anh.height);
+    const Rectangle than{ khung.x + 2, khung.y + caoDau - 3, khung.width - 4, khung.height - caoDau + 1 };
+    // Sample the unlettered painted surface to keep the list clear of the emblem.
+    DrawRectangleRec(than, MucDen);
+    DrawTexturePro(anh, { w * 0.39f, h * 0.14f, w * 0.55f, h * 0.69f },
+        { than.x + 2, than.y, than.width - 4, than.height - 2 }, {}, 0, WHITE);
+    const float xs[]{ 0, w * 0.38f, w * 0.91f, w };
+    const float scale = std::min(caoDau / h, khung.width / (w * 0.55f));
+    const float xd[]{ 0, xs[1] * scale, khung.width - (w - xs[2]) * scale, khung.width };
+    for (int i = 0; i < 3; ++i)
+        DrawTexturePro(anh, { xs[i], 0, xs[i+1] - xs[i], h },
+            { khung.x + xd[i], khung.y, xd[i+1] - xd[i], caoDau }, {}, 0, WHITE);
+}
 bool veKhung9(const Texture2D& texture, Rectangle dich, Color mau, float tyLeVien)
 {
     if (texture.id == 0 || texture.width <= 0 || texture.height <= 0) return false;

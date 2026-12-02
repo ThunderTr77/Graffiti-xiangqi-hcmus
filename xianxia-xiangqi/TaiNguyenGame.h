@@ -47,6 +47,7 @@ public:
     const Texture2D& tuongXanhThuNghiem() const;
     const Texture2D& thanhPhanVanDau() const;
     const Texture2D& khungHud() const;
+    const Texture2D& khungLichSu() const { return khungLichSu_; }
     const Texture2D& bangGiay() const;
     const Texture2D& canhMenu() const;
     const Texture2D& nenMenuHero() const;
@@ -79,7 +80,7 @@ public:
     const Texture2D& bangKeoConcept() const;
 
 private:
-    bool taiTexture(const std::filesystem::path& tep, Texture2D& dich, Rectangle* khungAlpha = nullptr);
+    bool taiTexture(const std::filesystem::path& tep, Texture2D& dich, int canhToiDa = 0, Rectangle* khungAlpha = nullptr);
     void giaiPhongAnh();
 
     std::filesystem::path thuMucGoc_;
@@ -94,6 +95,7 @@ private:
     Texture2D tuongXanhThuNghiem_{};
     Texture2D thanhPhanVanDau_{};
     Texture2D khungHud_{};
+    Texture2D khungLichSu_{};
     Texture2D bangGiay_{};
     Texture2D canhMenu_{};
     Texture2D nenMenuHero_{};
@@ -124,11 +126,9 @@ private:
     Texture2D tamBeTongConcept_{};
     Texture2D theGiayConcept_{};
     Texture2D bangKeoConcept_{};
-    Font fontTieuDe_{};
     Font fontNoiDung_{};
     Font fontNoiDungDam_{};
     Font fontQuanCo_{};
-    bool soHuuFontTieuDe_ = false;
     bool soHuuFontNoiDung_ = false;
     bool soHuuFontNoiDungDam_ = false;
     bool soHuuFontQuanCo_ = false;

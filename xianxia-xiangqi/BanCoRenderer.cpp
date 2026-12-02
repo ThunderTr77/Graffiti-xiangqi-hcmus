@@ -92,30 +92,7 @@ void veChu(Font font, const char* text, Vector2 viTri, float co, Color mau)
     DrawTextEx(font, text, viTri, co, co * 0.03f, mau);
 }
 
-void veChuHaiLop(Font font, const char* text, Vector2 viTri, float co, Color mauChu)
-{
-    constexpr std::array<Vector2, 12> VienNgoai{
-        Vector2{ -1.0f, 0.0f }, Vector2{ 1.0f, 0.0f },
-        Vector2{ 0.0f, -1.0f }, Vector2{ 0.0f, 1.0f },
-        Vector2{ -0.72f, -0.72f }, Vector2{ 0.72f, -0.72f },
-        Vector2{ -0.72f, 0.72f }, Vector2{ 0.72f, 0.72f },
-        Vector2{ -0.38f, -0.92f }, Vector2{ 0.38f, -0.92f },
-        Vector2{ -0.38f, 0.92f }, Vector2{ 0.38f, 0.92f }
-    };
-    constexpr std::array<Vector2, 8> VienTrong{
-        Vector2{ -1.0f, 0.0f }, Vector2{ 1.0f, 0.0f },
-        Vector2{ 0.0f, -1.0f }, Vector2{ 0.0f, 1.0f },
-        Vector2{ -0.71f, -0.71f }, Vector2{ 0.71f, -0.71f },
-        Vector2{ -0.71f, 0.71f }, Vector2{ 0.71f, 0.71f }
-    };
-    for (const Vector2 huong : VienNgoai)
-        veChu(font, text, { viTri.x + huong.x * 2.15f, viTri.y + huong.y * 2.15f },
-            co, Color{ 6, 7, 9, 238 });
-    for (const Vector2 huong : VienTrong)
-        veChu(font, text, { viTri.x + huong.x * 0.90f, viTri.y + huong.y * 0.90f },
-            co, Color{ 255, 248, 226, 242 });
-    veChu(font, text, viTri, co, mauChu);
-}
+
 }
 
 BanCoRenderer::BanCoRenderer(const TaiNguyenGame& taiNguyen) : taiNguyen_(taiNguyen) {}
@@ -182,10 +159,37 @@ void BanCoRenderer::veQuan(const QuanCo& quan, Font font) const
     }
     const char* chu = kyHieu(quan.loai(), quan.phe());
     const float coChu = kichThuoc * mau.tyLeChu;
-    const Vector2 doChu = MeasureTextEx(font, chu, coChu, 0.0f);
+    const Vector2 doChu = MeasureTextEx(font, chu, coChu, coChu * 0.03f);
     const Vector2 viTriChu{ std::round(tam.x - doChu.x * 0.5f),
         std::round(tam.y - doChu.y * 0.5f - kichThuoc * 0.01f) };
-    veChuHaiLop(font, chu, viTriChu, coChu, mauChu);
+    DrawCircleV(tam, kichThuoc * 0.33f, Color{ 251, 240, 212, 255 });
+    DrawCircleLinesV(tam, kichThuoc * 0.33f, Fade(vien, 0.75f));
+    veChu(font, chu, viTriChu, coChu, mauChu);
+}
+
+void BanCoRenderer::veDauNuocDi(Vector2 tu, Vector2 den, float duongKinhQuan, Phe phe)
+{
+    const float dx = den.x - tu.x, dy = den.y - tu.y;
+    const float dai = std::hypot(dx, dy);
+    if (dai < 1) return;
+    const Vector2 huong{ dx / dai, dy / dai };
+    const Color mau = mauPhe(phe);
+    const float vienDich = duongKinhQuan * 0.50f;
+    const float dauMui = std::max(dai * 0.42f, dai - vienDich);
+    const float canh = std::min(9.0f, dauMui * 0.45f);
+    const Vector2 ngon{ tu.x + huong.x * dauMui, tu.y + huong.y * dauMui };
+    const Vector2 goc{ ngon.x - huong.x * canh, ngon.y - huong.y * canh };
+    const Vector2 trai{ goc.x - huong.y * canh * 0.65f, goc.y + huong.x * canh * 0.65f };
+    const Vector2 phai{ goc.x + huong.y * canh * 0.65f, goc.y - huong.x * canh * 0.65f };
+
+    DrawLineEx(tu, goc, 6, Ui::MucDen);
+    DrawLineEx(tu, goc, 3, mau);
+    DrawTriangle(ngon, phai, trai, mau);
+    DrawTriangleLines(ngon, phai, trai, Ui::MucDen);
+    DrawCircleV(tu, 7, Ui::MucDen);
+    DrawRing(tu, 3, 6, 0, 360, 24, mau);
+    DrawRing(den, vienDich - 1, vienDich + 4, 0, 360, 48, Ui::MucDen);
+    DrawRing(den, vienDich, vienDich + 3, 0, 360, 48, mau);
 }
 
 void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banDich, bool hienNuocDi) const
@@ -220,12 +224,37 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
             Fade(mau.duongKe, skin_ == SkinBanCo::Graffiti ? 0.90f : 0.78f));
     }
 
-    if (!van.lichSu().empty())
+    // Files and ranks use the same fixed coordinates as the move history when flipped.
+    const Font nhan = taiNguyen_.fontNoiDungDam();
+    const float coNhan = std::clamp(ban.width * 0.04f, 10.0f, 15.0f);
+    auto veToaDo = [&](const char* text, float x, float y)
     {
-        const NuocDi& cuoi = van.lichSu().back();
-        DrawCircleV(tamO(cuoi.tu), 25, Color{ 255, 176, 34, 75 });
-        DrawCircleLinesV(tamO(cuoi.den), 27, Color{ 255, 214, 71, 245 });
+        const float rong = Ui::rongChu(nhan, text, coNhan);
+        DrawRectangleRec({ x - rong / 2 - 2, y - 1, rong + 4, coNhan + 2 }, Ui::MucDen);
+        Ui::veChu(nhan, text, std::round(x - rong / 2), std::round(y), coNhan, Ui::TrangKem);
+    };
+    for (int cot = 0; cot < 9; ++cot)
+    {
+        const char ten[]{ static_cast<char>('A' + cot), 0 };
+        veToaDo(ten, tamO({ 0, cot }).x, ban.y + ban.height - coNhan * 0.2f);
     }
+    for (int hang = 0; hang < 10; ++hang)
+    {
+        char so[4];
+        std::snprintf(so, sizeof(so), "%d", 10 - hang);
+        veToaDo(so, ban.x - 5, tamO({ hang, 0 }).y - coNhan / 2);
+    }
+
+    const auto& lichSu = van.lichSu();
+    const size_t batDau = lichSu.size() > 1 ? lichSu.size() - 2 : 0;
+    for (size_t i = batDau; i < lichSu.size(); ++i)
+    {
+        const NuocDi& nuoc = lichSu[i];
+        veDauNuocDi(tamO(nuoc.tu), tamO(nuoc.den),
+            std::clamp(ban.width * 0.095f, 38.0f, 58.0f), nuoc.phe);
+    }
+    for (const auto& quan : van.banCo().cacQuan()) veQuan(*quan, font);
+    const float banKinh = std::clamp(ban.width * 0.095f, 38.0f, 58.0f) * 0.47f;
     if (hienNuocDi && van.dangChon())
     {
         for (const ViTri den : van.nuocDiHopLeDaChon())
@@ -234,8 +263,8 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
             const bool batQuan = van.banCo().quanTai(den.hang, den.cot) != nullptr;
             if (batQuan)
             {
-                DrawCircleV(tam, 18, Fade(mau.vongAn, 0.30f));
-                DrawCircleLinesV(tam, 22, mau.vongAn);
+                DrawRing(tam, banKinh - 2, banKinh + 2, 0, 360, 48, BLACK);
+                DrawRing(tam, banKinh - 1, banKinh + 1, 0, 360, 48, mau.vongAn);
             }
             else
             {
@@ -244,17 +273,16 @@ void BanCoRenderer::ve(const BoDieuKhienVan& van, Font font, const BanDich& banD
             }
         }
     }
-    for (const auto& quan : van.banCo().cacQuan()) veQuan(*quan, font);
 
     if (van.dangChon())
     {
         const Vector2 tam = tamO(*van.dangChon());
-        DrawCircleLinesV(tam, 31, WHITE);
-        DrawCircleLinesV(tam, 33, mau.vienChon);
+        DrawCircleLinesV(tam, banKinh + 1, WHITE);
+        DrawCircleLinesV(tam, banKinh + 2, mau.vienChon);
     }
     const Vector2 conTro = tamO(van.conTro());
-    DrawCircleLinesV(conTro, 34, Color{ 252, 224, 77, 255 });
-    DrawCircleLinesV(conTro, 36, Color{ 22, 21, 17, 210 });
+    DrawCircleLinesV(conTro, banKinh + 3, Color{ 252, 224, 77, 255 });
+    DrawCircleLinesV(conTro, banKinh + 4, Color{ 22, 21, 17, 210 });
 
     if (!van.daKetThuc() && van.banCo().dangBiChieu(van.luot()))
     {

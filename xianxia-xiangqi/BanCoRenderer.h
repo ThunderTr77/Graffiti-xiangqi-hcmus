@@ -16,6 +16,7 @@ public:
     bool oDuoiChuot(Vector2 chuot, ViTri& ketQua) const;
     bool tuKiemTraPicking() const;
     Rectangle vungBanCo() const;
+    static void veDauNuocDi(Vector2 tu, Vector2 den, float duongKinhQuan, Phe phe);
 
 private:
     Vector2 tamO(ViTri viTri) const;

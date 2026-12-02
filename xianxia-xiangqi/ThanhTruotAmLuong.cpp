@@ -173,33 +173,20 @@ void ThanhTruotAmLuong::ve(Rectangle duongRay,
             Color{ mauNhan.r, mauNhan.g, mauNhan.b, 55 });
     }
 
-    // Thumb fill
-    const Color mauThumb = trang.dangKeo
-        ? Color{ 255, 255, 255, 240 }
-        : (hover ? Color{ 230, 225, 210, 230 } : Color{ 200, 195, 180, 210 });
-    DrawPoly({ txCtr, cy }, 4, rad * 1.08f, 45.0f, mauThumb);
-
-    // Thumb border
-    const Color mauVienThumb = trang.dangKeo
-        ? Color{ mauNhan.r, mauNhan.g, mauNhan.b, 255 }
-        : (hover ? Color{ mauNhan.r, mauNhan.g, mauNhan.b, 200 }
-                 : Color{ mauNhan.r, mauNhan.g, mauNhan.b, 130 });
-    DrawPolyLinesEx({ txCtr, cy }, 4, rad * 1.08f, 45.0f, 2.0f, mauVienThumb);
-
+    DrawPoly({ txCtr, cy }, 4, rad * 1.2f, 45.0f, BLACK);
+    DrawPoly({ txCtr, cy }, 4, rad, 45.0f, trang.dangKeo ? WHITE : Color{ 252, 242, 212, 255 });
     // ---- Percent label (right of track) -------------------------------------
     char buf[8];
     std::snprintf(buf, sizeof(buf), "%d%%",
                   static_cast<int>(std::round(v * 100.0f)));
 
-    const float labelSize = std::clamp(duongRay.height * 1.55f, 18.0f, 22.0f);
+    const float labelSize = GetScreenWidth() < 700 ? 17.0f : 21.0f;
     const float spacing   = labelSize * 0.035f;
     const Vector2 textSz  = MeasureTextEx(font, buf, labelSize, spacing);
-    const float labelX    = duongRay.x + duongRay.width + 14.0f;
+    const float labelX    = duongRay.x + duongRay.width + 10.0f;
     const float labelY    = cy - textSz.y * 0.5f;
 
-    // High contrast outline
-    const Vector2 offset[4] = { { -1.5f, 0.0f }, { 1.5f, 0.0f }, { 0.0f, -1.5f }, { 0.0f, 1.5f } };
-    for (int i = 0; i < 4; ++i)
-        DrawTextEx(font, buf, { labelX + offset[i].x, labelY + offset[i].y }, labelSize, spacing, Color{ 6, 7, 9, 255 });
+    DrawRectangleRec({ labelX - 4, labelY - 2, textSz.x + 8, textSz.y + 4 },
+        Color{ 20, 22, 24, 255 });
     DrawTextEx(font, buf, { labelX, labelY }, labelSize, spacing, Color{ 248, 245, 230, 255 });
 }

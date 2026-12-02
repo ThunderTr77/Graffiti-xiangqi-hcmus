@@ -7,7 +7,6 @@
 #include <raylib.h>
 
 #include <filesystem>
-#include <future>
 #include <optional>
 #include <string>
 
@@ -71,11 +70,6 @@ private:
     std::filesystem::path duongDanAnhKiemThu(const char* tenTep) const;
     const char* tenAnhKiemThu() const;
 
-    struct KetQuaMay
-    {
-        int theHe = 0;
-        std::optional<NuocDiCoBan> nuoc;
-    };
     TuyChonUngDung tuyChon_;
     BoDieuKhienVan van_;
     BanDich banDich_;
@@ -89,9 +83,7 @@ private:
     std::string tenDoChon_;
     std::string tenXanhChon_;
     int oNhapTen_ = -1;
-    std::future<KetQuaMay> nuocMay_;
     int theHeVan_ = 0;
-    bool mayDangTinh_ = false;
     bool hienLichSu_ = false;
     bool thoat_ = false;
     int mucChon_ = 0;

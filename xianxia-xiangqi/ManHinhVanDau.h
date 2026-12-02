@@ -26,12 +26,14 @@ public:
     bool oDuoiChuot(Vector2 chuot, ViTri& ketQua) const;
     bool tuKiemTraPicking() const;
     bool dangMoModal() const;
+    void moMenuPhu() { menuPhu_ = true; }
     void moXacNhanXinThua();
     void moXacNhanCauHoa();
 
 private:
     enum class Modal { Khong, XinThua, CauHoa };
     void veBangNguoiChoi(const BoDieuKhienVan& van, Font font, const BanDich& d) const;
+    void veLichSu(const BoDieuKhienVan& van, Font font, const BanDich& d, bool khoaNen);
     bool veNutAnh(Font font, const char* nhan, Rectangle nguon, Rectangle dich, Color mauChu) const;
     bool veNutTexture(Font font, const Texture2D& texture, const char* nhan,
         Rectangle dich, Color mauChu, bool latNgang = false, Color mauAnh = WHITE) const;

@@ -1,6 +1,7 @@
 #include "ManHinhXemLai.h"
 
 #include "BoCucVanDau.h"
+#include "BanCoRenderer.h"
 #include "KyHieuNuocDi.h"
 #include "NutQuayLai.h"
 #include "QuanCo.h"
@@ -61,12 +62,13 @@ void veBanCo(const TaiNguyenGame& tn, const BanCo& banCo, std::optional<NuocDiCo
         DrawLineEx(tamO(ban, { 0, cot }, lat), tamO(ban, { 4, cot }, lat), 2.2f, Fade(mau.duongKe, 0.78f));
         DrawLineEx(tamO(ban, { 5, cot }, lat), tamO(ban, { 9, cot }, lat), 2.2f, Fade(mau.duongKe, 0.78f));
     }
+    const float kichThuoc = std::clamp(ban.width * 0.095f, 28.0f, 56.0f);
     if (nuocCuoi)
     {
-        DrawCircleV(tamO(ban, nuocCuoi->tu, lat), std::max(12.0f, ban.width * 0.045f), Color{ 255, 176, 34, 90 });
-        DrawCircleLinesV(tamO(ban, nuocCuoi->den, lat), std::max(14.0f, ban.width * 0.052f), Color{ 255, 224, 76, 255 });
+        const auto* quan = banCo.quanTai(nuocCuoi->den.hang, nuocCuoi->den.cot);
+        if (quan) BanCoRenderer::veDauNuocDi(tamO(ban, nuocCuoi->tu, lat),
+            tamO(ban, nuocCuoi->den, lat), kichThuoc, quan->phe());
     }
-    const float kichThuoc = std::clamp(ban.width * 0.095f, 28.0f, 56.0f);
     for (const auto& quan : banCo.cacQuan())
     {
         const Vector2 tam = tamO(ban, quan->viTri(), lat);

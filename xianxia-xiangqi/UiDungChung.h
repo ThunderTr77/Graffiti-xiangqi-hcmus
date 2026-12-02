@@ -17,6 +17,7 @@ constexpr Color DenBong{ 6, 7, 9, 245 };            // Dark shadow/outline for b
 void veChu(Font font, const char* text, float x, float y, float co, Color mau);
 void veChuVien(Font font, const char* text, float x, float y, float co, Color mau,
     Color vien = Color{ 8, 9, 11, 235 }, float doDay = 2.0f);
+std::string catChuVuaKhung(Font font, const char* text, float co, float rong);
 float rongChu(Font font, const char* text, float co);
 bool veNut(Font font, Rectangle khung, const char* text, bool dangChon, Color mauNhan);
 void veNenTexture(const Texture2D& texture, Color phuMau = Color{ 0, 0, 0, 55 });
@@ -30,6 +31,7 @@ float veDoanChu(Font font, const std::string& text, Rectangle khung, float co,
     float gianDong, Color mau);
 float veDoanChuCanGiua(Font font, const std::string& text, Rectangle khung, float co,
     float gianDong, Color mau);
+void veKhungLichSu(const Texture2D& anh, Rectangle khung, float caoDau);
 bool veKhung9(const Texture2D& texture, Rectangle dich, Color mau = WHITE,
     float tyLeVien = 0.12f);
 void veBangKeo(const Texture2D& texture, Rectangle dich, Color mau = WHITE,
