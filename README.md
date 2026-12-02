@@ -2,12 +2,6 @@
 
 Đồ án C++ với giao diện 2D phong cách graffiti, sử dụng raylib và Visual Studio. Game hỗ trợ tiếng Việt và tiếng Anh.
 
-## Tải về chơi trên Windows 10/11 (64-bit)
-
-1. Trên GitHub, chọn nhánh **main**, rồi chọn **Code → Download ZIP**.
-2. Nhấp chuột phải vào ZIP, chọn **Extract All** để giải nén toàn bộ vào một thư mục bạn có quyền ghi.
-3. Mở thư mục chứa `README.md` rồi chạy **xianxia-xiangqi.exe** ngay tại đó. Giữ các thư mục `asset`, `vendor` và các DLL bên cạnh EXE.
-
 ## Nhóm thực hiện
 
 | Thành viên | MSSV |
@@ -36,6 +30,8 @@ Yêu cầu Visual Studio 2022, workload **Desktop development with C++**, toolse
 2. Mở `xianxia-xiangqi.sln` bằng Visual Studio.
 3. Chọn **Release | x64**, rồi **Build Solution**.
 4. Chạy bằng Visual Studio hoặc mở `x64/Release/xianxia-xiangqi.exe` trong cây thư mục repository.
+
+Repository chứa mã nguồn và các thư viện cần để build, không kèm EXE hay các DLL runtime của Visual C++ ở thư mục gốc. Máy chạy game cần có Visual C++ Redistributable tương ứng.
 
 Có thể build từ Developer PowerShell for VS 2022:
 

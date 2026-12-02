@@ -22,6 +22,11 @@ work/
 *.log
 *.tmp
 *.obj
+/*.pdb
+/msvcp140.dll
+/vcruntime140.dll
+/vcruntime140_1.dll
+/xianxia-xiangqi.exe
 
 # Claude Code local config
 .claude/
