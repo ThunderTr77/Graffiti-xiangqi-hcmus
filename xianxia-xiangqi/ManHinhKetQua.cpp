@@ -1,6 +1,7 @@
 #include "ManHinhKetQua.h"
 
 #include "DuongDanTaiNguyen.h"
+#include "DocTepUnicode.h"
 #include "GiaoDienGraffiti.h"
 #include "UiDungChung.h"
 
@@ -403,8 +404,8 @@ void ManHinhKetQua::taiNenKetQua() const
     const std::filesystem::path rong = thuMucBrand / "result-bg.png";
     const std::filesystem::path doc = thuMucBrand / "result-bg-narrow.png";
     const std::filesystem::path tam = *goc / "asset" / "Clean Runtime" / "background-clean.png";
-    nenRong_ = LoadTexture((std::filesystem::exists(rong) ? rong : tam).string().c_str());
-    nenDoc_ = LoadTexture((std::filesystem::exists(doc) ? doc : tam).string().c_str());
+    nenRong_ = taiTextureUnicode(std::filesystem::exists(rong) ? rong : tam);
+    nenDoc_ = taiTextureUnicode(std::filesystem::exists(doc) ? doc : tam);
     if (nenRong_.id != 0) SetTextureFilter(nenRong_, TEXTURE_FILTER_BILINEAR);
     if (nenDoc_.id != 0) SetTextureFilter(nenDoc_, TEXTURE_FILTER_BILINEAR);
 }

@@ -94,9 +94,16 @@ Font taiFontTuTep(const std::filesystem::path& tep, int coGoc,
     const std::vector<int>& maChu, bool& soHuu)
 {
     soHuu = false;
-    if (!std::filesystem::exists(tep) || maChu.empty()) return {};
-    Font font = LoadFontEx(tep.string().c_str(), coGoc,
-        const_cast<int*>(maChu.data()), static_cast<int>(maChu.size()));
+    if (maChu.empty()) return {};
+    std::ifstream vao(tep, std::ios::binary | std::ios::ate);
+    if (!vao) return {};
+    const std::streamoff kichThuoc = vao.tellg();
+    if (kichThuoc <= 0 || kichThuoc > std::numeric_limits<int>::max()) return {};
+    std::vector<unsigned char> duLieu(static_cast<std::size_t>(kichThuoc));
+    vao.seekg(0);
+    if (!vao.read(reinterpret_cast<char*>(duLieu.data()), kichThuoc)) return {};
+    Font font = LoadFontFromMemory(".ttf", duLieu.data(), static_cast<int>(kichThuoc), coGoc,
+        maChu.data(), static_cast<int>(maChu.size()));
     if (!IsFontValid(font) || font.texture.id == GetFontDefault().texture.id) return {};
     SetTextureFilter(font.texture, TEXTURE_FILTER_BILINEAR);
     soHuu = true;
@@ -204,33 +211,36 @@ bool TaiNguyenGame::batDauTai()
     cacBuocTaiThanhCong_ = goc.has_value();
     if (!goc)
     {
-        buocTai_ = 52;
+        buocTai_ = 55;
         return false;
     }
     thuMucGoc_ = *goc;
-    const auto thuMucBrand = thuMucGoc_ / L"asset" / L"Brand";
-    const auto taiBrandNeuCo = [this, &thuMucBrand](const wchar_t* tenTep, Texture2D& dich)
-    {
-        const auto tep = thuMucBrand / tenTep;
-        return !std::filesystem::exists(tep) || taiTexture(tep, dich);
-    };
-    taiBrandNeuCo(L"menu-hero-bg.png", nenMenuHero_);
-    taiBrandNeuCo(L"menu-hero-bg-narrow.png", nenMenuHeroDoc_);
-    taiBrandNeuCo(L"logo-xiangqi.png", logoXiangqi_);
-    ManHinhDangTai::datNenHero(hopLe(nenMenuHero_) ? &nenMenuHero_ : nullptr);
-    ManHinhDangTai::datNenHeroDoc(hopLe(nenMenuHeroDoc_) ? &nenMenuHeroDoc_ : nullptr);
     return true;
 }
 
 bool TaiNguyenGame::taiBuocTiepTheo()
 {
-    constexpr int TongBuoc = 52;
+    constexpr int TongBuoc = 55;
     if (buocTai_ >= TongBuoc) return false;
 
     const auto asset = thuMucGoc_ / L"asset";
     bool ok = false;
-    switch (buocTai_)
+    switch (buocTai_ - 3)
     {
+    case -3:
+        ok = !std::filesystem::exists(asset / L"Brand" / L"menu-hero-bg.png") ||
+            taiTexture(asset / L"Brand" / L"menu-hero-bg.png", nenMenuHero_);
+        ManHinhDangTai::datNenHero(hopLe(nenMenuHero_) ? &nenMenuHero_ : nullptr);
+        break;
+    case -2:
+        ok = !std::filesystem::exists(asset / L"Brand" / L"menu-hero-bg-narrow.png") ||
+            taiTexture(asset / L"Brand" / L"menu-hero-bg-narrow.png", nenMenuHeroDoc_);
+        ManHinhDangTai::datNenHeroDoc(hopLe(nenMenuHeroDoc_) ? &nenMenuHeroDoc_ : nullptr);
+        break;
+    case -1:
+        ok = !std::filesystem::exists(asset / L"Brand" / L"logo-xiangqi.png") ||
+            taiTexture(asset / L"Brand" / L"logo-xiangqi.png", logoXiangqi_);
+        break;
     case 0: ok = taiTexture(asset / L"Clean Runtime" / L"menu-scene-clean.png", canhMenu_, CanhNen); break;
     case 1: ok = taiTexture(asset / L"Clean Runtime" / L"board-clean.png", banCo_, CanhBanCo, &khungAnhBanCo_); break;
     case 2: ok = taiTexture(asset / tenAnhGiaoDien(), nenGiaoDien_, CanhNen); break;
@@ -264,7 +274,7 @@ bool TaiNguyenGame::taiBuocTiepTheo()
         static const std::array<const wchar_t*, 4> ThuMucSkin{
             L"graffiti", L"go-co-dien", L"dem-neon", L"giay-muc"
         };
-        const int chiSoTai = buocTai_ - 21;
+        const int chiSoTai = buocTai_ - 3 - 21;
         const int chiSoSkin = chiSoTai / 3;
         const int loaiAnh = chiSoTai % 3;
         const auto thuMuc = asset / L"Skins" / ThuMucSkin[static_cast<std::size_t>(chiSoSkin)];
@@ -312,10 +322,11 @@ bool TaiNguyenGame::taiBuocTiepTheo()
         taiTexture(asset / L"Concept Runtime" / L"btn-hint.png", nutGoiYConcept_, CanhNutVaThe); break;
     case 50: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"btn-menu.png") ||
         taiTexture(asset / L"Concept Runtime" / L"btn-menu.png", nutMenuPhuConcept_); break;
-    case 51: ok = taiTexture(asset / L"Concept Runtime" / L"archive-frame.png", khungLichSu_); break;
+    case 51: ok = !std::filesystem::exists(asset / L"Concept Runtime" / L"archive-frame.png") ||
+        taiTexture(asset / L"Concept Runtime" / L"archive-frame.png", khungLichSu_); break;
     default: ok = true; break;
     }
-    if (buocTai_ < 20) cacBuocTaiThanhCong_ = cacBuocTaiThanhCong_ && ok;
+    if (buocTai_ >= 3 && buocTai_ < 23) cacBuocTaiThanhCong_ = cacBuocTaiThanhCong_ && ok;
     ++buocTai_;
     if (buocTai_ == TongBuoc)
     {
@@ -325,8 +336,8 @@ bool TaiNguyenGame::taiBuocTiepTheo()
     return ok;
 }
 
-bool TaiNguyenGame::daTaiXong() const { return buocTai_ >= 52; }
-float TaiNguyenGame::tienDoTai() const { return std::clamp(buocTai_ / 52.0f, 0.0f, 1.0f); }
+bool TaiNguyenGame::daTaiXong() const { return buocTai_ >= 55; }
+float TaiNguyenGame::tienDoTai() const { return std::clamp(buocTai_ / 55.0f, 0.0f, 1.0f); }
 
 void TaiNguyenGame::giaiPhongAnh()
 {

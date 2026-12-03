@@ -3,6 +3,7 @@
 #include "BanCo.h"
 
 #include <optional>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -121,9 +122,9 @@ public:
     void tuChoiHoa();
     std::optional<Phe> pheDangDeNghiHoa() const;
     void chapNhanHoa();
-    bool luu(const std::string& duongDan, const std::string& tenVan, std::string& loi) const;
-    bool luu(const std::string& duongDan, std::string& loi) const;
-    bool tai(const std::string& duongDan, std::string& loi);
+    bool luu(const std::filesystem::path& duongDan, const std::string& tenVan, std::string& loi) const;
+    bool luu(const std::filesystem::path& duongDan, std::string& loi) const;
+    bool tai(const std::filesystem::path& duongDan, std::string& loi);
 
 private:
     struct AnhTrangThai

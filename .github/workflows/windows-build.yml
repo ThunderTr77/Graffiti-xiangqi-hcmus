@@ -19,3 +19,19 @@ jobs:
       - uses: microsoft/setup-msbuild@v2
       - name: Build x64 solution
         run: msbuild xianxia-xiangqi.sln /m /t:Rebuild /p:Configuration=${{ matrix.configuration }} /p:Platform=x64 /verbosity:minimal
+      - name: Check portable Release files
+        if: matrix.configuration == 'Release'
+        shell: pwsh
+        run: |
+          $required = @(
+            'x64/Release/xianxia-xiangqi.exe',
+            'x64/Release/asset/Brand/logo-emblem.png',
+            'x64/Release/asset/fonts/BeVietnamPro-Regular.ttf',
+            'x64/Release/vendor/fonts/NotoSansTC-Xiangqi.ttf',
+            'x64/Release/msvcp140.dll',
+            'x64/Release/vcruntime140.dll',
+            'x64/Release/vcruntime140_1.dll'
+          )
+          foreach ($file in $required) {
+            if (!(Test-Path -LiteralPath $file)) { throw "Missing portable file: $file" }
+          }

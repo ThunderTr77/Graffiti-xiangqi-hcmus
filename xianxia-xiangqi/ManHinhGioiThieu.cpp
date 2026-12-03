@@ -1,6 +1,7 @@
 #include "ManHinhGioiThieu.h"
 
 #include "DuongDanTaiNguyen.h"
+#include "DocTepUnicode.h"
 #include "NutQuayLai.h"
 #include "UiDungChung.h"
 #include "GiaoDienGraffiti.h"
@@ -147,7 +148,7 @@ ManHinhGioiThieu::ManHinhGioiThieu(const TaiNguyenGame& tn)
     const auto goc = DuongDanTaiNguyen::timThuMucTaiNguyen();
     if (!goc) return;
     const std::filesystem::path tep = *goc / "asset" / "Clean Runtime" / "guide-clean.png";
-    anhGioiThieu_ = LoadTexture(tep.string().c_str());
+    anhGioiThieu_ = taiTextureUnicode(tep);
     if (anhGioiThieu_.id != 0) SetTextureFilter(anhGioiThieu_, TEXTURE_FILTER_BILINEAR);
 
     // KhoaChu::GioiThieu only contributes lower-case 'e' with dot below to the
@@ -159,7 +160,8 @@ ManHinhGioiThieu::ManHinhGioiThieu(const TaiNguyenGame& tn)
     if (maChu && soMa > 0)
     {
         const std::filesystem::path tepFont = *goc / "asset" / "fonts" / "BeVietnamPro-Bold.ttf";
-        fontGioiThieu_ = LoadFontEx(tepFont.string().c_str(), 64, maChu, soMa);
+        const auto data = docTepUnicode(tepFont);
+        if (!data.empty()) fontGioiThieu_ = LoadFontFromMemory(".ttf", data.data(), static_cast<int>(data.size()), 64, maChu, soMa);
         soHuuFontGioiThieu_ = IsFontValid(fontGioiThieu_) &&
             fontGioiThieu_.texture.id != GetFontDefault().texture.id;
         if (soHuuFontGioiThieu_)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <raylib.h>
+#include <vector>
 
 class AmThanhGame
 {
@@ -36,6 +37,8 @@ private:
     Sound tiengChieu_{};
     Music nhacNen_{};
     Music nhacThang_{};
+    std::vector<unsigned char> duLieuNhacNen_;
+    std::vector<unsigned char> duLieuNhacThang_;
     bool daMoAudio_ = false;
     bool coTiengBamNut_ = false;
     bool coTiengDatQuan_ = false;

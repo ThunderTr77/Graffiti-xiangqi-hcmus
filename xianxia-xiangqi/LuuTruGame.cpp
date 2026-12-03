@@ -9,9 +9,9 @@
 
 std::filesystem::path LuuTruGame::thuMucDuLieu()
 {
-    char* local = nullptr;
+    wchar_t* local = nullptr;
     std::size_t doDai = 0;
-    _dupenv_s(&local, &doDai, "LOCALAPPDATA");
+    _wdupenv_s(&local, &doDai, L"LOCALAPPDATA");
     if (local && doDai > 1)
     {
         const auto ketQua = std::filesystem::path(local) / "XianxiaXiangqi";
@@ -72,11 +72,11 @@ std::vector<ThongTinVanLuu> LuuTruGame::docDanhSachVanLuu()
     {
         ThongTinVanLuu thongTin;
         thongTin.tep = tep;
-        thongTin.ten = tep.stem().string();
+        thongTin.ten = tep.stem().u8string();
 
         BoDieuKhienVan van;
         std::string loi;
-        thongTin.hopLe = van.tai(tep.string(), loi);
+        thongTin.hopLe = van.tai(tep, loi);
         if (thongTin.hopLe)
         {
             if (!van.tenVan().empty()) thongTin.ten = van.tenVan();

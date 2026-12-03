@@ -12,7 +12,7 @@ TrinhXemLai::TrinhXemLai(const BoDieuKhienVan& van)
 TrinhXemLai::TrinhXemLai(const std::filesystem::path& tep, std::string& loi)
 {
     BoDieuKhienVan van;
-    if (!van.tai(tep.string(), loi)) return;
+    if (!van.tai(tep, loi)) return;
     taoTuVan(van);
 }
 

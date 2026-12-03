@@ -24,14 +24,16 @@
 
 ## Build và chạy trên Windows
 
-Yêu cầu Visual Studio 2022, workload **Desktop development with C++**, toolset **MSVC v143** và Windows SDK. Mã nguồn dùng **C++17**; thư viện raylib được cung cấp trong `vendor/raylib`.
+Yêu cầu Visual Studio trên Windows với workload **Desktop development with C++**, MSVC hỗ trợ C++17 và Windows SDK. Project sử dụng toolset mặc định của bản Visual Studio đang mở; raylib được cung cấp trong `vendor/raylib`. Đã kiểm tra build bằng Visual Studio 2022; các phiên bản khác cần được kiểm tra thêm.
+
+Project cấu hình compiler dùng UTF-8 để chữ tiếng Việt được biên dịch nhất quán giữa các máy. Không cần đổi system locale của Windows.
 
 1. Clone repository, giữ nguyên các thư mục `asset`, `vendor` và mã nguồn.
 2. Mở `xianxia-xiangqi.sln` bằng Visual Studio.
-3. Chọn **Release | x64**, rồi **Build Solution**.
-4. Chạy bằng Visual Studio hoặc mở `x64/Release/xianxia-xiangqi.exe` trong cây thư mục repository.
+3. Nhấn **F5** hoặc **Ctrl+F5** để build và chạy; solution có cấu hình x64.
+4. Có thể chọn **Release | x64** để build bản tối ưu rồi chạy `x64/Release/xianxia-xiangqi.exe` trong cây thư mục repository.
 
-Repository chứa mã nguồn và các thư viện cần để build, không kèm EXE hay các DLL runtime của Visual C++ ở thư mục gốc. Máy chạy game cần có Visual C++ Redistributable tương ứng.
+Sau khi build, thư mục `x64/Release` chứa EXE, `asset/`, `vendor/fonts/`, giấy phép và các DLL runtime MSVC được chép tự động từ Visual Studio. Để gửi bản chơi được, nén và gửi toàn bộ thư mục này. Máy nhận cần Windows 10/11 x64 và driver đồ họa hỗ trợ OpenGL 3.3. Để biên dịch từ GitHub, máy nhận cần workload Desktop development with C++ và Windows SDK.
 
 Có thể build từ Developer PowerShell for VS 2022:
 
@@ -40,7 +42,9 @@ msbuild xianxia-xiangqi.sln /p:Configuration=Release /p:Platform=x64
 .\x64\Release\xianxia-xiangqi.exe
 ```
 
-Không tách riêng file EXE khỏi cây thư mục khi chạy: game cần tìm các ảnh, font và âm thanh trong `asset`. Cấu hình được kiểm tra cho bản cập nhật này là **Release x64**; không coi Win32 là cấu hình đã được xác minh.
+Giữ `asset/` và `vendor/fonts/` bên cạnh EXE khi chuyển bản build sang thư mục hoặc máy khác. Chọn **Release x64** để gửi bản chơi được. **Debug x64** dùng runtime chẩn đoán của Visual Studio để phát triển.
+
+Để tìm lỗi khởi động trên máy khác, chọn **Debug | x64** và chạy bằng F5. Nếu cửa sổ treo, chọn **Debug → Break All**, sau đó mở **Debug → Windows → Call Stack**. Cấu hình Debug x64 tạo file PDB để hiển thị tên hàm và dòng mã.
 
 ## Cách chơi
 

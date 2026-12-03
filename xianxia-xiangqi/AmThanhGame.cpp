@@ -1,6 +1,7 @@
 #include "AmThanhGame.h"
 
 #include "DuongDanTaiNguyen.h"
+#include "DocTepUnicode.h"
 
 #include <algorithm>
 #include <chrono>
@@ -53,8 +54,16 @@ void phatNeuCo(const Sound& sound, bool coTieng, bool bat, float amLuong)
 
 void uuTienTepAmThanh(Sound& sound, bool& coTieng, const std::filesystem::path& tep)
 {
-    if (!std::filesystem::exists(tep)) return;
-    Sound tuTep = LoadSound(tep.string().c_str());
+    const auto data = docTepUnicode(tep);
+    if (data.empty()) return;
+    const auto duoi = tep.extension().u8string();
+    // Some bundled sounds have a WAV suffix but contain MPEG audio.
+    const bool mp3 = data.size() >= 3 && ((data[0] == 'I' && data[1] == 'D' && data[2] == '3') ||
+        (data[0] == 0xff && (data[1] & 0xe0) == 0xe0));
+    Wave wave = LoadWaveFromMemory(mp3 ? ".mp3" : duoi.c_str(), data.data(), static_cast<int>(data.size()));
+    if (!wave.data) return;
+    Sound tuTep = LoadSoundFromWave(wave);
+    UnloadWave(wave);
     if (tuTep.frameCount == 0) return;
     if (coTieng) UnloadSound(sound);
     sound = tuTep;
@@ -144,7 +153,8 @@ bool AmThanhGame::khoiTao()
     if (const auto goc = DuongDanTaiNguyen::timThuMucTaiNguyen())
     {
         const auto tepNhac = *goc / "asset" / "Sound Effect" / "backround sound.mp3";
-        nhacNen_ = LoadMusicStream(tepNhac.string().c_str());
+        duLieuNhacNen_ = docTepUnicode(tepNhac);
+        if (!duLieuNhacNen_.empty()) nhacNen_ = LoadMusicStreamFromMemory(".mp3", duLieuNhacNen_.data(), static_cast<int>(duLieuNhacNen_.size()));
         coNhacNen_ = nhacNen_.frameCount > 0;
         if (coNhacNen_)
         {
@@ -155,7 +165,8 @@ bool AmThanhGame::khoiTao()
         const auto tepThang = *goc / "asset" / "Sound Effect" / "win sound.mp3";
         if (std::filesystem::exists(tepThang))
         {
-            nhacThang_ = LoadMusicStream(tepThang.string().c_str());
+            duLieuNhacThang_ = docTepUnicode(tepThang);
+            if (!duLieuNhacThang_.empty()) nhacThang_ = LoadMusicStreamFromMemory(".mp3", duLieuNhacThang_.data(), static_cast<int>(duLieuNhacThang_.size()));
             coNhacThang_ = nhacThang_.frameCount > 0;
             if (coNhacThang_)
             {
@@ -356,9 +367,11 @@ void AmThanhGame::dong()
     coTiengHoa_ = false;
     coTiengChieu_ = false;
     if (coNhacNen_) UnloadMusicStream(nhacNen_);
+    duLieuNhacNen_.clear();
     coNhacNen_ = false;
     nhacNen_ = {};
     if (coNhacThang_) UnloadMusicStream(nhacThang_);
+    duLieuNhacThang_.clear();
     coNhacThang_ = false;
     dangPhatNhacThang_ = false;
     thoiGianHaNhacConLai_ = 0.0f;

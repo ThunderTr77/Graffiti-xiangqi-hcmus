@@ -63,6 +63,7 @@
     <ClInclude Include="BoDieuKhienVan.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="CacQuanCo.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="DuongDanTaiNguyen.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="DocTepUnicode.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="LuuTruGame.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="GameTypes.h"><Filter>Header Files</Filter></ClInclude>
     <ClInclude Include="GiaoDienGraffiti.h"><Filter>Header Files</Filter></ClInclude>

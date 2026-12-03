@@ -392,10 +392,11 @@ void BoDieuKhienVan::capNhatDongHo(float deltaGiay)
     }
 }
 
-bool BoDieuKhienVan::luu(const std::string& duongDan, const std::string& tenVan, std::string& loi) const
+bool BoDieuKhienVan::luu(const std::filesystem::path& duongDan, const std::string& tenVan, std::string& loi) const
 {
     const std::filesystem::path dich(duongDan);
-    const std::filesystem::path tam = dich.string() + ".tmp";
+    std::filesystem::path tam = dich;
+    tam += L".tmp";
     std::error_code ec;
     if (dich.has_parent_path())
     {
@@ -413,7 +414,7 @@ bool BoDieuKhienVan::luu(const std::string& duongDan, const std::string& tenVan,
         loi = "Cannot write save file";
         return false;
     }
-    const std::string tenDaChuanHoa = tenVan.empty() ? dich.stem().string() : tenVan.substr(0, 64);
+    const std::string tenDaChuanHoa = tenVan.empty() ? dich.stem().u8string() : tenVan.substr(0, 64);
     out << "XIANGQI_SAVE 4\n";
     out << std::quoted(tenDaChuanHoa) << ' ' << std::quoted(ngayGioHienTai()) << '\n';
     out << static_cast<int>(cheDo_) << ' ' << static_cast<int>(cauHinh_) << ' '
@@ -455,12 +456,12 @@ bool BoDieuKhienVan::luu(const std::string& duongDan, const std::string& tenVan,
     return true;
 }
 
-bool BoDieuKhienVan::luu(const std::string& duongDan, std::string& loi) const
+bool BoDieuKhienVan::luu(const std::filesystem::path& duongDan, std::string& loi) const
 {
-    return luu(duongDan, std::filesystem::path(duongDan).stem().string(), loi);
+    return luu(duongDan, duongDan.stem().u8string(), loi);
 }
 
-bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
+bool BoDieuKhienVan::tai(const std::filesystem::path& duongDan, std::string& loi)
 {
     std::ifstream in(duongDan);
     std::string nhan;
@@ -471,7 +472,7 @@ bool BoDieuKhienVan::tai(const std::string& duongDan, std::string& loi)
         return false;
     }
 
-    std::string tenVan = std::filesystem::path(duongDan).stem().string();
+    std::string tenVan = duongDan.stem().u8string();
     std::string ngayLuu;
     if (phienBan >= 3 && (!(in >> std::quoted(tenVan) >> std::quoted(ngayLuu)) ||
         tenVan.empty() || tenVan.size() > 64 || ngayLuu.size() > 32))

@@ -25,8 +25,10 @@
 #include <ctime>
 #include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <future>
 #include <iomanip>
+#include <limits>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -232,10 +234,25 @@ int UngDung::chay()
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 
+    // Present a first frame before decoding the icon or loading any fonts.
+    BeginDrawing();
+    ClearBackground(Color{ 20, 20, 20, 255 });
+    DrawText("Loading...", 30, 30, 24, RAYWHITE);
+    EndDrawing();
+
     const std::filesystem::path logoPath = DuongDanTaiNguyen::layThuMucTaiNguyen() / "asset" / "Brand" / "logo-emblem.png";
     if (std::filesystem::exists(logoPath))
     {
-        Image logoImg = LoadImage(logoPath.string().c_str());
+        std::ifstream tepLogo(logoPath, std::ios::binary | std::ios::ate);
+        const std::streamoff kichThuoc = tepLogo ? static_cast<std::streamoff>(tepLogo.tellg()) : 0;
+        std::vector<unsigned char> duLieu;
+        if (kichThuoc > 0 && kichThuoc <= std::numeric_limits<int>::max())
+        {
+            duLieu.resize(static_cast<std::size_t>(kichThuoc));
+            tepLogo.seekg(0);
+            if (!tepLogo.read(reinterpret_cast<char*>(duLieu.data()), kichThuoc)) duLieu.clear();
+        }
+        Image logoImg = duLieu.empty() ? Image{} : LoadImageFromMemory(".png", duLieu.data(), static_cast<int>(duLieu.size()));
         if (logoImg.data != nullptr)
         {
             ImageResize(&logoImg, 64, 64);
@@ -306,8 +323,8 @@ int UngDung::chay()
         van_.thucHienNuocDi({ 3, 0 }, { 4, 0 });
         van_.thucHienNuocDi({ 5, 0 }, { 4, 0 });
         std::string loiKiemThu;
-        if (van_.luu(LuuTruGame::tepLuuTuongThichCu().string(), loiKiemThu))
-            van_.tai(LuuTruGame::tepLuuTuongThichCu().string(), loiKiemThu);
+        if (van_.luu(LuuTruGame::tepLuuTuongThichCu(), loiKiemThu))
+            van_.tai(LuuTruGame::tepLuuTuongThichCu(), loiKiemThu);
         soNuocDaPhat_ = van_.lichSu().size();
         if (kiemThuGoiY)
         {
@@ -334,7 +351,7 @@ int UngDung::chay()
     bool boQuaDangTai = false;
     const bool coThuMucTaiNguyen = taiNguyen.batDauTai();
     bool daChupDangTai = false;
-    while (coThuMucTaiNguyen && !taiNguyen.daTaiXong())
+    while (coThuMucTaiNguyen && !taiNguyen.daTaiXong() && !WindowShouldClose())
     {
         taiNguyen.taiBuocTiepTheo();
         if (GetKeyPressed() != 0 || IsMouseButtonPressed(MOUSE_BUTTON_LEFT) ||
@@ -348,6 +365,12 @@ int UngDung::chay()
             chupAnhDangTai(fontTieuDe, font, nenTai, taiNguyen.tienDoTai());
             daChupDangTai = true;
         }
+    }
+    if (WindowShouldClose())
+    {
+        taiNguyen.giaiPhong();
+        CloseWindow();
+        return 0;
     }
     while (coThuMucTaiNguyen && !boQuaDangTai && !WindowShouldClose() &&
         GetTime() - batDauDangTai < 1.2)
@@ -429,7 +452,7 @@ int UngDung::chay()
     auto taiVan = [this, &thongBaoTam, &dauVanDaLuu, &xemLaiUi, &amThanh](const std::filesystem::path& tep)
     {
         std::string loi;
-        if (van_.tai(tep.string(), loi))
+        if (van_.tai(tep, loi))
         {
             amThanh.dungKetQua();
             ++theHeVan_;
@@ -500,7 +523,7 @@ int UngDung::chay()
     {
         std::string loi;
         const std::filesystem::path tep = LuuTruGame::taoTepVanLuuMoi();
-        const bool daLuu = van_.luu(tep.string(), tenVan, loi);
+        const bool daLuu = van_.luu(tep, tenVan, loi);
         if (daLuu)
         {
             coVanLuu = true;
@@ -639,14 +662,14 @@ int UngDung::chay()
         const std::string tenVan = van_.tenVan().empty() ? tenVanMacDinh(van_) : van_.tenVan();
         std::string loi;
         const std::filesystem::path tepTuDong = LuuTruGame::taoTepVanLuuMoi();
-        if (van_.luu(tepTuDong.string(), tenVan, loi))
+        if (van_.luu(tepTuDong, tenVan, loi))
         {
             dauVanDaLuu = dauHienTai;
             return;
         }
 
         loi.clear();
-        if (!van_.luu(LuuTruGame::tepLuuTuongThichCu().string(), tenVan, loi))
+        if (!van_.luu(LuuTruGame::tepLuuTuongThichCu(), tenVan, loi))
             TraceLog(LOG_ERROR, "Khong the tu dong luu khi dong cua so: %s", loi.c_str());
         else dauVanDaLuu = dauHienTai;
     };
