@@ -11,6 +11,7 @@
 #include "ManHinhHuongDan.h"
 #include "ManHinhKetQua.h"
 #include "ManHinhMenu.h"
+#include "NhapTenUnicode.h"
 #include "ManHinhVanDau.h"
 #include "ManHinhXemLai.h"
 #include "MayTinh.h"
@@ -210,6 +211,11 @@ const char* UngDung::tenAnhKiemThu() const
 
 int UngDung::chay()
 {
+    if (tuyChon_.cheDo != CheDoChay::Choi)
+    {
+        TraceLog(LOG_ERROR, "Legacy test command is unavailable. Use the visual smoke-test options.");
+        return 2;
+    }
 
     const bool tuChupAnhKiemThu = tuyChon_.tuChupAnh();
     const bool kiemThuTiengAnh = tuyChon_.tiengAnh;
@@ -875,6 +881,8 @@ int UngDung::chay()
             }
         }
 
+        if (manHinh_ != ManHinh::ChonVan && loaiHopThoai != LoaiHopThoai::NhapTenLuu)
+            dongNhapTenUnicode();
         BeginDrawing();
         ClearBackground(Color{ 18, 18, 21, 255 });
 
@@ -1123,6 +1131,7 @@ int UngDung::chay()
     }
 
     if (nuocMay.valid()) nuocMay.wait();
+    dongNhapTenUnicode();
     amThanh.dong();
     taiNguyen.giaiPhong();
     CloseWindow();

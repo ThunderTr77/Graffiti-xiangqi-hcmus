@@ -2,6 +2,7 @@
 
 #include "TaiNguyenGame.h"
 #include "UiDungChung.h"
+#include "NhapTenUnicode.h"
 
 #include <algorithm>
 
@@ -57,15 +58,6 @@ Rectangle khungNut(Rectangle khung, int chiSo, int soNut)
     const float le = 24.0f;
     const float rong = (khung.width - le * 2.0f - khoang * (soNut - 1)) / std::max(1, soNut);
     return { khung.x + le + chiSo * (rong + khoang), khung.y + khung.height - 76.0f, rong, 50.0f };
-}
-
-void xoaKyTuCuoi(std::string& text)
-{
-    if (text.empty()) return;
-    do
-    {
-        text.pop_back();
-    } while (!text.empty() && (static_cast<unsigned char>(text.back()) & 0xC0) == 0x80);
 }
 
 bool veNutHopThoai(Font font, Rectangle r, const char* text, bool chon, int kieu)
@@ -169,41 +161,29 @@ std::optional<bool> HopThoai::veNhapTen(Font tieuDe, Font noiDung, const BanDich
         DrawRectangleLinesEx({ oNhap.x + 5.0f, oNhap.y + 5.0f, oNhap.width - 10.0f, oNhap.height - 10.0f },
             2.0f, Color{ 32, 175, 196, 235 });
 
-    if ((IsKeyDown(KEY_LEFT_CONTROL) || IsKeyDown(KEY_RIGHT_CONTROL)) && IsKeyPressed(KEY_A))
-        dangChonMacDinh = true;
-    if (IsKeyPressed(KEY_DELETE))
+    const int xNhap = static_cast<int>(oNhap.x + 10);
+    const int yNhap = static_cast<int>(oNhap.y + 14);
+    const int rongNhap = static_cast<int>(oNhap.width - 20);
+    constexpr int CaoNhap = 34;
+    if (dangChonMacDinh || (CheckCollisionPointRec(GetMousePosition(), oNhap) &&
+        IsMouseButtonPressed(MOUSE_BUTTON_LEFT)))
     {
-        ten.clear();
+        moNhapTenUnicode(GetWindowHandle(), ten, xNhap, yNhap, rongNhap, CaoNhap, toiDaKyTu);
         dangChonMacDinh = false;
     }
-    for (int codepoint = GetCharPressed(); codepoint > 0; codepoint = GetCharPressed())
-    {
-        if (codepoint < 32) continue;
-        if (dangChonMacDinh)
-        {
-            ten.clear();
-            dangChonMacDinh = false;
-        }
-        if (static_cast<std::size_t>(GetCodepointCount(ten.c_str())) >= toiDaKyTu) continue;
-        int soByte = 0;
-        const char* utf8 = CodepointToUTF8(codepoint, &soByte);
-        if (utf8 && soByte > 0) ten.append(utf8, soByte);
-    }
-    if (IsKeyPressed(KEY_BACKSPACE))
-    {
-        if (dangChonMacDinh)
-        {
-            ten.clear();
-            dangChonMacDinh = false;
-        }
-        else xoaKyTuCuoi(ten);
-    }
-    if (IsKeyPressed(KEY_ESCAPE)) return false;
-    if ((IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) && !ten.empty()) return true;
+    capNhatNhapTenUnicode(xNhap, yNhap, rongNhap, CaoNhap);
+    const auto ketThuc = layKetThucNhapUnicode();
+    if (ketThuc == KetThucNhapUnicode::Huy || IsKeyPressed(KEY_ESCAPE))
+    { dongNhapTenUnicode(); return false; }
+    if (!ten.empty() && (ketThuc == KetThucNhapUnicode::XacNhan ||
+        IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)))
+    { dongNhapTenUnicode(); return true; }
 
     const Rectangle nutHuy = khungNut(khung, 0, 2);
     const Rectangle nutXacNhan = khungNut(khung, 1, 2);
-    if (veNutHopThoai(noiDung, nutHuy, d.lay(KhoaChu::Huy), false, 2)) return false;
-    if (veNutHopThoai(noiDung, nutXacNhan, d.lay(KhoaChu::ApDung), !ten.empty(), 0) && !ten.empty()) return true;
+    if (veNutHopThoai(noiDung, nutHuy, d.lay(KhoaChu::Huy), false, 2))
+    { dongNhapTenUnicode(); return false; }
+    if (veNutHopThoai(noiDung, nutXacNhan, d.lay(KhoaChu::ApDung), !ten.empty(), 0) && !ten.empty())
+    { dongNhapTenUnicode(); return true; }
     return std::nullopt;
 }

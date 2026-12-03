@@ -74,6 +74,9 @@ std::vector<int> maChuGiaoDien()
     if (maRaylib && soMa > 0) ketQua.assign(maRaylib, maRaylib + soMa);
     if (maRaylib) UnloadCodepoints(maRaylib);
     ketQua.erase(std::remove_if(ketQua.begin(), ketQua.end(), [](int ma) { return ma < 32; }), ketQua.end());
+    // Complete Vietnamese letters, including user names absent from UI labels.
+    for (int ma = 0x00c0; ma <= 0x017f; ++ma) ketQua.push_back(ma);
+    for (int ma = 0x1ea0; ma <= 0x1ef9; ++ma) ketQua.push_back(ma);
     std::sort(ketQua.begin(), ketQua.end());
     ketQua.erase(std::unique(ketQua.begin(), ketQua.end()), ketQua.end());
     return ketQua;

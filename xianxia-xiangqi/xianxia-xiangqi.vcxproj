@@ -134,6 +134,7 @@
     <ClCompile Include="MayTinh.cpp" />
     <ClCompile Include="Phao.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="NhapTenUnicode.cpp" />
     <ClCompile Include="QuanCo.cpp" />
     <ClCompile Include="Si.cpp" />
     <ClCompile Include="SkinBanCo.cpp" />
@@ -159,6 +160,7 @@
     <ClInclude Include="CacQuanCo.h" />
     <ClInclude Include="DuongDanTaiNguyen.h" />
     <ClInclude Include="DocTepUnicode.h" />
+    <ClInclude Include="NhapTenUnicode.h" />
     <ClInclude Include="LuuTruGame.h" />
     <ClInclude Include="GameTypes.h" />
     <ClInclude Include="GiaoDienGraffiti.h" />

@@ -2,6 +2,7 @@
 
 #include "GiaoDienGraffiti.h"
 #include "NutQuayLai.h"
+#include "NhapTenUnicode.h"
 #include "UiDungChung.h"
 
 #include <algorithm>
@@ -80,14 +81,6 @@ Rectangle khungNhapTen(int w, int h, int i)
     const Rectangle neo = khungNutMenu(w, h, 0);
     const float y = (w < 700 ? 84.0f : std::clamp(h * 0.128f, 86.0f, 112.0f)) + i * 48.0f;
     return { neo.x + 12.0f, y, neo.width - 24.0f, 39.0f };
-}
-
-void themKyTu(std::string& text, int codepoint)
-{
-    if (codepoint < 32 || text.size() >= 36) return;
-    int doDai = 0;
-    const char* utf8 = CodepointToUTF8(codepoint, &doDai);
-    if (utf8 && doDai > 0 && text.size() + doDai <= 36) text.append(utf8, doDai);
 }
 
 Rectangle khungNguonNut(const Texture2D& texture)
@@ -377,7 +370,17 @@ std::optional<int> ManHinhMenuUi::veChonVan(Font fontTieuDe, Font font, const Ba
             yDuoiThe + (hep ? i * 68.0f : 0.0f), rongNhap, hep ? 56.0f : 66.0f };
         const bool khoa = i == 1 && cheDo == CheDoChoi::DauMay;
         const bool hover = !khoa && CheckCollisionPointRec(GetMousePosition(), r);
-        if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) oNhapTen = i;
+        const int nhapX = static_cast<int>(r.x + 10);
+        const int nhapY = static_cast<int>(r.y + (hep ? 26 : 30));
+        const int nhapRong = static_cast<int>(r.width - 20);
+        const int nhapCao = hep ? 28 : 32;
+        if (hover && IsMouseButtonPressed(MOUSE_BUTTON_LEFT))
+        {
+            oNhapTen = i;
+            moNhapTenUnicode(GetWindowHandle(), *ten[i], nhapX, nhapY, nhapRong, nhapCao);
+        }
+        if (oNhapTen == i && !capNhatNhapTenUnicode(nhapX, nhapY, nhapRong, nhapCao))
+            oNhapTen = -1;
         const Color mau = i == 0 ? Color{ 255, 92, 82, 255 } : Color{ 71, 226, 216, 255 };
         Ui::veKhung9(taiNguyen_.theGiayConcept(), r,
             i == 0 ? Color{ 255, 220, 215, 255 } : Color{ 213, 255, 251, 255 }, 0.16f);
@@ -390,18 +393,6 @@ std::optional<int> ManHinhMenuUi::veChonVan(Font fontTieuDe, Font font, const Ba
             Color{ 23, 23, 24, 255 });
         if (oNhapTen == i)
             DrawLineEx({ r.x + 10, r.y + r.height - 7 }, { r.x + r.width - 10, r.y + r.height - 7 }, 4.0f, mau);
-    }
-    if (oNhapTen >= 0)
-    {
-        std::string& dangNhap = *ten[oNhapTen];
-        for (int codepoint = GetCharPressed(); codepoint > 0; codepoint = GetCharPressed())
-            themKyTu(dangNhap, codepoint);
-        if (IsKeyPressed(KEY_BACKSPACE) && !dangNhap.empty())
-        {
-            do { dangNhap.pop_back(); } while (!dangNhap.empty() &&
-                (static_cast<unsigned char>(dangNhap.back()) & 0xC0) == 0x80);
-        }
-        if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER) || IsKeyPressed(KEY_ESCAPE)) oNhapTen = -1;
     }
     const char* setup = cauHinh == CauHinhCo::TieuChuan ? d.lay(KhoaChu::CoTieuChuan) : d.lay(KhoaChu::CoChap);
     const float yNut = yDuoiThe + (hep ? 138.0f : 88.0f);

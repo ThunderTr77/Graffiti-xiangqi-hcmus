@@ -1,3 +1,7 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
 #include "BoDieuKhienVan.h"
 
 #include "CacQuanCo.h"
@@ -13,6 +17,19 @@
 
 namespace
 {
+std::string catTenUtf8(const std::string& ten, std::size_t soKyTu)
+{
+    std::size_t viTri = 0;
+    std::size_t daDem = 0;
+    while (viTri < ten.size())
+    {
+        const auto byte = static_cast<unsigned char>(ten[viTri]);
+        if ((byte & 0xc0u) != 0x80u && daDem++ == soKyTu) break;
+        ++viTri;
+    }
+    return ten.substr(0, viTri);
+}
+
 std::unique_ptr<QuanCo> taoQuan(LoaiQuan loai, Phe phe, int hang, int cot)
 {
     switch (loai)
@@ -132,8 +149,8 @@ void BoDieuKhienVan::datTenNguoiChoi(std::string tenDo, std::string tenXanh)
 {
     tenDo_ = tenDo.empty() ? "NGƯỜI CHƠI ĐỎ" : std::move(tenDo);
     tenXanh_ = tenXanh.empty() ? "NGƯỜI CHƠI XANH" : std::move(tenXanh);
-    if (tenDo_.size() > 48) tenDo_.resize(48);
-    if (tenXanh_.size() > 48) tenXanh_.resize(48);
+    tenDo_ = catTenUtf8(tenDo_, 48);
+    tenXanh_ = catTenUtf8(tenXanh_, 48);
 }
 
 void BoDieuKhienVan::datThoiGianMoiBen(int giay)
@@ -414,7 +431,7 @@ bool BoDieuKhienVan::luu(const std::filesystem::path& duongDan, const std::strin
         loi = "Cannot write save file";
         return false;
     }
-    const std::string tenDaChuanHoa = tenVan.empty() ? dich.stem().u8string() : tenVan.substr(0, 64);
+    const std::string tenDaChuanHoa = tenVan.empty() ? dich.stem().u8string() : catTenUtf8(tenVan, 64);
     out << "XIANGQI_SAVE 4\n";
     out << std::quoted(tenDaChuanHoa) << ' ' << std::quoted(ngayGioHienTai()) << '\n';
     out << static_cast<int>(cheDo_) << ' ' << static_cast<int>(cauHinh_) << ' '
@@ -443,10 +460,8 @@ bool BoDieuKhienVan::luu(const std::filesystem::path& duongDan, const std::strin
         return false;
     }
 
-    std::filesystem::remove(dich, ec);
-    ec.clear();
-    std::filesystem::rename(tam, dich, ec);
-    if (ec)
+    // Replace in the same folder without deleting the previous save first.
+    if (!MoveFileExW(tam.c_str(), dich.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
     {
         loi = "Cannot replace save file";
         std::filesystem::remove(tam, ec);
@@ -475,7 +490,7 @@ bool BoDieuKhienVan::tai(const std::filesystem::path& duongDan, std::string& loi
     std::string tenVan = duongDan.stem().u8string();
     std::string ngayLuu;
     if (phienBan >= 3 && (!(in >> std::quoted(tenVan) >> std::quoted(ngayLuu)) ||
-        tenVan.empty() || tenVan.size() > 64 || ngayLuu.size() > 32))
+        tenVan.empty() || tenVan.size() > 256 || ngayLuu.size() > 32))
     {
         loi = "Corrupted save metadata";
         return false;
@@ -501,7 +516,7 @@ bool BoDieuKhienVan::tai(const std::filesystem::path& duongDan, std::string& loi
         return false;
     }
     if (phienBan >= 2 && (!(in >> std::quoted(tenDo) >> std::quoted(tenXanh)) ||
-        tenDo.empty() || tenXanh.empty() || tenDo.size() > 48 || tenXanh.size() > 48))
+        tenDo.empty() || tenXanh.empty() || tenDo.size() > 192 || tenXanh.size() > 192))
     {
         loi = "Corrupted player names";
         return false;
