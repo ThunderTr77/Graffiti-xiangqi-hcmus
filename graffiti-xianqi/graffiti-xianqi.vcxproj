@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{d1d663f6-7060-4bf7-bfc1-e2190101e06e}</ProjectGuid>
+    <RootNamespace>GraffitiXianqi</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup>
+    <PlatformToolset>$(DefaultPlatformToolset)</PlatformToolset>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <Import Project="$(VCInstallDir)Auxiliary\Build\Microsoft.VCRedistVersion.default.props" Condition="Exists('$(VCInstallDir)Auxiliary\Build\Microsoft.VCRedistVersion.default.props')" />
+  <PropertyGroup>
+    <ProjectRoot>$(MSBuildProjectDirectory)\..\</ProjectRoot>
+    <OutDir>$(ProjectRoot)x64\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectRoot)x64\obj\$(ProjectName)\$(Configuration)\</IntDir>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+    <GameRedistRoot Condition="'$(VCToolsRedistDir)' != ''">$(VCToolsRedistDir)</GameRedistRoot>
+    <GameRedistRoot Condition="'$(GameRedistRoot)' == ''">$(VCInstallDir)Redist\MSVC\$(VCToolsRedistVersion)\</GameRedistRoot>
+    <RedistCrtDir>$(GameRedistRoot)x64\Microsoft.VC*.CRT\</RedistCrtDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <IncludePath>$(ProjectRoot)vendor\raylib\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(ProjectRoot)vendor\raylib\lib;$(LibraryPath)</LibraryPath>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <IncludePath>$(ProjectRoot)vendor\raylib\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(ProjectRoot)vendor\raylib\lib;$(LibraryPath)</LibraryPath>
+    <LocalDebuggerWorkingDirectory>$(OutDir)</LocalDebuggerWorkingDirectory>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+      <DebugInformationFormat>OldStyle</DebugInformationFormat>
+      <PreprocessorDefinitions>_DEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <EnableCOMDATFolding>false</EnableCOMDATFolding>
+      <IgnoreSpecificDefaultLibraries>MSVCRT.lib;%(IgnoreSpecificDefaultLibraries)</IgnoreSpecificDefaultLibraries>
+      <AdditionalDependencies>raylib.lib;winmm.lib;gdi32.lib;opengl32.lib;user32.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreadedDLL</RuntimeLibrary>
+      <PreprocessorDefinitions>NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <EntryPointSymbol>mainCRTStartup</EntryPointSymbol>
+      <GenerateDebugInformation>false</GenerateDebugInformation>
+      <AdditionalDependencies>raylib.lib;winmm.lib;gdi32.lib;opengl32.lib;user32.lib;shell32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="AmThanhGame.cpp" />
+    <ClCompile Include="CaiDatGame.cpp" />
+    <ClCompile Include="BanCoRenderer.cpp" />
+    <ClCompile Include="BoCucVanDau.cpp" />
+    <ClCompile Include="BanDich.cpp" />
+    <ClCompile Include="BanCo.cpp" />
+    <ClCompile Include="BoDieuKhienVan.cpp" />
+    <ClCompile Include="DuongDanTaiNguyen.cpp" />
+    <ClCompile Include="LuuTruGame.cpp" />
+    <ClCompile Include="GameTypes.cpp" />
+    <ClCompile Include="GiaoDienGraffiti.cpp" />
+    <ClCompile Include="HieuUng.cpp" />
+    <ClCompile Include="HopThoai.cpp" />
+    <ClCompile Include="KyHieuNuocDi.cpp" />
+    <ClCompile Include="ManHinhKetQua.cpp" />
+    <ClCompile Include="ManHinhCaiDat.cpp" />
+    <ClCompile Include="ManHinhDangTai.cpp" />
+    <ClCompile Include="ManHinhGioiThieu.cpp" />
+    <ClCompile Include="ManHinhHuongDan.cpp" />
+    <ClCompile Include="ManHinhMenu.cpp" />
+    <ClCompile Include="ManHinhVanDau.cpp" />
+    <ClCompile Include="ManHinhXemLai.cpp" />
+    <ClCompile Include="NutQuayLai.cpp" />
+    <ClCompile Include="Ma.cpp" />
+    <ClCompile Include="MayTinh.cpp" />
+    <ClCompile Include="Phao.cpp" />
+    <ClCompile Include="main.cpp" />
+    <ClCompile Include="NhapTenUnicode.cpp" />
+    <ClCompile Include="QuanCo.cpp" />
+    <ClCompile Include="Si.cpp" />
+    <ClCompile Include="SkinBanCo.cpp" />
+    <ClCompile Include="TaiNguyenGame.cpp" />
+    <ClCompile Include="ThanhTruotAmLuong.cpp" />
+    <ClCompile Include="TheCo.cpp" />
+    <ClCompile Include="Tot.cpp" />
+    <ClCompile Include="TrinhXemLai.cpp" />
+    <ClCompile Include="Tuong.cpp" />
+    <ClCompile Include="UiDungChung.cpp" />
+    <ClCompile Include="UngDung.cpp" />
+    <ClCompile Include="Voi.cpp" />
+    <ClCompile Include="Xe.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AmThanhGame.h" />
+    <ClInclude Include="CaiDatGame.h" />
+    <ClInclude Include="BanCoRenderer.h" />
+    <ClInclude Include="BoCucVanDau.h" />
+    <ClInclude Include="BanDich.h" />
+    <ClInclude Include="BanCo.h" />
+    <ClInclude Include="BoDieuKhienVan.h" />
+    <ClInclude Include="CacQuanCo.h" />
+    <ClInclude Include="DuongDanTaiNguyen.h" />
+    <ClInclude Include="DocTepUnicode.h" />
+    <ClInclude Include="NhapTenUnicode.h" />
+    <ClInclude Include="LuuTruGame.h" />
+    <ClInclude Include="GameTypes.h" />
+    <ClInclude Include="GiaoDienGraffiti.h" />
+    <ClInclude Include="HieuUng.h" />
+    <ClInclude Include="HopThoai.h" />
+    <ClInclude Include="KyHieuNuocDi.h" />
+    <ClInclude Include="ManHinhKetQua.h" />
+    <ClInclude Include="ManHinhCaiDat.h" />
+    <ClInclude Include="ManHinhDangTai.h" />
+    <ClInclude Include="ManHinhGioiThieu.h" />
+    <ClInclude Include="ManHinhHuongDan.h" />
+    <ClInclude Include="ManHinhMenu.h" />
+    <ClInclude Include="ManHinhVanDau.h" />
+    <ClInclude Include="ManHinhXemLai.h" />
+    <ClInclude Include="NutQuayLai.h" />
+    <ClInclude Include="Ma.h" />
+    <ClInclude Include="MayTinh.h" />
+    <ClInclude Include="Phao.h" />
+    <ClInclude Include="QuanCo.h" />
+    <ClInclude Include="Si.h" />
+    <ClInclude Include="SkinBanCo.h" />
+    <ClInclude Include="TaiNguyenGame.h" />
+    <ClInclude Include="ThanhTruotAmLuong.h" />
+    <ClInclude Include="TheCo.h" />
+    <ClInclude Include="Tot.h" />
+    <ClInclude Include="TrinhXemLai.h" />
+    <ClInclude Include="Tuong.h" />
+    <ClInclude Include="UiDungChung.h" />
+    <ClInclude Include="UngDung.h" />
+    <ClInclude Include="Voi.h" />
+    <ClInclude Include="Xe.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <Target Name="PreparePortableGame" AfterTargets="Build">
+    <ItemGroup>
+      <GameAsset Include="$(ProjectRoot)asset\game\**\*" />
+      <GameFont Include="$(ProjectRoot)vendor\fonts\**\*" />
+      <CrtDll Include="$(RedistCrtDir)*.dll" Condition="'$(Configuration)' == 'Release'" />
+    </ItemGroup>
+    <Error Condition="!Exists('$(ProjectRoot)asset\game\branding\logo-emblem.png')" Text="Missing game asset folder. Clone the complete repository." />
+    <Error Condition="!Exists('$(ProjectRoot)vendor\fonts\NotoSansTC-Xiangqi.ttf')" Text="Missing bundled game font." />
+    <Error Condition="'$(Configuration)' == 'Release' and '@(CrtDll)' == ''" Text="MSVC x64 runtime files not found. Install the Visual Studio Desktop development with C++ workload." />
+    <Copy SourceFiles="@(GameAsset)" DestinationFiles="@(GameAsset->'$(OutDir)asset\game\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(GameFont)" DestinationFiles="@(GameFont->'$(OutDir)vendor\fonts\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(CrtDll)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(ProjectRoot)LICENSE" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

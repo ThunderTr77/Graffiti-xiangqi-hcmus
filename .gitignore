@@ -26,13 +26,14 @@ work/
 /msvcp140.dll
 /vcruntime140.dll
 /vcruntime140_1.dll
-/xianxia-xiangqi.exe
+/graffiti-xianqi.exe
 
 # Claude Code local config
 .claude/
 
 # Local artwork and generated review artifacts
-/asset/
+/asset/*
+!/asset/game/
 /*.png
 /*.zip
 /DoAnOOP2.pdf
